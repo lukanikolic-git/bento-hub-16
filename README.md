@@ -6,7 +6,7 @@ FOKUS tajmer, a tablet je i daljinski za muziku na PC-u (Spotify, YouTube, lokal
 > Ciljni uređaj: **CMX Aquila 080-0508**, Android 4.1.1 (API 16), 1024×768, 512 MB RAM, **bez Bluetooth-a**.
 > Ceo projekat (kod, build, testovi na uređaju) radi developer; korisnik ne piše kod.
 
-![status](https://img.shields.io/badge/faza-1%20(verifikacija)-orange) ![api](https://img.shields.io/badge/minSdk-16-blue) ![ram](https://img.shields.io/badge/RAM-~9%20MB%20PSS-brightgreen)
+![status](https://img.shields.io/badge/faza%201-zavr%C5%A1ena-brightgreen) ![api](https://img.shields.io/badge/minSdk-16-blue) ![ram](https://img.shields.io/badge/RAM-~9.8%20MB%20PSS-brightgreen)
 
 ---
 
@@ -80,9 +80,10 @@ Prima samo privatne IP adrese i samo komande sa liste.
 | SoC | Amlogic Meson6, 2× Cortex-A9, Mali-400 |
 | RAM sistema | 428 MB (heap limit po aplikaciji 48 MB) |
 | Ekran za aplikaciju | 1024×720 @ 160 dpi (sistemska traka 48 px) |
-| **Bento Hub PSS** | **~9,0 MB** (Java heap ~6,9 MB) |
+| **Bento Hub PSS** | **~9,8 MB** sa aktivnom PC vezom (Java heap ~7 MB) |
 | Pokretanje | ~1,2 s |
 | Bluetooth | **nema** (`pm list features`) → zvuk ide sa PC-a |
+| Veza sa PC-om | tablet sam nađe BentoBridge za ~10 s (UDP), status svake 2 s |
 
 ## Build i pokretanje
 **APK (Linux, bez Gradle-a):**
@@ -101,11 +102,12 @@ Ključ `bento.jks` **nije u repou** — bez istog ključa `adb install -r` ne mo
 | `win/Faza1.bat` | Pun test: dijagnostika PC-a i tableta + test povratka u HUB posle 90 s |
 
 ## Plan
-- [x] Faza 1 — UI, sistemske funkcije, PC audio daljinski *(čeka potvrdu na uređaju)*
-- [ ] Faza 2 — live vreme za Beograd (Open-Meteo), …
+- [x] Faza 1 — UI, sistemske funkcije, PC audio daljinski — **proverena na uređaju** ([izveštaj](docs/IZVESTAJ.md))
+- [ ] Faza 2 (predlog) — live vreme za Beograd preko BentoBridge-a, autostart BentoBridge-a sa Windowsom
 - [ ] Faza 3 — PC Bridge: Obsidian dnevna beleška, mejlovi i zadaci
 
 ## Dnevnik promena
+- **0.2.1** — Potvrđeno na uređaju: tablet nalazi PC i prikazuje „Sada svira“ (Chrome/YouTube). Naslov pesme u 2 reda, brže ponovno povezivanje (5 s). Dodat `docs/IZVESTAJ.md`.
 - **0.2.0** — Tablet nema Bluetooth → AUDIO tab i donja traka postaju daljinski za PC; dodat BentoBridge (Python).
 - **0.1.2** — Centriran FOKUS prsten; prazna temperatura prikazuje „—“.
 - **0.1.1** — Prikaz preko lock screen-a; brzi `Test.bat`.

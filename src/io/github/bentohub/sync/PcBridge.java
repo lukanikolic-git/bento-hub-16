@@ -31,7 +31,7 @@ public final class PcBridge {
     public static final int DEFAULT_PORT = 47017;
     private static final String TAG = "BentoBridge";
     private static final String P_HOST = "bridge_host", P_PORT = "bridge_port";
-    private static final long POLL_ONLINE_MS = 2000, POLL_OFFLINE_MS = 8000;
+    private static final long POLL_ONLINE_MS = 2000, POLL_OFFLINE_MS = 5000;
 
     public interface Listener {
         void onBridge(Status s);

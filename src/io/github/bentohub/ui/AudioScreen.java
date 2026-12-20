@@ -56,7 +56,10 @@ public class AudioScreen extends LinearLayout {
         head.addView(source);
         right.addView(head, Ui.lp(Ui.MATCH, Ui.WRAP));
         Ui.flexV(right);
-        title = Ui.text(c, "", 32, p.text, Ui.MEDIUM);
+        title = Ui.text(c, "", 30, p.text, Ui.MEDIUM);
+        title.setSingleLine(false);
+        title.setMaxLines(2);
+        title.setLineSpacing(0f, 1.1f);
         right.addView(title, Ui.lp(Ui.MATCH, Ui.WRAP));
         artist = Ui.text(c, "", 18, p.textDim, Ui.MEDIUM);
         right.addView(artist, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(10), 0, 0));
@@ -158,7 +161,7 @@ public class AudioScreen extends LinearLayout {
         boolean on = s.online();
         title.setText(AudioController.title(s));
         if (on && s.hasMedia) {
-            artist.setText(s.artist != null && s.artist.length() > 0 ? s.artist : "—");
+            artist.setText(s.artist != null && s.artist.length() > 0 ? s.artist : "");
             source.setText((s.source != null && s.source.length() > 0 ? s.source : "PC").toUpperCase());
             hint.setText(s.playing ? "" : "Pauzirano");
         } else if (on) {
