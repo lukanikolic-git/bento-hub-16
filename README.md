@@ -6,11 +6,16 @@ FOKUS tajmer, a tablet je i daljinski za muziku na PC-u (Spotify, YouTube, lokal
 > Ciljni uređaj: **CMX Aquila 080-0508**, Android 4.1.1 (API 16), 1024×768, 512 MB RAM, **bez Bluetooth-a**.
 > Ceo projekat (kod, build, testovi na uređaju) radi developer; korisnik ne piše kod.
 
-![status](https://img.shields.io/badge/faza%201-zavr%C5%A1ena-brightgreen) ![faza2](https://img.shields.io/badge/faza%202-test%20na%20ure%C4%91aju-orange) ![api](https://img.shields.io/badge/minSdk-16-blue) ![ram](https://img.shields.io/badge/RAM-~9.8%20MB%20PSS-brightgreen)
+![status](https://img.shields.io/badge/faza%201-zavr%C5%A1ena-brightgreen) ![v040](https://img.shields.io/badge/v0.4.0-RC%20%C2%B7%20test%20na%20ure%C4%91aju-orange) ![api](https://img.shields.io/badge/minSdk-16-blue) ![ram](https://img.shields.io/badge/RAM-~9.8%20MB%20PSS-brightgreen)
 
 ---
 
 ## Šta radi
+
+> **v0.4.0 (RC):** dve varijante (`nobt` za CMX Aquila, `bt` za tablete sa Bluetooth-om), ZADACI tab (swipe zadaci + Gmail sa „Poništi“),
+> TAB audio (lokalna muzika, HTTP radio, ambijent Kiša/Braon šum/Vetar, sleep tajmer) koji radi i bez PC-a, PC muzika preko MCI-ja,
+> YouTube pretraga, Mini PC Deck (zaključaj/ekran/sleep/mute + CPU/RAM), 24 h graf vremena sa savetom, direktno vreme kad PC nije tu > 30 min,
+> auto noćni režim po senzoru svetla (topli noćni sat), jutarnji brifing, FOKUS sa „SADA“ zadatkom i upisom u Obsidian, Outbox (UUID) za sve izmene.
 
 | Ekran | Sadržaj |
 |---|---|
@@ -98,11 +103,13 @@ i vraća u `/api/status`). Jačina zvuka ide direktno preko Core Audio interfejs
 | Veza sa PC-om | tablet sam nađe BentoBridge za ~10 s (UDP), status svake 2 s |
 
 ## Build i pokretanje
-**APK (Linux, bez Gradle-a):**
+**APK (Linux, bez Gradle-a), dve varijante:**
 ```
 sudo apt install aapt dalvik-exchange apksigner zipalign android-sdk-platform-23
-./build.sh
+./build.sh all        # ili: ./build.sh nobt | ./build.sh bt
 ```
+`src/` zajednički kod, `src-nobt/` (bez BT dozvole i koda) i `src-bt/` (klasični A2DP, API 11+). `BuildConfig.HAS_BLUETOOTH`
+generiše skripta. `tools/api16_audit.py` posle svakog build-a pravi listu svih API referenci (javap) i obara build na poznate API 17+ pozive.
 `aapt → javac (Java 7, bootclasspath android.jar) → dx → zipalign → apksigner (v1+v2, min 16)`.
 Ključ `bento.jks` **nije u repou** — bez istog ključa `adb install -r` ne može da ažurira aplikaciju.
 

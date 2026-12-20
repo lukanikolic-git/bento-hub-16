@@ -7,6 +7,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import io.github.bentohub.BuildConfig;
 import io.github.bentohub.sync.PcBridge;
 import io.github.bentohub.sys.BatteryMonitor;
 import io.github.bentohub.sys.ConnectivityMonitor;
@@ -22,7 +23,7 @@ public class TopBar extends LinearLayout {
         void onSettings();
     }
 
-    private static final String[] TABS = {"HUB", "BELEŠKE", "AUDIO", "FOKUS"};
+    private static final String[] TABS = {"HUB", "ZADACI", "BELEŠKE", "AUDIO", "FOKUS"};
 
     private final Palette p;
     private final TextView[] tabs = new TextView[TABS.length];
@@ -49,7 +50,7 @@ public class TopBar extends LinearLayout {
         for (int i = 0; i < TABS.length; i++) {
             TextView t = Ui.text(c, TABS[i], 13.5f, p.textDim, Ui.BOLD);
             t.setGravity(Gravity.CENTER);
-            t.setPadding(Ui.s(16), Ui.s(9), Ui.s(16), Ui.s(9));
+            t.setPadding(Ui.s(14), Ui.s(9), Ui.s(14), Ui.s(9));
             final int idx = i;
             t.setOnClickListener(new OnClickListener() {
                 @Override
@@ -69,7 +70,7 @@ public class TopBar extends LinearLayout {
         temp = new Badge(c, IconView.THERMO, "--°C");
         pc = new Badge(c, IconView.PC, PcBridge.label());
         addView(wifi, badgeLp());
-        addView(bt, badgeLp());
+        if (BuildConfig.HAS_BLUETOOTH) addView(bt, badgeLp());
         addView(temp, badgeLp());
         addView(pc, badgeLp());
 
@@ -130,15 +131,12 @@ public class TopBar extends LinearLayout {
     public void setConnectivity(ConnectivityMonitor m) {
         wifi.icon.setLevel(m.wifi ? Math.max(1, m.wifiLevel) : -1);
         wifi.set("Wi-Fi", m.wifi ? p.text : p.textFaint, false);
-        int col;
-        String label;
-        switch (m.bt) {
-            case ConnectivityMonitor.BT_A2DP: col = p.accent; label = "BT A2DP"; break;
-            case ConnectivityMonitor.BT_ON: col = p.text; label = "BT"; break;
-            case ConnectivityMonitor.BT_OFF: col = p.textFaint; label = "BT off"; break;
-            default: col = p.textFaint; label = "BT —"; break;
-        }
-        bt.set(label, col, false);
+    }
+
+    /** Samo bt varijanta: "BT: SPOJEN" / "BT" / "BT off". */
+    public void setBt(String badge, boolean connected) {
+        if (badge == null) return;
+        bt.set(badge, connected ? p.accent : p.textFaint, false);
     }
 
     /** Statusni "pill" bedž: ikonica + tekst. */

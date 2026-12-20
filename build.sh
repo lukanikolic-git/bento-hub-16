@@ -1,19 +1,53 @@
 #!/bin/bash
-# Build bez Gradle-a: aapt -> javac (Java 7 sintaksa, android.jar) -> dx -> zipalign -> apksigner (v1+v2, min 16)
+# Build bez Gradle-a, dve varijante:  ./build.sh nobt | bt | all   (podrazumevano: all)
+#   aapt -> javac (Java 7 sintaksa, android.jar) -> dx -> zipalign -> apksigner (v1+v2, min 16) -> API 16 audit (javap)
 set -euo pipefail
 cd "$(dirname "$0")"
 AJAR=/usr/lib/android-sdk/platforms/android-23/android.jar
-rm -rf build gen && mkdir -p build/classes gen
-aapt package -f -m -J gen -M AndroidManifest.xml -S res -A assets -I "$AJAR" \
-  --min-sdk-version 16 --target-sdk-version 16 -F build/res.apk
-find src gen -name '*.java' > build/sources.txt
-javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath "$AJAR" -d build/classes @build/sources.txt
-dalvik-exchange --dex --min-sdk-version=16 --output=build/classes.dex build/classes
-cp build/res.apk build/unsigned.apk
-(cd build && zip -q -j unsigned.apk classes.dex)
-zipalign -f 4 build/unsigned.apk build/aligned.apk
+VERSION_NAME=$(grep -o 'android:versionName="[^"]*"' AndroidManifest.xml | cut -d'"' -f2)
 [ -f bento.jks ] || keytool -genkeypair -keystore bento.jks -storepass bentohub -keypass bentohub -alias bento \
   -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Bento Hub 16" >/dev/null 2>&1
-apksigner sign --ks bento.jks --ks-pass pass:bentohub --key-pass pass:bentohub --min-sdk-version 16 \
-  --out build/BentoHub16.apk build/aligned.apk
-apksigner verify --min-sdk-version 16 build/BentoHub16.apk && ls -la build/BentoHub16.apk
+
+build() {
+  local F=$1 HAS_BT=false OUT=build/$1
+  [ "$F" = bt ] && HAS_BT=true
+  rm -rf "$OUT" && mkdir -p "$OUT/classes" "$OUT/gen/io/github/bentohub"
+  if [ "$F" = bt ]; then
+    sed 's#<!--BT_PERMISSION-->#<uses-permission android:name="android.permission.BLUETOOTH" />\n    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />#' \
+      AndroidManifest.xml > "$OUT/AndroidManifest.xml"
+  else
+    sed 's#<!--BT_PERMISSION-->##' AndroidManifest.xml > "$OUT/AndroidManifest.xml"
+  fi
+  cat > "$OUT/gen/io/github/bentohub/BuildConfig.java" <<EOF
+package io.github.bentohub;
+
+/** Generisano iz build.sh - ne menjati ručno. */
+public final class BuildConfig {
+    public static final boolean HAS_BLUETOOTH = $HAS_BT;
+    public static final String FLAVOR = "$F";
+    public static final String VERSION = "$VERSION_NAME";
+
+    private BuildConfig() { }
+}
+EOF
+  aapt package -f -m -J "$OUT/gen" -M "$OUT/AndroidManifest.xml" -S res -A assets -I "$AJAR" \
+    --min-sdk-version 16 --target-sdk-version 16 -F "$OUT/res.apk"
+  find src "src-$F" "$OUT/gen" -name '*.java' > "$OUT/sources.txt"
+  javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath "$AJAR" -d "$OUT/classes" @"$OUT/sources.txt"
+  python3 tools/api16_audit.py "$OUT/classes" "$OUT/api_refs.txt"
+  dalvik-exchange --dex --min-sdk-version=16 --output="$OUT/classes.dex" "$OUT/classes"
+  cp "$OUT/res.apk" "$OUT/unsigned.apk"
+  (cd "$OUT" && zip -q -j unsigned.apk classes.dex)
+  zipalign -f 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
+  apksigner sign --ks bento.jks --ks-pass pass:bentohub --key-pass pass:bentohub --min-sdk-version 16 \
+    --out "build/BentoHub16-$F.apk" "$OUT/aligned.apk"
+  apksigner verify --min-sdk-version 16 "build/BentoHub16-$F.apk"
+  echo "OK  build/BentoHub16-$F.apk  $(stat -c %s "build/BentoHub16-$F.apk") B"
+}
+
+case "${1:-all}" in
+  nobt) build nobt ;;
+  bt) build bt ;;
+  all) build nobt; build bt ;;
+  *) echo "upotreba: ./build.sh nobt|bt|all"; exit 1 ;;
+esac

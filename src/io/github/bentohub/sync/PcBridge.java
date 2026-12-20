@@ -13,6 +13,13 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.URLEncoder;
+import java.util.UUID;
+
+import io.github.bentohub.weather.WeatherStore;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.DatagramPacket;
@@ -33,7 +40,8 @@ public final class PcBridge {
     private static final String TAG = "BentoBridge";
     private static final String P_HOST = "bridge_host", P_PORT = "bridge_port";
     private static final long POLL_ONLINE_MS = 2000, POLL_OFFLINE_MS = 5000, HUB_MS = 60000;
-    private static final String P_QUEUE = "quick_queue", P_HUB = "hub_cache";
+    private static final String P_QUEUE = "quick_queue", P_HUB = "hub_cache", P_OUTBOX = "outbox";
+    private static final String P_TASKS = "tasks_cache", P_MAIL = "mail_cache";
 
     public interface Listener {
         void onBridge(Status s);
@@ -41,6 +49,14 @@ public final class PcBridge {
         void onHub(Hub h);
 
         void onNote(Note n);
+
+        void onTasks(JSONArray tasks, boolean online);
+
+        void onMail(JSONObject mail, boolean online);
+
+        void onMusicList(JSONObject lib);
+
+        void onDownload(String rel, int pct, boolean done, boolean failed);
     }
 
     /** HUB podaci sa PC-a: vreme, Gmail, Obsidian (nepromenljivo). */
@@ -52,7 +68,7 @@ public final class PcBridge {
         public final long weatherUpdated;
         public final boolean mailConfigured, mailOk;
         public final int unread;
-        public final String mailTop;
+        public final String mailTop, mailStatus;
         public final boolean vaultOk, noteExists;
         public final String noteFile, preview, taskTop, nextTime, nextText;
         public final int tasksOpen, tasksTotal, quickCount;
@@ -78,9 +94,9 @@ public final class PcBridge {
             mailConfigured = m != null && m.optBoolean("configured", false);
             mailOk = m != null && m.optBoolean("ok", false);
             unread = mailOk ? m.optInt("unread", 0) : -1;
-            JSONArray items = mailOk ? m.optJSONArray("items") : null;
-            JSONObject i0 = items != null && items.length() > 0 ? items.optJSONObject(0) : null;
-            mailTop = i0 != null ? i0.optString("from", "") + ": " + i0.optString("subject", "") : null;
+            String top = mailOk ? m.optString("top", null) : null;
+            mailTop = top == null || "null".equals(top) ? null : top;
+            mailStatus = m != null ? m.optString("status", "") : "";
 
             JSONObject v = j.optJSONObject("vault");
             vaultOk = v != null && v.optBoolean("ok", false);
@@ -122,11 +138,25 @@ public final class PcBridge {
     public static final class Status {
         public final int state;
         public final String host, pcName, title, artist, source;
-        public final boolean hasMedia, playing, muted, smtc;
-        public final int volume;
+        public final boolean hasMedia, playing, muted, smtc, localPc;
+        public final int volume, posMs, durMs, pcCpu, pcRam;
+        public final float memMb;
 
         Status(int state, String host, String pcName, String title, String artist, String source,
                boolean hasMedia, boolean playing, int volume, boolean muted, boolean smtc) {
+            this(state, host, pcName, title, artist, source, hasMedia, playing, volume, muted, smtc,
+                    false, 0, 0, -1, -1, -1f);
+        }
+
+        Status(int state, String host, String pcName, String title, String artist, String source,
+               boolean hasMedia, boolean playing, int volume, boolean muted, boolean smtc,
+               boolean localPc, int posMs, int durMs, int pcCpu, int pcRam, float memMb) {
+            this.localPc = localPc;
+            this.posMs = posMs;
+            this.durMs = durMs;
+            this.pcCpu = pcCpu;
+            this.pcRam = pcRam;
+            this.memMb = memMb;
             this.state = state;
             this.host = host;
             this.pcName = pcName;
@@ -165,6 +195,8 @@ public final class PcBridge {
     private int port;
     private int fails;
     private long hubAt;
+    private long lastOnlineAt = System.currentTimeMillis();
+    private boolean forceDirect;
 
     private final Runnable poll = new Runnable() {
         @Override
@@ -191,6 +223,8 @@ public final class PcBridge {
             if (cached != null) lastHub = new Hub(new JSONObject(cached));
         } catch (Exception ignored) {
         }
+        WeatherStore.load(c);
+        migrateQueue();
         thread = new HandlerThread("bento-bridge");
         thread.start();
         worker = new Handler(thread.getLooper());
@@ -206,22 +240,219 @@ public final class PcBridge {
     }
 
     public int pendingQuick() {
-        return queue().length();
+        return outbox().length();
     }
 
-    /** Brza beleška: ide u red, šalje se odmah ako je PC dostupan. */
+    /** Brza beleška: ide u Outbox, šalje se odmah ako je PC dostupan. */
     public void addQuickNote(final String text) {
+        JSONObject b = new JSONObject();
+        try {
+            b.put("text", text);
+        } catch (Exception ignored) {
+        }
+        enqueue("/api/notes/quick", b, true);
+    }
+
+    /**
+     * Outbox: izmene za vault/Gmail sa UUID-om (idempotentno na PC-u). Čuva se u prefs dok PC nije dostupan.
+     */
+    public void enqueue(final String path, final JSONObject body, final boolean reloadNote) {
         worker.post(new Runnable() {
             @Override
             public void run() {
-                JSONArray q = queue();
-                q.put(text);
-                sp.edit().putString(P_QUEUE, q.toString()).apply();
+                try {
+                    if (!body.has("uuid")) body.put("uuid", UUID.randomUUID().toString());
+                    JSONObject op = new JSONObject();
+                    op.put("path", path);
+                    op.put("body", body);
+                    JSONArray q = outbox();
+                    q.put(op);
+                    sp.edit().putString(P_OUTBOX, q.toString()).apply();
+                } catch (Exception e) {
+                    Log.w(TAG, "outbox: " + e);
+                }
                 flushQueue();
-                loadNoteNow();
+                if (reloadNote) loadNoteNow();
                 hubAt = 0;
             }
         });
+    }
+
+    public void loadTasks() {
+        worker.post(new Runnable() {
+            @Override
+            public void run() {
+                JSONArray t = null;
+                boolean on = false;
+                if (host != null) {
+                    try {
+                        JSONObject j = new JSONObject(http("GET", "/api/tasks"));
+                        t = j.optJSONArray("tasks");
+                        if (t != null) {
+                            sp.edit().putString(P_TASKS, t.toString()).apply();
+                            on = true;
+                        }
+                    } catch (Exception e) {
+                        Log.i(TAG, "tasks: " + e);
+                    }
+                }
+                if (t == null) t = cachedArray(P_TASKS);
+                final JSONArray out = t;
+                final boolean online = on;
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (listener != null) listener.onTasks(out, online);
+                    }
+                });
+            }
+        });
+    }
+
+    public void loadMail() {
+        worker.post(new Runnable() {
+            @Override
+            public void run() {
+                JSONObject m = null;
+                boolean on = false;
+                if (host != null) {
+                    try {
+                        m = new JSONObject(http("GET", "/api/mail"));
+                        sp.edit().putString(P_MAIL, m.toString()).apply();
+                        on = true;
+                    } catch (Exception e) {
+                        Log.i(TAG, "mail: " + e);
+                    }
+                }
+                if (m == null) {
+                    try {
+                        m = new JSONObject(sp.getString(P_MAIL, "{}"));
+                    } catch (Exception e) {
+                        m = new JSONObject();
+                    }
+                }
+                final JSONObject out = m;
+                final boolean online = on;
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (listener != null) listener.onMail(out, online);
+                    }
+                });
+            }
+        });
+    }
+
+    public void loadMusicList() {
+        worker.post(new Runnable() {
+            @Override
+            public void run() {
+                JSONObject j = null;
+                if (host != null) {
+                    try {
+                        j = new JSONObject(http("GET", "/api/music/list"));
+                    } catch (Exception e) {
+                        Log.i(TAG, "music list: " + e);
+                    }
+                }
+                final JSONObject out = j != null ? j : new JSONObject();
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (listener != null) listener.onMusicList(out);
+                    }
+                });
+            }
+        });
+    }
+
+    /** "Keširaj za offline": preuzima pesmu sa PC-a u dir na tabletu (pozadinska nit). */
+    public void download(final String rel, final File dir) {
+        worker.post(new Runnable() {
+            @Override
+            public void run() {
+                boolean ok = false;
+                File tmp = null;
+                try {
+                    if (host == null) throw new Exception("PC offline");
+                    String name = rel.substring(rel.lastIndexOf('/') + 1).replaceAll("[\\\\:*?\"<>|]", "_");
+                    if (!dir.isDirectory() && !dir.mkdirs()) throw new Exception("nema foldera " + dir);
+                    File dst = new File(dir, name);
+                    tmp = new File(dir, name + ".part");
+                    HttpURLConnection c = (HttpURLConnection) new URL("http://" + host + ":" + port
+                            + "/api/music/file?path=" + URLEncoder.encode(rel, "UTF-8")).openConnection();
+                    c.setConnectTimeout(3000);
+                    c.setReadTimeout(15000);
+                    if (c.getResponseCode() != 200) throw new Exception("HTTP " + c.getResponseCode());
+                    int total = c.getContentLength(), got = 0, lastPct = -1;
+                    InputStream in = c.getInputStream();
+                    FileOutputStream out = new FileOutputStream(tmp);
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                        got += n;
+                        int pct = total > 0 ? (int) (got * 100L / total) : 0;
+                        if (pct >= lastPct + 10) {
+                            lastPct = pct;
+                            dl(rel, pct, false, false);
+                        }
+                    }
+                    out.close();
+                    in.close();
+                    c.disconnect();
+                    ok = tmp.renameTo(dst);
+                    Log.i(TAG, "keširano: " + dst + " (" + got / 1024 + " KB)");
+                } catch (Exception e) {
+                    Log.w(TAG, "download: " + e);
+                    if (tmp != null) tmp.delete();
+                }
+                dl(rel, 100, ok, !ok);
+            }
+        });
+    }
+
+    private void dl(final String rel, final int pct, final boolean done, final boolean failed) {
+        main.post(new Runnable() {
+            @Override
+            public void run() {
+                if (listener != null) listener.onDownload(rel, pct, done, failed);
+            }
+        });
+    }
+
+    public void seek(int ms) {
+        postJson("/api/seek", "{\"ms\":" + Math.max(0, ms) + "}");
+    }
+
+    public void ytPlay(String q) {
+        try {
+            JSONObject b = new JSONObject();
+            b.put("q", q);
+            postJson("/api/yt/play", b.toString());
+        } catch (Exception ignored) {
+        }
+    }
+
+    public void pcPlay(JSONArray paths, int start) {
+        try {
+            JSONObject b = new JSONObject();
+            b.put("paths", paths);
+            b.put("start", start);
+            postJson("/api/pc/play", b.toString());
+        } catch (Exception ignored) {
+        }
+    }
+
+    public void pcDeck(String action) {
+        post("/api/pcdeck/" + action);
+    }
+
+    /** Za test: odmah probaj direktno vreme (bez čekanja 30 min). */
+    public void forceDirectWeather() {
+        forceDirect = true;
+        worker.removeCallbacks(poll);
+        if (running) worker.post(poll);
     }
 
     public void loadNote() {
@@ -288,12 +519,17 @@ public final class PcBridge {
     }
 
     private void post(final String path) {
+        postJson(path, null);
+    }
+
+    private void postJson(final String path, final String body) {
         worker.post(new Runnable() {
             @Override
             public void run() {
                 if (host == null) return;
                 try {
-                    publish(parse(http("POST", path)));
+                    String r = http("POST", path, body);
+                    if (r.contains("\"media\"")) publish(parse(r));
                     fails = 0;
                 } catch (Exception e) {
                     Log.w(TAG, "POST " + path + " failed: " + e);
@@ -304,7 +540,26 @@ public final class PcBridge {
 
     // ------------------------------------------------------------ worker
 
+    private void maybeDirectWeather() {
+        io.github.bentohub.weather.Forecast f = WeatherStore.current();
+        boolean stale = f == null || f.ageMin() < 0 || f.ageMin() > 25;
+        if (forceDirect || (System.currentTimeMillis() - lastOnlineAt > WeatherStore.DIRECT_AFTER_MS && stale)) {
+            forceDirect = false;
+            if (WeatherStore.fetchDirect(app)) {
+                final Hub h = lastHub;
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (listener != null && h != null) listener.onHub(h);
+                        else if (listener != null) listener.onBridge(last);
+                    }
+                });
+            }
+        }
+    }
+
     private long tick() {
+        if (host == null || state0() != ONLINE) maybeDirectWeather();
         if (host == null) {
             publish(Status.of(SEARCHING, null));
             discover();
@@ -316,6 +571,8 @@ public final class PcBridge {
         try {
             publish(parse(http("GET", "/api/status")));
             fails = 0;
+            lastOnlineAt = System.currentTimeMillis();
+            if (outbox().length() > 0) flushQueue();
             if (System.currentTimeMillis() - hubAt > HUB_MS) {
                 hubAt = System.currentTimeMillis();
                 flushQueue();
@@ -380,38 +637,75 @@ public final class PcBridge {
         }
     }
 
-    private JSONArray queue() {
+    private int state0() {
+        return last.state;
+    }
+
+    private JSONArray outbox() {
         try {
-            return new JSONArray(sp.getString(P_QUEUE, "[]"));
+            return new JSONArray(sp.getString(P_OUTBOX, "[]"));
         } catch (Exception e) {
             return new JSONArray();
         }
     }
 
+    private JSONArray cachedArray(String key) {
+        try {
+            return new JSONArray(sp.getString(key, "[]"));
+        } catch (Exception e) {
+            return new JSONArray();
+        }
+    }
+
+    /** Stari red brzih beleški (v0.3) -> Outbox. */
+    private void migrateQueue() {
+        try {
+            JSONArray old = new JSONArray(sp.getString(P_QUEUE, "[]"));
+            if (old.length() == 0) return;
+            JSONArray q = outbox();
+            for (int i = 0; i < old.length(); i++) {
+                JSONObject b = new JSONObject();
+                b.put("text", old.optString(i));
+                b.put("uuid", UUID.randomUUID().toString());
+                JSONObject op = new JSONObject();
+                op.put("path", "/api/notes/quick");
+                op.put("body", b);
+                q.put(op);
+            }
+            sp.edit().putString(P_OUTBOX, q.toString()).remove(P_QUEUE).apply();
+        } catch (Exception ignored) {
+        }
+    }
+
     private void flushQueue() {
         if (host == null) return;
-        JSONArray q = queue();
+        JSONArray q = outbox();
         if (q.length() == 0) return;
         JSONArray left = new JSONArray();
+        int sent = 0;
         for (int i = 0; i < q.length(); i++) {
-            String t = q.optString(i);
+            JSONObject op = q.optJSONObject(i);
+            if (op == null) continue;
             try {
-                JSONObject b = new JSONObject();
-                b.put("text", t);
-                JSONObject r = new JSONObject(http("POST", "/api/notes/quick", b.toString()));
-                if (!r.optBoolean("ok", false)) left.put(t);
+                JSONObject r = new JSONObject(http("POST", op.getString("path"), op.getJSONObject("body").toString()));
+                if (r.optBoolean("ok", false)) sent++;
+                else {
+                    // trajna greška (npr. zadatak izmenjen na PC-u) - ne vraćaj u red beskonačno
+                    Log.w(TAG, "outbox odbijeno " + op.optString("path") + ": " + r.optString("message"));
+                }
             } catch (Exception e) {
-                left.put(t);
+                left.put(op);
             }
         }
-        sp.edit().putString(P_QUEUE, left.toString()).apply();
-        Log.i(TAG, "quick notes sent=" + (q.length() - left.length()) + " left=" + left.length());
+        sp.edit().putString(P_OUTBOX, left.toString()).apply();
+        Log.i(TAG, "outbox poslato=" + sent + " preostalo=" + left.length());
     }
 
     private void fetchHub() {
         try {
             String body = http("GET", "/api/hub");
             final Hub h = new Hub(new JSONObject(body));
+            WeatherStore.fromBridge(app, new JSONObject(body).optJSONObject("weather"));
             // keširaj samo vreme + vault (ne mejl) za prikaz posle restarta
             JSONObject j = new JSONObject(body);
             j.remove("mail");
@@ -437,7 +731,7 @@ public final class PcBridge {
                 Log.i(TAG, "note: " + e);
             }
         }
-        final Note n = new Note(j, queue().length());
+        final Note n = new Note(j, outbox().length());
         main.post(new Runnable() {
             @Override
             public void run() {
@@ -484,6 +778,7 @@ public final class PcBridge {
         JSONObject j = new JSONObject(body);
         JSONObject m = j.optJSONObject("media");
         JSONObject caps = j.optJSONObject("caps");
+        JSONObject pc = j.optJSONObject("pc");
         boolean has = m != null && m.optBoolean("has", false);
         return new Status(ONLINE, host, j.optString("name", "PC"),
                 has ? m.optString("title", "") : null,
@@ -491,7 +786,10 @@ public final class PcBridge {
                 has ? m.optString("source", "") : null,
                 has, has && m.optBoolean("playing", false),
                 j.optInt("volume", -1), j.optBoolean("muted", false),
-                caps != null && caps.optBoolean("smtc", false));
+                caps != null && caps.optBoolean("smtc", false),
+                has && m.optBoolean("local", false), has ? m.optInt("pos_ms", 0) : 0, has ? m.optInt("dur_ms", 0) : 0,
+                pc != null ? pc.optInt("cpu", -1) : -1, pc != null ? pc.optInt("ram", -1) : -1,
+                (float) j.optDouble("mem_mb", -1));
     }
 
     private void publish(final Status s) {

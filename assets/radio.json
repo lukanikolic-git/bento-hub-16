@@ -1,0 +1,57 @@
+[
+ {
+  "name": "SomaFM Groove Salad",
+  "url": "http://ice1.somafm.com/groovesalad-128-mp3",
+  "genre": "chill · downtempo"
+ },
+ {
+  "name": "SomaFM Drone Zone",
+  "url": "http://ice1.somafm.com/dronezone-128-mp3",
+  "genre": "ambijent"
+ },
+ {
+  "name": "SomaFM Deep Space One",
+  "url": "http://ice1.somafm.com/deepspaceone-128-mp3",
+  "genre": "ambijent · space"
+ },
+ {
+  "name": "SomaFM Fluid",
+  "url": "http://ice1.somafm.com/fluid-128-mp3",
+  "genre": "instrumental hip-hop · lo-fi"
+ },
+ {
+  "name": "SomaFM Lush",
+  "url": "http://ice1.somafm.com/lush-128-mp3",
+  "genre": "chill vokal"
+ },
+ {
+  "name": "SomaFM Space Station",
+  "url": "http://ice1.somafm.com/spacestation-128-mp3",
+  "genre": "elektronika · ambijent"
+ },
+ {
+  "name": "Radio Paradise Mellow",
+  "url": "http://stream.radioparadise.com/mellow-128",
+  "genre": "mellow · eklektično"
+ },
+ {
+  "name": "Naxi Chill",
+  "url": "http://naxidigital-chill128.streaming.rs:8070/;stream.nsv",
+  "genre": "Srbija · chill"
+ },
+ {
+  "name": "Naxi Rock",
+  "url": "http://naxidigital-rock128.streaming.rs:8180/;stream.nsv",
+  "genre": "Srbija · rock"
+ },
+ {
+  "name": "Naxi Boem",
+  "url": "http://naxidigital-boem128.streaming.rs:8160/;stream.nsv",
+  "genre": "Srbija · boem"
+ },
+ {
+  "name": "Super FM",
+  "url": "http://onair.superfm.rs:8000/superfm.mp3",
+  "genre": "Srbija · hitovi"
+ }
+]

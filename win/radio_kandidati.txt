@@ -1,0 +1,11 @@
+SomaFM_Groove_Salad|http://ice1.somafm.com/groovesalad-128-mp3
+SomaFM_Drone_Zone|http://ice1.somafm.com/dronezone-128-mp3
+SomaFM_Deep_Space_One|http://ice1.somafm.com/deepspaceone-128-mp3
+SomaFM_Fluid|http://ice1.somafm.com/fluid-128-mp3
+SomaFM_Lush|http://ice1.somafm.com/lush-128-mp3
+SomaFM_Space_Station|http://ice1.somafm.com/spacestation-128-mp3
+Radio_Paradise_Mellow|http://stream.radioparadise.com/mellow-128
+Naxi_Chill|http://naxidigital-chill128.streaming.rs:8070/;stream.nsv
+Naxi_Rock|http://naxidigital-rock128.streaming.rs:8180/;stream.nsv
+Naxi_Boem|http://naxidigital-boem128.streaming.rs:8160/;stream.nsv
+Super_FM|http://onair.superfm.rs:8000/superfm.mp3

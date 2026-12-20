@@ -32,6 +32,10 @@ public class LevelBar extends View {
         listener = l;
     }
 
+    public float getLevel() {
+        return known ? level : 0f;
+    }
+
     public void setFillColor(int c) {
         fill.setColor(c);
         invalidate();

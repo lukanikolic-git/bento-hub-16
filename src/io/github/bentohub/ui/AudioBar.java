@@ -7,34 +7,42 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import io.github.bentohub.audio.AudioController;
+import io.github.bentohub.audio.TabAudio;
 import io.github.bentohub.sync.PcBridge;
 import io.github.bentohub.views.IconView;
 import io.github.bentohub.views.LevelBar;
 
-/** Stalna donja traka: daljinski za PC (play/pauza, napred/nazad, jačina, mute). */
+/** Stalna donja traka: 1-tap izvor PC ↔ TAB; daljinski za PC ili kontrole tablet plejera. */
 public class AudioBar extends LinearLayout {
     private final Palette p;
     private final PcBridge bridge;
-    private final TextView title, sub;
+    private final TabAudio tab;
+    private final TextView title, sub, srcChip;
     private final IconView play, speaker;
     private final LevelBar vol;
-    private final View[] controls;
+    private final View[] pcOnly;
+    private boolean tabMode;
+    private Runnable onModeToggle;
 
     public AudioBar(Context c, Palette pal, PcBridge b, final OnClickListener openAudio) {
         super(c);
         p = pal;
         bridge = b;
+        tab = TabAudio.get(c);
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
         setBackground(Ui.card(p));
-        setPadding(Ui.s(14), 0, Ui.s(20), 0);
+        setPadding(Ui.s(12), 0, Ui.s(20), 0);
 
-        IconView art = new IconView(c, IconView.WAVE, p.accent);
-        art.setBackground(Ui.round(Ui.alpha(p.accent, 0x22), Ui.alpha(p.accent, 0x40), 12));
-        int pad = Ui.s(11);
-        art.setPadding(pad, pad, pad, pad);
-        art.setOnClickListener(openAudio);
-        addView(art, Ui.lpm(Ui.s(46), Ui.s(46), 0, 0, Ui.s(14), 0));
+        srcChip = Ui.text(c, "PC", 14, p.accent, Ui.BOLD);
+        srcChip.setGravity(Gravity.CENTER);
+        srcChip.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (onModeToggle != null) onModeToggle.run();
+            }
+        });
+        addView(srcChip, Ui.lpm(Ui.s(58), Ui.s(46), 0, 0, Ui.s(12), 0));
 
         LinearLayout info = Ui.col(c);
         title = Ui.text(c, "", 16, p.text, Ui.MEDIUM);
@@ -44,13 +52,12 @@ public class AudioBar extends LinearLayout {
         info.setOnClickListener(openAudio);
         addView(info, Ui.lpw(0, Ui.WRAP, 1.3f));
 
-        View prev = control(c, IconView.PREV, false, "prev");
-        play = (IconView) control(c, IconView.PLAY, true, "playpause");
-        View next = control(c, IconView.NEXT, false, "next");
+        View prev = control(c, IconView.PREV, false, 0);
+        play = (IconView) control(c, IconView.PLAY, true, 1);
+        View next = control(c, IconView.NEXT, false, 2);
         addView(prev, Ui.lp(Ui.s(44), Ui.s(44)));
         addView(play, Ui.lpm(Ui.s(52), Ui.s(52), Ui.s(10), 0, Ui.s(10), 0));
         addView(next, Ui.lp(Ui.s(44), Ui.s(44)));
-
         Ui.flex(this);
 
         speaker = new IconView(c, IconView.SPEAKER, p.textDim);
@@ -60,7 +67,11 @@ public class AudioBar extends LinearLayout {
         speaker.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-                bridge.command("mute");
+                if (tabMode) {
+                    float l = AudioScreen.tabVolume(getContext());
+                    AudioScreen.setTabVolume(getContext(), l > 0 ? 0f : 0.6f);
+                    setTabState();
+                } else bridge.command("mute");
             }
         });
         addView(speaker, Ui.lpm(Ui.s(38), Ui.s(38), 0, 0, Ui.s(6), 0));
@@ -68,15 +79,35 @@ public class AudioBar extends LinearLayout {
         vol.setListener(new LevelBar.Listener() {
             @Override
             public void onLevelPicked(float level) {
-                bridge.setVolume(Math.round(level * 100));
+                if (tabMode) AudioScreen.setTabVolume(getContext(), level);
+                else bridge.setVolume(Math.round(level * 100));
             }
         });
         addView(vol, Ui.lp(Ui.s(150), Ui.s(30)));
-        controls = new View[]{prev, play, next, speaker, vol};
-        set(PcBridge.status());
+        pcOnly = new View[]{prev, play, next, speaker, vol};
+        tabMode = c.getSharedPreferences("bento", Context.MODE_PRIVATE).getBoolean("audio_tab", false);
+        refresh();
     }
 
-    private View control(Context c, int type, boolean primary, final String cmd) {
+    public void setOnModeToggle(Runnable r) {
+        onModeToggle = r;
+    }
+
+    public void setMode(boolean tab) {
+        tabMode = tab;
+        refresh();
+    }
+
+    public void refresh() {
+        srcChip.setText(tabMode ? "TAB" : "PC");
+        srcChip.setBackground(Ui.pill(Ui.alpha(tabMode ? p.ok : p.accent, 0x22), Ui.alpha(tabMode ? p.ok : p.accent, 0x50),
+                Ui.alpha(tabMode ? p.ok : p.accent, 0x70), 12));
+        srcChip.setTextColor(tabMode ? p.ok : p.accent);
+        if (tabMode) setTabState();
+        else set(PcBridge.status());
+    }
+
+    private View control(Context c, int type, boolean primary, final int k) {
         IconView v = new IconView(c, type, primary ? p.onAccent : p.textDim);
         if (primary) {
             v.setBackground(Ui.pressable(Ui.oval(p.accent), Ui.oval(Ui.alpha(p.accent, 0xB0))));
@@ -90,24 +121,46 @@ public class AudioBar extends LinearLayout {
         v.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View view) {
-                bridge.command(cmd);
+                if (tabMode) {
+                    if (k == 0) tab.prev();
+                    else if (k == 1) tab.toggle();
+                    else tab.next();
+                } else bridge.command(k == 0 ? "prev" : (k == 1 ? "playpause" : "next"));
             }
         });
         return v;
     }
 
+    /** PC stanje (ignoriše se u TAB režimu). */
     public void set(PcBridge.Status s) {
+        if (tabMode) return;
         title.setText(AudioController.title(s));
         sub.setText(AudioController.subtitle(s));
         sub.setTextColor(s.online() ? p.textDim : p.textFaint);
         play.setType(s.playing ? IconView.PAUSE : IconView.PLAY);
         boolean on = s.online();
-        for (View v : controls) {
+        for (View v : pcOnly) {
             v.setEnabled(on);
             v.setAlpha(on ? 1f : 0.35f);
         }
         speaker.setType(s.muted ? IconView.MUTE : IconView.SPEAKER);
         vol.setLevel(s.volume >= 0 ? s.volume / 100f : -1f);
         vol.setFillColor(s.muted ? p.textFaint : p.textDim);
+    }
+
+    public void setTabState() {
+        if (!tabMode) return;
+        title.setText(tab.title());
+        sub.setText(tab.subtitle());
+        sub.setTextColor(tab.error() != null ? p.warn : p.textDim);
+        play.setType(tab.isPlaying() && !tab.isPreparing() ? IconView.PAUSE : IconView.PLAY);
+        for (View v : pcOnly) {
+            v.setEnabled(true);
+            v.setAlpha(1f);
+        }
+        float l = AudioScreen.tabVolume(getContext());
+        speaker.setType(l <= 0 ? IconView.MUTE : IconView.SPEAKER);
+        vol.setLevel(l);
+        vol.setFillColor(p.textDim);
     }
 }

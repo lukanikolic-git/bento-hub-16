@@ -1,0 +1,455 @@
+package io.github.bentohub.audio;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.net.wifi.WifiManager;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
+import android.util.Log;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * Zvuk sa samog tableta (radi i kad je PC ugašen; izlaz 3,5 mm / zvučnik tableta):
+ * A) lokalna muzika (/sdcard/Music/Bento), B) HTTP radio, C) ambijent (AudioTrack), D) sleep tajmer sa fade-out-om.
+ * Jedan MediaPlayer; WifiLock + PARTIAL_WAKE_LOCK samo dok nešto svira.
+ */
+public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlayer.OnCompletionListener,
+        MediaPlayer.OnErrorListener {
+    public static final int SRC_NONE = 0, SRC_LOCAL = 1, SRC_RADIO = 2;
+    private static final String TAG = "BentoHub";
+    private static final String[] EXT = {".mp3", ".m4a", ".aac", ".ogg", ".wav", ".flac"};
+
+    public interface Listener {
+        void onTabAudio();
+    }
+
+    public static final class Station {
+        public final String name, url, genre;
+
+        Station(String n, String u, String g) {
+            name = n;
+            url = u;
+            genre = g;
+        }
+    }
+
+    private static TabAudio inst;
+    private final Context app;
+    private final SharedPreferences sp;
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private final AmbientSynth ambient = new AmbientSynth();
+    private final List<Station> stations = new ArrayList<Station>();
+    private final Random rnd = new Random();
+    private List<File> tracks = new ArrayList<File>();
+    private Listener listener;
+    private MediaPlayer mp;
+    private WifiManager.WifiLock wifiLock;
+    private PowerManager.WakeLock wakeLock;
+    private int src = SRC_NONE, idx = -1, radioIdx = -1;
+    private boolean playing, preparing, shuffle;
+    private String error;
+    private long sleepEnd;
+    private float fade = 1f;
+
+    private final Runnable sleepTick = new Runnable() {
+        @Override
+        public void run() {
+            long left = sleepEnd - System.currentTimeMillis();
+            if (sleepEnd == 0) return;
+            if (left <= 0) {
+                Log.i(TAG, "sleep timer: stop");
+                sleepEnd = 0;
+                stopAll();
+                setFade(1f);
+                notifyL();
+                return;
+            }
+            setFade(left < 60000 ? left / 60000f : 1f);
+            notifyL();
+            h.postDelayed(this, 1000);
+        }
+    };
+
+    public static synchronized TabAudio get(Context c) {
+        if (inst == null) inst = new TabAudio(c.getApplicationContext());
+        return inst;
+    }
+
+    private TabAudio(Context c) {
+        app = c;
+        sp = c.getSharedPreferences("bento", Context.MODE_PRIVATE);
+        shuffle = sp.getBoolean("tab_shuffle", false);
+        loadStations();
+        ambient.rain = sp.getFloat("amb_rain", 0f);
+        ambient.brown = sp.getFloat("amb_brown", 0f);
+        ambient.wind = sp.getFloat("amb_wind", 0f);
+        rescan();
+    }
+
+    public void setListener(Listener l) {
+        listener = l;
+    }
+
+    private void notifyL() {
+        if (listener != null) listener.onTabAudio();
+    }
+
+    // ------------------------------------------------------------ biblioteka / stanice
+    public File musicDir() {
+        String custom = sp.getString("tab_music_dir", null);
+        if (custom != null && custom.length() > 1) return new File(custom);
+        return new File(Environment.getExternalStorageDirectory(), "Music/Bento");
+    }
+
+    public void rescan() {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final List<File> out = new ArrayList<File>();
+                File d = musicDir();
+                if (!d.isDirectory()) d.mkdirs();
+                walk(d, out, 0);
+                Collections.sort(out, new Comparator<File>() {
+                    @Override
+                    public int compare(File a, File b) {
+                        return a.getName().compareToIgnoreCase(b.getName());
+                    }
+                });
+                h.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        tracks = out;
+                        Log.i(TAG, "tab music: " + out.size() + " u " + musicDir());
+                        notifyL();
+                    }
+                });
+            }
+        }, "bento-scan").start();
+    }
+
+    private static void walk(File d, List<File> out, int depth) {
+        File[] fs = d.listFiles();
+        if (fs == null || depth > 4) return;
+        for (File f : fs) {
+            if (f.isDirectory()) walk(f, out, depth + 1);
+            else {
+                String n = f.getName().toLowerCase();
+                for (String e : EXT) {
+                    if (n.endsWith(e)) {
+                        out.add(f);
+                        break;
+                    }
+                }
+            }
+            if (out.size() > 2000) return;
+        }
+    }
+
+    private void loadStations() {
+        stations.clear();
+        try {
+            InputStream in = app.getAssets().open("radio.json");
+            byte[] b = new byte[in.available()];
+            int r = in.read(b);
+            in.close();
+            JSONArray a = new JSONArray(new String(b, 0, Math.max(r, 0), "UTF-8"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                stations.add(new Station(o.getString("name"), o.getString("url"), o.optString("genre", "")));
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "radio.json: " + e);
+        }
+        String cu = sp.getString("radio_custom", null);
+        if (cu != null && cu.startsWith("http")) stations.add(new Station("Moj stream", cu, "custom"));
+    }
+
+    public void setCustomStream(String url) {
+        sp.edit().putString("radio_custom", url).apply();
+        loadStations();
+        notifyL();
+    }
+
+    public void setMusicDir(String dir) {
+        sp.edit().putString("tab_music_dir", dir).apply();
+        rescan();
+    }
+
+    public List<File> tracks() {
+        return tracks;
+    }
+
+    public List<Station> stations() {
+        return stations;
+    }
+
+    // ------------------------------------------------------------ reprodukcija
+    public void playLocal(int i) {
+        if (tracks.isEmpty()) return;
+        idx = (i % tracks.size() + tracks.size()) % tracks.size();
+        src = SRC_LOCAL;
+        start(tracks.get(idx).getAbsolutePath());
+    }
+
+    public void playRadio(int i) {
+        if (i < 0 || i >= stations.size()) return;
+        radioIdx = i;
+        src = SRC_RADIO;
+        start(stations.get(i).url);
+    }
+
+    private void start(String dataSource) {
+        release();
+        error = null;
+        mp = new MediaPlayer();
+        mp.setAudioStreamType(AudioManager.STREAM_MUSIC);
+        mp.setOnPreparedListener(this);
+        mp.setOnCompletionListener(this);
+        mp.setOnErrorListener(this);
+        try {
+            mp.setDataSource(dataSource);
+            preparing = true;
+            mp.prepareAsync();
+            acquire();
+            Log.i(TAG, "tab play src=" + src + " " + (src == SRC_RADIO ? stations.get(radioIdx).name : tracks.get(idx).getName()));
+        } catch (Exception e) {
+            error = "Ne mogu da otvorim izvor";
+            Log.w(TAG, "tab play: " + e);
+            release();
+        }
+        notifyL();
+    }
+
+    @Override
+    public void onPrepared(MediaPlayer m) {
+        preparing = false;
+        m.setVolume(fade, fade);
+        m.start();
+        playing = true;
+        Log.i(TAG, "tab prepared, svira");
+        notifyL();
+    }
+
+    @Override
+    public void onCompletion(MediaPlayer m) {
+        if (src == SRC_LOCAL) next();
+        else {
+            playing = false;
+            releaseLocks();
+            notifyL();
+        }
+    }
+
+    @Override
+    public boolean onError(MediaPlayer m, int what, int extra) {
+        Log.w(TAG, "MediaPlayer greška " + what + "/" + extra);
+        error = src == SRC_RADIO ? "Stream nije dostupan" : "Fajl se ne može pustiti";
+        playing = preparing = false;
+        release();
+        notifyL();
+        return true;
+    }
+
+    public void toggle() {
+        if (mp == null) {
+            if (src == SRC_RADIO && radioIdx >= 0) playRadio(radioIdx);
+            else if (!tracks.isEmpty()) playLocal(Math.max(idx, 0));
+            else if (!stations.isEmpty()) playRadio(0);
+            return;
+        }
+        if (preparing) return;
+        if (playing) {
+            mp.pause();
+            playing = false;
+            releaseLocks();
+        } else {
+            mp.start();
+            playing = true;
+            acquire();
+        }
+        notifyL();
+    }
+
+    public void next() {
+        if (src == SRC_RADIO) playRadio((radioIdx + 1) % Math.max(1, stations.size()));
+        else if (!tracks.isEmpty()) playLocal(shuffle ? rnd.nextInt(tracks.size()) : idx + 1);
+    }
+
+    public void prev() {
+        if (src == SRC_RADIO) playRadio((radioIdx - 1 + stations.size()) % Math.max(1, stations.size()));
+        else if (!tracks.isEmpty()) {
+            if (mp != null && playing && mp.getCurrentPosition() > 4000) mp.seekTo(0);
+            else playLocal(idx - 1);
+        }
+    }
+
+    public void seekFraction(float f) {
+        if (mp != null && src == SRC_LOCAL && !preparing && mp.getDuration() > 0) mp.seekTo((int) (mp.getDuration() * f));
+    }
+
+    public float progress() {
+        if (mp == null || src != SRC_LOCAL || preparing) return -1f;
+        int d = mp.getDuration();
+        return d > 0 ? mp.getCurrentPosition() / (float) d : -1f;
+    }
+
+    public void toggleShuffle() {
+        shuffle = !shuffle;
+        sp.edit().putBoolean("tab_shuffle", shuffle).apply();
+        notifyL();
+    }
+
+    public void stopAll() {
+        release();
+        src = SRC_NONE;
+        ambient.stop();
+        notifyL();
+    }
+
+    private void release() {
+        if (mp != null) {
+            try {
+                mp.release();
+            } catch (RuntimeException ignored) {
+            }
+            mp = null;
+        }
+        playing = preparing = false;
+        releaseLocks();
+    }
+
+    // ------------------------------------------------------------ ambijent
+    public AmbientSynth ambient() {
+        return ambient;
+    }
+
+    public void setAmbient(float rain, float brown, float wind) {
+        ambient.rain = rain;
+        ambient.brown = brown;
+        ambient.wind = wind;
+        sp.edit().putFloat("amb_rain", rain).putFloat("amb_brown", brown).putFloat("amb_wind", wind).apply();
+        if (ambient.audible() && !ambient.isRunning()) ambient.start();
+        else if (!ambient.audible()) ambient.stop();
+        notifyL();
+    }
+
+    public void ambientOff() {
+        ambient.stop();
+        notifyL();
+    }
+
+    public void ambientOn() {
+        if (!ambient.audible()) setAmbient(0.6f, 0f, 0f);
+        else ambient.start();
+        notifyL();
+    }
+
+    // ------------------------------------------------------------ sleep tajmer
+    public void sleep(int minutes) {
+        h.removeCallbacks(sleepTick);
+        setFade(1f);
+        sleepEnd = minutes <= 0 ? 0 : System.currentTimeMillis() + minutes * 60000L;
+        if (sleepEnd > 0) h.post(sleepTick);
+        notifyL();
+    }
+
+    public long sleepLeftMs() {
+        return sleepEnd == 0 ? 0 : Math.max(0, sleepEnd - System.currentTimeMillis());
+    }
+
+    private void setFade(float f) {
+        fade = f;
+        if (mp != null && !preparing) {
+            try {
+                mp.setVolume(f, f);
+            } catch (IllegalStateException ignored) {
+            }
+        }
+        ambient.master = f;
+    }
+
+    // ------------------------------------------------------------ stanje za UI
+    public int source() {
+        return src;
+    }
+
+    public boolean isPlaying() {
+        return playing || preparing;
+    }
+
+    public boolean isPreparing() {
+        return preparing;
+    }
+
+    public boolean isShuffle() {
+        return shuffle;
+    }
+
+    public String error() {
+        return error;
+    }
+
+    public String title() {
+        if (src == SRC_RADIO && radioIdx >= 0) return stations.get(radioIdx).name;
+        if (src == SRC_LOCAL && idx >= 0 && idx < tracks.size()) {
+            String n = tracks.get(idx).getName();
+            int d = n.lastIndexOf('.');
+            return d > 0 ? n.substring(0, d) : n;
+        }
+        if (ambient.isRunning()) return "Ambijent";
+        return "Tablet: ništa ne svira";
+    }
+
+    public String subtitle() {
+        if (error != null) return error;
+        if (preparing) return "Učitavam…";
+        if (src == SRC_RADIO && radioIdx >= 0) return "Radio · " + stations.get(radioIdx).genre;
+        if (src == SRC_LOCAL) return "Tablet · " + (idx + 1) + " / " + tracks.size() + (shuffle ? " · nasumično" : "");
+        if (ambient.isRunning()) return "Kiša / braon šum / vetar";
+        return tracks.size() + " pesama na tabletu · " + stations.size() + " radio stanica";
+    }
+
+    // ------------------------------------------------------------ lockovi (samo dok svira)
+    private void acquire() {
+        try {
+            if (wakeLock == null) {
+                PowerManager pm = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
+                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "bento:audio");
+                wakeLock.setReferenceCounted(false);
+            }
+            wakeLock.acquire();
+            if (src == SRC_RADIO) {
+                if (wifiLock == null) {
+                    WifiManager wm = (WifiManager) app.getSystemService(Context.WIFI_SERVICE);
+                    wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL, "bento:radio");
+                    wifiLock.setReferenceCounted(false);
+                }
+                wifiLock.acquire();
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "lock: " + e);
+        }
+    }
+
+    private void releaseLocks() {
+        try {
+            if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
+            if (wifiLock != null && wifiLock.isHeld()) wifiLock.release();
+        } catch (RuntimeException ignored) {
+        }
+    }
+}

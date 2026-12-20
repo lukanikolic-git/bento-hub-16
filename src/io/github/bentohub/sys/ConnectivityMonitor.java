@@ -1,7 +1,5 @@
 package io.github.bentohub.sys;
 
-import android.bluetooth.BluetoothAdapter;
-import android.bluetooth.BluetoothProfile;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -11,7 +9,7 @@ import android.net.NetworkInfo;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 
-/** Wi-Fi + klasični Bluetooth (A2DP). Bez BLE (API 18+). */
+/** Wi-Fi stanje. Bluetooth je u audio/AudioDeviceHook (samo bt varijanta). */
 public final class ConnectivityMonitor extends BroadcastReceiver {
     public static final int BT_NONE = -1, BT_OFF = 0, BT_ON = 1, BT_A2DP = 2;
 
@@ -36,8 +34,6 @@ public final class ConnectivityMonitor extends BroadcastReceiver {
         f.addAction(ConnectivityManager.CONNECTIVITY_ACTION);
         f.addAction(WifiManager.RSSI_CHANGED_ACTION);
         f.addAction(WifiManager.WIFI_STATE_CHANGED_ACTION);
-        f.addAction(BluetoothAdapter.ACTION_STATE_CHANGED);
-        f.addAction(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED);
         c.registerReceiver(this, f);
         registered = true;
         refresh(c);
@@ -77,14 +73,6 @@ public final class ConnectivityMonitor extends BroadcastReceiver {
             }
         } catch (RuntimeException e) {
             wifi = false;
-        }
-        try {
-            BluetoothAdapter ba = BluetoothAdapter.getDefaultAdapter();
-            if (ba == null) bt = BT_NONE;
-            else if (!ba.isEnabled()) bt = BT_OFF;
-            else bt = ba.getProfileConnectionState(BluetoothProfile.A2DP) == BluetoothProfile.STATE_CONNECTED ? BT_A2DP : BT_ON;
-        } catch (RuntimeException e) {
-            bt = BT_NONE;
         }
         listener.onConnectivity(this);
     }

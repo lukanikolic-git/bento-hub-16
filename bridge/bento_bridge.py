@@ -1,15 +1,18 @@
 """
-BentoBridge - PC strana za Bento Hub 16 (Windows).
+BentoBridge v2 - PC strana za Bento Hub 16 (Windows).
 
-Tablet (CMX Aquila, bez Bluetooth-a) je daljinski: zvuk svira sa PC-a.
- - UDP 47016: otkrivanje (tablet pošalje BENTO_DISCOVER, mi vratimo JSON sa portom)
- - HTTP 47017: /api/status, /api/cmd/<x>, /api/volume/<0-100>, /api/open/<spotify|youtube|music>,
-   /api/hub (vreme + mejl + zadaci + "Sledeće:"), /api/notes/today, POST /api/notes/quick
-
-Kontrole: Windows media sesija (SMTC, preko pywinrt) -> radi za Spotify, YouTube u pregledaču,
-Media Player... Ako pywinrt nije dostupan, koriste se medijski tasteri (keybd_event).
-Jačina: pycaw (ako je instaliran), inače VK_VOLUME tasteri.
-Prihvata samo zahteve iz lokalne mreže i samo komande sa liste.
+UDP 47016: otkrivanje.  HTTP 47017 (samo kućna mreža, samo komande sa liste):
+  GET  /api/status        mediji (SMTC ili PC plejer) + jačina + CPU/RAM PC-a + RAM bridge-a
+  GET  /api/hub           vreme (24 h) + Gmail + Obsidian sažetak
+  GET  /api/notes/today   dnevna beleška       GET /api/tasks   otvoreni zadaci (swipe)
+  GET  /api/mail          poslednjih 15 nepročitanih
+  GET  /api/music/list    music_dir            GET /api/music/file?path=…  (za keš na tabletu)
+  POST /api/cmd/<playpause|next|prev|volup|voldown|mute>   /api/seek {ms}   /api/volume/<0-100>
+  POST /api/open/<spotify|youtube|music>   /api/yt/play {q}   /api/pc/play {paths,start}
+  POST /api/pcdeck/<lock|screenoff|sleep>
+  POST /api/notes/quick {uuid,text}  /api/tasks/toggle {uuid,id,file,text,done}
+  POST /api/focus/log {uuid,minutes,task,at}  /api/mail/seen {uid}   /api/admin/quit (samo 127.0.0.1)
+RAM budžet: <= 20 MB (max 50). Teški moduli (ssl, imaplib, email, urllib, webbrowser) se učitavaju lenjo.
 """
 import asyncio
 import ipaddress
@@ -19,18 +22,18 @@ import os
 import platform
 import queue
 import socket
-import subprocess
 import sys
 import threading
 import time
-import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, quote, urlparse
 
 DISCOVERY_PORT = 47016
 HTTP_PORT = 47017
 PKG = "io.github.bentohub"
 HERE = os.path.dirname(os.path.abspath(__file__))
 IS_WIN = platform.system() == "Windows"
+NO_WINDOW = 0x08000000 if IS_WIN else 0
 MUSIC_EXT = (".mp3", ".flac", ".m4a", ".wav", ".ogg", ".aac", ".wma", ".opus")
 
 _handlers = [logging.FileHandler(os.path.join(HERE, "bridge.log"), encoding="utf-8")]
@@ -41,12 +44,11 @@ log = logging.getLogger("bento")
 
 import bento_config  # noqa: E402
 import bento_mem  # noqa: E402
+import media_pc  # noqa: E402
 from bento_mail import Mail  # noqa: E402
 from bento_vault import Vault  # noqa: E402
 from bento_weather import Weather  # noqa: E402
 
-
-# --------------------------------------------------------------------------- media tasteri (fallback)
 VK = {"playpause": 0xB3, "next": 0xB0, "prev": 0xB1, "volup": 0xAF, "voldown": 0xAE, "mute": 0xAD}
 
 
@@ -55,26 +57,21 @@ def press_key(vk):
         log.info("[test] key 0x%X", vk)
         return
     import ctypes
-    KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP = 0x1, 0x2
-    ctypes.windll.user32.keybd_event(vk, 0, KEYEVENTF_EXTENDEDKEY, 0)
-    ctypes.windll.user32.keybd_event(vk, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, 0)
+    ctypes.windll.user32.keybd_event(vk, 0, 0x1, 0)
+    ctypes.windll.user32.keybd_event(vk, 0, 0x1 | 0x2, 0)
 
 
-# --------------------------------------------------------------------------- audio radnik (jedna nit: SMTC + pycaw)
+# --------------------------------------------------------------------------- audio radnik (SMTC + Core Audio, jedna nit)
 class AudioWorker(threading.Thread):
     def __init__(self):
         super().__init__(daemon=True, name="audio")
         self.jobs = queue.Queue()
         self.lock = threading.Lock()
         self.state = {"has": False, "title": "", "artist": "", "source": "", "playing": False}
-        self.volume = -1
-        self.muted = False
-        self.smtc_ok = False
-        self.vol_ok = False
-        self._mgr = None
-        self._vol = None
+        self.volume, self.muted = -1, False
+        self.smtc_ok = self.vol_ok = False
+        self._mgr = self._vol = None
 
-    # ---- pomoćno
     def snapshot(self):
         with self.lock:
             return dict(self.state), self.volume, self.muted
@@ -82,9 +79,8 @@ class AudioWorker(threading.Thread):
     def submit(self, fn, *args):
         self.jobs.put((fn, args))
 
-    # ---- inicijalizacija u ovoj niti
     def _init_volume(self):
-        """Samo IAudioEndpointVolume (bez pycaw.utils, koji povlači psutil i ~5 MB više RAM-a)."""
+        """Samo IAudioEndpointVolume (bez pycaw.utils/psutil)."""
         try:
             import comtypes
             try:
@@ -96,7 +92,7 @@ class AudioWorker(threading.Thread):
             from pycaw.api.mmdeviceapi import IMMDeviceEnumerator
             from pycaw.constants import CLSID_MMDeviceEnumerator
             enum = comtypes.CoCreateInstance(CLSID_MMDeviceEnumerator, IMMDeviceEnumerator, CLSCTX_ALL)
-            dev = enum.GetDefaultAudioEndpoint(0, 1)  # eRender, eMultimedia
+            dev = enum.GetDefaultAudioEndpoint(0, 1)
             vol = dev.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None).QueryInterface(IAudioEndpointVolume)
             vol.GetMasterVolumeLevelScalar()
             self._vol = vol
@@ -105,7 +101,7 @@ class AudioWorker(threading.Thread):
             self.vol_ok = True
         except Exception as e:  # noqa: BLE001
             self._vol = None
-            log.warning("Core Audio nije dostupan (%s) - koristim tastere za jačinu", e)
+            log.warning("Core Audio nije dostupan (%s) - tasteri za jačinu", e)
 
     async def _init_smtc(self):
         try:
@@ -115,17 +111,15 @@ class AudioWorker(threading.Thread):
             self.smtc_ok = True
             log.info("SMTC: Windows media sesija dostupna")
         except Exception as e:  # noqa: BLE001
-            log.warning("SMTC nije dostupan (%s) - koristim medijske tastere", e)
+            log.warning("SMTC nije dostupan (%s) - medijski tasteri", e)
 
-    # ---- glavna petlja
     def run(self):
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
         if IS_WIN:
             self._init_volume()
             loop.run_until_complete(self._init_smtc())
-        last_poll = 0.0
-        last_dev = time.time()
+        last_poll, last_dev = 0.0, time.time()
         while True:
             if IS_WIN and time.time() - last_dev > 60:
                 last_dev = time.time()
@@ -148,18 +142,31 @@ class AudioWorker(threading.Thread):
                 except Exception as e:  # noqa: BLE001
                     log.debug("poll: %s", e)
 
+    @staticmethod
+    def _ms(td):
+        try:
+            return int(td.total_seconds() * 1000)
+        except AttributeError:
+            return int(td / 10000) if isinstance(td, int) else 0
+
     async def _poll(self):
         st = {"has": False, "title": "", "artist": "", "source": "", "playing": False}
-        if self._mgr is not None:
-            s = self._mgr.get_current_session()
-            if s is not None:
-                props = await s.try_get_media_properties_async()
-                info = s.get_playback_info()
-                st["has"] = bool(props and (props.title or props.artist))
-                st["title"] = (props.title or "") if props else ""
-                st["artist"] = (props.artist or "") if props else ""
-                st["source"] = source_name(s.source_app_user_model_id or "")
-                st["playing"] = int(info.playback_status) == 4 if info else False
+        s = self._mgr.get_current_session() if self._mgr is not None else None
+        if s is not None:
+            props = await s.try_get_media_properties_async()
+            info = s.get_playback_info()
+            st["has"] = bool(props and (props.title or props.artist))
+            st["title"] = (props.title or "") if props else ""
+            st["artist"] = (props.artist or "") if props else ""
+            st["source"] = source_name(s.source_app_user_model_id or "")
+            st["playing"] = int(info.playback_status) == 4 if info else False
+            try:
+                tl = s.get_timeline_properties()
+                dur = self._ms(tl.end_time) - self._ms(tl.start_time)
+                if dur > 0:
+                    st["pos_ms"], st["dur_ms"] = self._ms(tl.position), dur
+            except Exception:  # noqa: BLE001
+                pass
         vol, muted = self.volume, self.muted
         if self._vol is not None:
             try:
@@ -170,12 +177,10 @@ class AudioWorker(threading.Thread):
         with self.lock:
             self.state, self.volume, self.muted = st, vol, muted
 
-    # ---- akcije (izvršavaju se u ovoj niti)
     async def media(self, cmd):
         s = self._mgr.get_current_session() if self._mgr is not None else None
         if s is not None and cmd in ("playpause", "next", "prev"):
-            ok = await {"playpause": s.try_toggle_play_pause_async,
-                        "next": s.try_skip_next_async,
+            ok = await {"playpause": s.try_toggle_play_pause_async, "next": s.try_skip_next_async,
                         "prev": s.try_skip_previous_async}[cmd]()
             if ok:
                 return
@@ -188,13 +193,16 @@ class AudioWorker(threading.Thread):
             return
         press_key(VK[cmd])
 
+    async def seek(self, ms):
+        s = self._mgr.get_current_session() if self._mgr is not None else None
+        if s is not None:
+            await s.try_change_playback_position_async(int(ms) * 10000)
+
     def set_volume(self, pct):
         if self._vol is not None:
             self._vol.SetMasterVolumeLevelScalar(max(0, min(100, pct)) / 100.0, None)
             if pct > 0 and self._vol.GetMute():
                 self._vol.SetMute(0, None)
-        else:
-            log.info("set_volume bez pycaw-a nije moguć (traženo %d%%)", pct)
 
 
 def source_name(aumid):
@@ -210,62 +218,82 @@ def source_name(aumid):
 
 # --------------------------------------------------------------------------- izvori
 def open_source(src):
+    import webbrowser
     if src == "spotify":
         try:
             if IS_WIN:
-                os.startfile("spotify:")  # noqa: S606 - URI handler Spotify aplikacije
-            else:
-                log.info("[test] open spotify:")
+                os.startfile("spotify:")  # noqa: S606
             return True, "Spotify"
         except OSError:
             webbrowser.open("https://open.spotify.com")
             return True, "Spotify (web)"
     if src == "youtube":
-        webbrowser.open("https://www.youtube.com") if IS_WIN else log.info("[test] open youtube")
+        if IS_WIN:
+            webbrowser.open("https://www.youtube.com")
         return True, "YouTube"
     if src == "music":
-        root = os.path.join(os.path.expanduser("~"), "Music")
-        files = []
-        for d, _, names in os.walk(root):
-            for n in names:
-                if n.lower().endswith(MUSIC_EXT):
-                    files.append(os.path.join(d, n))
-            if len(files) > 5000:
-                break
-        if not files:
-            log.info("nema muzike u %s", root)
-            return False, "Nema muzike u folderu Music"
-        files.sort(key=str.lower)
-        pl = os.path.join(os.environ.get("TEMP", HERE), "bento_lokalna_muzika.m3u8")
-        with open(pl, "w", encoding="utf-8") as f:
-            f.write("#EXTM3U\n" + "\n".join(files) + "\n")
-        if IS_WIN:
-            os.startfile(pl)  # noqa: S606 - podrazumevani plejer
-        log.info("lokalna plejlista: %d pesama", len(files))
-        return True, "%d pesama" % len(files)
+        lib = PLAYER.library()
+        paths = [t["path"] for t in lib["tracks"] if t["pc"]]
+        if not paths:
+            return False, "Nema muzike u " + PLAYER.dir
+        return PLAYER.play(paths), "%d pesama" % len(paths)
     return False, "nepoznat izvor"
 
 
-# --------------------------------------------------------------------------- HTTP
+def yt_play(q):
+    """Otvara najbolji pogodak (yt-dlp ako postoji) ili YouTube pretragu u pregledaču na PC-u."""
+    import shutil
+    import subprocess
+    import webbrowser
+    q = " ".join((q or "").split())[:120]
+    if not q:
+        return False, "prazna pretraga"
+    url = "https://www.youtube.com/results?search_query=" + quote(q)
+    exe = shutil.which("yt-dlp")
+    if exe:
+        try:
+            r = subprocess.run([exe, "--get-id", "--no-warnings", "ytsearch1:" + q], capture_output=True, text=True,
+                               timeout=20, creationflags=NO_WINDOW)
+            vid = r.stdout.strip().splitlines()[0] if r.stdout.strip() else ""
+            if len(vid) == 11:
+                url = "https://www.youtube.com/watch?v=" + vid
+        except Exception as e:  # noqa: BLE001
+            log.info("yt-dlp: %s", e)
+    if IS_WIN:
+        webbrowser.open(url)
+    log.info("YouTube: %s", "top pogodak" if "watch" in url else "pretraga")
+    return True, "otvoreno na PC-u"
+
+
+# --------------------------------------------------------------------------- stanje
 AUDIO = AudioWorker()
 PC_NAME = socket.gethostname()
 CFG = bento_config.load()
 WEATHER = Weather(CFG["weather"])
-MAIL = Mail(CFG["gmail"])
+MAIL = Mail(CFG["gmail"], CFG.get("gmail_allow_mark_read", False))
 VAULT = Vault(CFG)
+PLAYER = media_pc.PcPlayer(CFG.get("music_dir") or "~/Music")
+STATS = media_pc.PcStats()
 SERVER = None
 
 
 def status_json():
     media, vol, muted = AUDIO.snapshot()
+    pcm = PLAYER.state()
+    if pcm:
+        media = pcm
     priv, _ = bento_mem.usage_mb()
     return {"ok": True, "name": PC_NAME, "media": media, "volume": vol, "muted": muted, "mem_mb": priv,
-            "caps": {"smtc": AUDIO.smtc_ok, "volume": AUDIO.vol_ok}}
+            "pc": STATS.snapshot(), "caps": {"smtc": AUDIO.smtc_ok, "volume": AUDIO.vol_ok}}
 
 
 def hub_json():
     t = VAULT.today()
-    return {"ok": True, "weather": WEATHER.snapshot(), "mail": MAIL.snapshot(),
+    m = MAIL.snapshot()
+    m.pop("items", None)
+    mail_top = MAIL.snapshot().get("items") or []
+    m["top"] = (mail_top[0]["from"] + ": " + mail_top[0]["subject"]) if mail_top else None
+    return {"ok": True, "weather": WEATHER.snapshot(), "mail": m,
             "vault": {"ok": t.get("ok", False), "file": t.get("file"), "exists": t.get("exists", False),
                       "preview": (t.get("text") or "")[:280], "tasks_open": t.get("tasks_open", [])[:3],
                       "tasks_done": t.get("tasks_done", 0), "tasks_total": t.get("tasks_total", 0),
@@ -281,10 +309,12 @@ def is_local(ip):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "BentoBridge/1.0"
+    server_version = "BentoBridge/2.0"
+    protocol_version = "HTTP/1.0"
 
-    def log_message(self, fmt, *args):  # tiho za status, ostalo u log
-        if "/api/status" not in (args[0] if args else ""):
+    def log_message(self, fmt, *args):
+        line = args[0] if args else ""
+        if not any(x in line for x in ("/api/status", "/api/hub", "/api/music/file")):
             log.info("%s %s", self.client_address[0], fmt % args)
 
     def _send(self, code, obj):
@@ -305,53 +335,107 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._guard():
             return
-        if self.path == "/api/status":
+        u = urlparse(self.path)
+        p = u.path
+        if p == "/api/status":
             self._send(200, status_json())
-        elif self.path == "/api/hub":
+        elif p == "/api/hub":
             self._send(200, hub_json())
-        elif self.path == "/api/notes/today":
+        elif p == "/api/notes/today":
             self._send(200, VAULT.today())
+        elif p == "/api/tasks":
+            self._send(200, VAULT.tasks())
+        elif p == "/api/mail":
+            self._send(200, MAIL.snapshot())
+        elif p == "/api/music/list":
+            self._send(200, PLAYER.library())
+        elif p == "/api/music/file":
+            self._file(parse_qs(u.query).get("path", [""])[0])
         else:
             self._send(404, {"ok": False})
+
+    def _file(self, rel):
+        path = PLAYER.safe(rel)
+        if not path:
+            self._send(403, {"ok": False, "error": "nije dozvoljeno"})
+            return
+        size = os.path.getsize(path)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Length", str(size))
+        self.send_header("Connection", "close")
+        self.end_headers()
+        with open(path, "rb") as f:
+            while True:
+                chunk = f.read(64 * 1024)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+        log.info("keš za tablet: %s (%d KB)", rel, size // 1024)
 
     def do_POST(self):
         if not self._guard():
             return
         n = int(self.headers.get("Content-Length") or 0)
-        body = self.rfile.read(min(n, 8192)) if n else b""
+        raw = self.rfile.read(min(n, 16384)) if n else b""
+        try:
+            body = json.loads(raw.decode("utf-8")) if raw else {}
+        except ValueError:
+            body = {}
         parts = self.path.strip("/").split("/")
-        if self.path == "/api/notes/quick":
-            try:
-                text = json.loads(body.decode("utf-8")).get("text", "")
-            except ValueError:
-                text = ""
-            ok = VAULT.add_quick(text)
-            self._send(200, {"ok": ok})
-            return
-        if self.path == "/api/admin/quit" and self.client_address[0] == "127.0.0.1":
-            self._send(200, {"ok": True})
-            log.info("gašenje (zahtev sa ovog PC-a)")
-            threading.Thread(target=SERVER.shutdown, daemon=True).start()
-            return
+        p = "/" + "/".join(parts)
         if len(parts) == 3 and parts[:2] == ["api", "cmd"] and parts[2] in VK:
-            AUDIO.submit(AUDIO.media, parts[2])
-            time.sleep(0.35)
+            if PLAYER.active() and parts[2] in ("playpause", "next", "prev"):
+                PLAYER.toggle() if parts[2] == "playpause" else PLAYER.step(1 if parts[2] == "next" else -1)
+            else:
+                AUDIO.submit(AUDIO.media, parts[2])
+                time.sleep(0.35)
+            self._send(200, status_json())
+        elif p == "/api/seek":
+            ms = int(body.get("ms", 0))
+            PLAYER.seek(ms) if PLAYER.active() else AUDIO.submit(AUDIO.seek, ms)
             self._send(200, status_json())
         elif len(parts) == 3 and parts[:2] == ["api", "volume"] and parts[2].isdigit():
             AUDIO.submit(AUDIO.set_volume, int(parts[2]))
             time.sleep(0.2)
             self._send(200, status_json())
         elif len(parts) == 3 and parts[:2] == ["api", "open"] and parts[2] in ("spotify", "youtube", "music"):
+            if parts[2] != "music":
+                PLAYER.stop()
             ok, msg = open_source(parts[2])
-            log.info("open %s -> %s", parts[2], msg)
-            st = status_json()
-            st["message"] = msg
-            self._send(200 if ok else 200, st)
+            self._send(200, dict(status_json(), message=msg, ok=ok))
+        elif p == "/api/yt/play":
+            PLAYER.stop()
+            ok, msg = yt_play(body.get("q", ""))
+            self._send(200, {"ok": ok, "message": msg})
+        elif p == "/api/pc/play":
+            ok = PLAYER.play(list(body.get("paths") or [])[:500], int(body.get("start", 0)))
+            self._send(200, dict(status_json(), ok=ok))
+        elif len(parts) == 3 and parts[:2] == ["api", "pcdeck"] and parts[2] in ("lock", "screenoff", "sleep"):
+            self._send(200, {"ok": True})
+            log.info("PC deck: %s", parts[2])
+            threading.Timer(0.3, media_pc.pc_action, args=(parts[2],)).start()
+        elif p == "/api/notes/quick":
+            self._send(200, {"ok": VAULT.add_quick(body.get("text", ""), body.get("uuid"))})
+        elif p == "/api/tasks/toggle":
+            ok, msg = VAULT.toggle(body)
+            self._send(200, {"ok": ok, "message": msg})
+        elif p == "/api/focus/log":
+            ok, msg = VAULT.focus_log(body)
+            self._send(200, {"ok": ok, "message": msg})
+        elif p == "/api/mail/seen":
+            ok, msg = MAIL.mark_seen(str(body.get("uid", "")))
+            self._send(200, {"ok": ok, "message": msg})
+        elif p == "/api/admin/quit" and self.client_address[0] == "127.0.0.1":
+            self._send(200, {"ok": True})
+            log.info("gašenje (zahtev sa ovog PC-a)")
+            PLAYER.stop()
+            threading.Thread(target=SERVER.shutdown, daemon=True).start()
         else:
             self._send(404, {"ok": False})
 
 
-# --------------------------------------------------------------------------- UDP otkrivanje
+# --------------------------------------------------------------------------- otkrivanje / pomoćno
 def discovery_loop():
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -371,7 +455,7 @@ def discovery_loop():
 def lan_ip():
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.connect(("<lan-ip>", 9))  # ne šalje ništa; samo bira podrazumevani interfejs
+        s.connect(("<lan-ip>", 9))
         ip = s.getsockname()[0]
         s.close()
         return ip
@@ -380,27 +464,29 @@ def lan_ip():
 
 
 def push_to_tablet(ip):
-    """Ako je tablet na USB-u, javi mu adresu (rezerva ako ruter blokira broadcast)."""
+    import subprocess
     adb = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Android", "Sdk", "platform-tools", "adb.exe")
     if not os.path.exists(adb):
         return
     try:
-        r = subprocess.run([adb, "get-state"], capture_output=True, text=True, timeout=5)
+        r = subprocess.run([adb, "get-state"], capture_output=True, text=True, timeout=5, creationflags=NO_WINDOW)
         if r.stdout.strip() != "device":
             return
         subprocess.run([adb, "shell", "am", "broadcast", "-a", PKG + ".SET_BRIDGE", "--es", "host", ip,
-                        "--ei", "port", str(HTTP_PORT)], capture_output=True, timeout=8)
-        log.info("adresa poslata tabletu preko USB-a: %s", ip)
-    except (OSError, subprocess.SubprocessError) as e:
+                        "--ei", "port", str(HTTP_PORT)], capture_output=True, timeout=8, creationflags=NO_WINDOW)
+        log.info("adresa poslata tabletu preko ADB-a: %s", ip)
+    except Exception as e:  # noqa: BLE001
         log.info("adb push preskočen: %s", e)
 
 
 def already_running():
     try:
-        import urllib.request
-        with urllib.request.urlopen("http://127.0.0.1:%d/api/status" % HTTP_PORT, timeout=2) as r:
-            return json.loads(r.read().decode("utf-8")).get("ok", False)
-    except Exception:  # noqa: BLE001
+        s = socket.create_connection(("127.0.0.1", HTTP_PORT), timeout=2)
+        s.sendall(b"GET /api/status HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n")
+        data = s.recv(256)
+        s.close()
+        return b"200" in data.split(b"\r\n", 1)[0]
+    except OSError:
         return False
 
 
@@ -417,9 +503,9 @@ def mem_log():
 def main():
     global SERVER
     if already_running():
-        log.info("BentoBridge već radi na ovom PC-u - ova kopija se gasi")
+        log.info("BentoBridge već radi - ova kopija se gasi")
         if sys.stdout is not None:
-            print("\n  BentoBridge vec radi (verovatno automatski pokrenut). Ovaj prozor mozes da zatvoris.\n")
+            print("\n  BentoBridge vec radi (u pozadini). Ovaj prozor mozes da zatvoris.\n")
         return
     AUDIO.start()
     WEATHER.start()
@@ -427,15 +513,15 @@ def main():
     threading.Thread(target=discovery_loop, daemon=True, name="udp").start()
     threading.Thread(target=mem_log, daemon=True, name="mem").start()
     ip = lan_ip()
-    srv = ThreadingHTTPServer(("0.0.0.0", HTTP_PORT), Handler)
-    SERVER = srv
-    log.info("vault: %s (%s)", VAULT.root, "OK" if VAULT.ok() else "NIJE PRONAĐEN")
-    log.info("BentoBridge radi: %s (%s) HTTP %d, UDP %d", PC_NAME, ip, HTTP_PORT, DISCOVERY_PORT)
+    SERVER = ThreadingHTTPServer(("0.0.0.0", HTTP_PORT), Handler)
+    SERVER.daemon_threads = True
+    log.info("BentoBridge v2: %s (%s) HTTP %d | vault %s | music %s", PC_NAME, ip, HTTP_PORT,
+             "OK" if VAULT.ok() else "NIJE PRONAĐEN", PLAYER.dir)
     if sys.stdout is not None:
         print("\n  BentoBridge radi na %s:%d  -  ostavi ovaj prozor otvoren.\n" % (ip, HTTP_PORT))
     threading.Thread(target=push_to_tablet, args=(ip,), daemon=True).start()
     try:
-        srv.serve_forever()
+        SERVER.serve_forever()
     except KeyboardInterrupt:
         pass
 

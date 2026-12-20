@@ -13,7 +13,11 @@ import io.github.bentohub.data.FocusTimer;
 import io.github.bentohub.sync.PcBridge;
 import io.github.bentohub.views.IconView;
 import io.github.bentohub.views.TightText;
+import io.github.bentohub.views.WeatherChartView;
+import io.github.bentohub.weather.Forecast;
+import io.github.bentohub.weather.WeatherAdvice;
 import io.github.bentohub.weather.WeatherInfo;
+import io.github.bentohub.weather.WeatherStore;
 
 /** Glance HUB: 2x2 Bento (sat | vreme / beleška | mejlovi+zadaci+FOKUS). Čitljiv sa 3–4 m. */
 public class HubScreen extends LinearLayout {
@@ -26,7 +30,8 @@ public class HubScreen extends LinearLayout {
     private final Palette p;
     private final TightText time, temp;
     private final TextView date, part, noteFile, noteState, noteBody, noteCount, focusValue, focusLabel;
-    private final TextView nextText, cond, feels, wHum, wWind, wSun, wChip;
+    private final TextView nextText, cond, feels, advice, wChip;
+    private final WeatherChartView chart;
     private final IconView wIcon;
     private final TextView mailVal, mailSub, taskVal, taskSub;
 
@@ -86,18 +91,17 @@ public class HubScreen extends LinearLayout {
         LinearLayout tc = Ui.col(c);
         cond = Ui.text(c, "", 18, p.textDim, Ui.MEDIUM);
         tc.addView(cond);
-        feels = Ui.text(c, "", 14, p.textFaint, Ui.REGULAR);
-        tc.addView(feels, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(6), 0, 0));
+        feels = Ui.text(c, "", 13.5f, p.textFaint, Ui.REGULAR);
+        tc.addView(feels, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(5), 0, 0));
+        advice = Ui.text(c, "", 15, p.accent, Ui.BOLD);
+        tc.addView(advice, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(6), 0, 0));
         tw.addView(tc, Ui.lpw(0, Ui.WRAP, 1f));
         weather.addView(tw, Ui.lp(Ui.MATCH, Ui.WRAP));
         Ui.flexV(weather);
-        LinearLayout stats = Ui.row(c);
-        stats.setBackground(Ui.round(p.inner, 0, 14));
-        stats.setPadding(Ui.s(14), 0, Ui.s(14), 0);
-        wHum = stat(c, stats, "VLAGA");
-        wWind = stat(c, stats, "VETAR");
-        wSun = stat(c, stats, "IZLAZAK · ZALAZAK");
-        weather.addView(stats, Ui.lp(Ui.MATCH, Ui.s(58)));
+        chart = new WeatherChartView(c, p.accent, p.accent2, p.textFaint, Ui.MEDIUM, Ui.s(11.5f));
+        chart.setBackground(Ui.round(p.inner, 0, 12));
+        chart.setPadding(Ui.s(6), Ui.s(4), Ui.s(6), Ui.s(2));
+        weather.addView(chart, Ui.lp(Ui.MATCH, Ui.s(86)));
         LayoutParams wlp = Ui.lpw(0, Ui.MATCH, 1f);
         wlp.leftMargin = gap;
         r1.addView(weather, wlp);
@@ -233,7 +237,8 @@ public class HubScreen extends LinearLayout {
         part.setText(TimeFmt.partOfDay(c).toUpperCase());
         PcBridge.Hub h = PcBridge.hub();
         if (h == null || h.noteFile == null) noteFile.setText(DailyNote.fileName(c));
-        if (h != null && h.weatherOk) wChip.setText(age(h.weatherUpdated));
+        wChip.setText(weatherChip(WeatherStore.current()));
+        advice.setText(WeatherAdvice.of(WeatherStore.current()));
     }
 
     private static String age(long epochSec) {
@@ -246,25 +251,7 @@ public class HubScreen extends LinearLayout {
 
     /** Podaci sa PC-a (h može biti null). online=false -> prikaz iz keša sa oznakom. */
     public void setHub(PcBridge.Hub h, boolean online) {
-        // Vreme
-        if (h != null && h.weatherOk) {
-            temp.setColor(p.text);
-            temp.setText(WeatherInfo.deg(h.temp));
-            String range = Float.isNaN(h.tmax) ? "" : " · " + WeatherInfo.deg(h.tmax) + " / " + WeatherInfo.deg(h.tmin);
-            cond.setText(WeatherInfo.describe(h.code) + range);
-            feels.setText("Osećaj " + WeatherInfo.deg(h.feels));
-            wHum.setText(h.humidity >= 0 ? h.humidity + "%" : "—");
-            wWind.setText(Float.isNaN(h.wind) ? "—" : Math.round(h.wind) + " km/h");
-            wSun.setText(h.sunrise + " · " + h.sunset);
-            wIcon.setType(WeatherInfo.icon(h.code, h.isDay));
-            wChip.setText(age(h.weatherUpdated));
-        } else {
-            temp.setColor(p.textFaint);
-            temp.setText("—");
-            cond.setText(online ? "Preuzimam…" : "Čeka PC");
-            feels.setText("Osećaj —");
-            wChip.setText(online ? "" : "OFFLINE");
-        }
+        setWeather(online);
         // Obsidian
         if (h != null && h.vaultOk) {
             noteFile.setText(h.noteFile);
@@ -298,8 +285,38 @@ public class HubScreen extends LinearLayout {
             mailVal.setText("—");
             mailVal.setTextColor(p.textDim);
             mailSub.setText(h != null && online && !h.mailConfigured ? "upiši app-lozinku u config.json na PC-u"
-                    : (online ? "povezujem…" : "čeka PC"));
+                    : (online ? (h != null && h.mailStatus != null && h.mailStatus.length() > 0 ? h.mailStatus : "povezujem…") : "čeka PC"));
         }
+    }
+
+    /** Vreme iz WeatherStore-a (PC ili direktno sa Open-Meteo kada PC nije dostupan > 30 min). */
+    public void setWeather(boolean online) {
+        Forecast f = WeatherStore.current();
+        if (f != null && f.ok()) {
+            temp.setColor(p.text);
+            temp.setText(WeatherInfo.deg(f.temp));
+            String range = Float.isNaN(f.tmax) ? "" : " · " + WeatherInfo.deg(f.tmax) + " / " + WeatherInfo.deg(f.tmin);
+            cond.setText(WeatherInfo.describe(f.code) + range);
+            feels.setText("Osećaj " + WeatherInfo.deg(f.feels) + " · " + (f.humidity >= 0 ? f.humidity + "%" : "—") + " · "
+                    + (Float.isNaN(f.wind) ? "—" : Math.round(f.wind) + " km/h") + " · ↑" + f.sunrise + " ↓" + f.sunset);
+            advice.setText(WeatherAdvice.of(f));
+            wIcon.setType(WeatherInfo.icon(f.code, f.isDay));
+            chart.setData(f);
+        } else {
+            temp.setColor(p.textFaint);
+            temp.setText("—");
+            cond.setText(online ? "Preuzimam…" : "Čeka PC ili internet");
+            feels.setText("Osećaj —");
+            advice.setText("");
+            chart.setData(null);
+        }
+        wChip.setText(weatherChip(f));
+    }
+
+    private static String weatherChip(Forecast f) {
+        if (f == null || f.updated <= 0) return "";
+        String a = age(f.updated);
+        return "direktno".equals(f.src) ? "DIREKTNO · " + a : a;
     }
 
     private static String cleanPreview(String t) {

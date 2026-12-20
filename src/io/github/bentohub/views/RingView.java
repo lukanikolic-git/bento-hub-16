@@ -4,10 +4,17 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.view.MotionEvent;
 import android.view.View;
 
 /** Prsten napretka (FOKUS). Bez clipPath / BlurMaskFilter. */
 public class RingView extends View {
+    public interface DragListener {
+        /** 0..1 udeo kruga (prevlačenje oko prstena). */
+        void onRingDrag(float fraction, boolean done);
+    }
+
+    private DragListener drag;
     private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint arc = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint tick = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -23,6 +30,22 @@ public class RingView extends View {
         arc.setStrokeCap(Paint.Cap.ROUND);
         arc.setColor(arcColor);
         tick.setColor(trackColor);
+    }
+
+    public void setDragListener(DragListener l) {
+        drag = l;
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent e) {
+        if (drag == null || !isEnabled()) return false;
+        double a = Math.atan2(e.getY() - cy, e.getX() - cx) + Math.PI / 2;
+        if (a < 0) a += 2 * Math.PI;
+        float f = (float) (a / (2 * Math.PI));
+        int act = e.getAction();
+        if (act == MotionEvent.ACTION_DOWN) getParent().requestDisallowInterceptTouchEvent(true);
+        drag.onRingDrag(f, act == MotionEvent.ACTION_UP);
+        return true;
     }
 
     public void setProgress(float p) {

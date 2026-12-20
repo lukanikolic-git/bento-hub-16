@@ -1,0 +1,349 @@
+package io.github.bentohub.ui;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import io.github.bentohub.sync.PcBridge;
+import io.github.bentohub.views.IconView;
+import io.github.bentohub.views.SwipeRow;
+
+/**
+ * ZADACI: zadaci iz Obsidiana (desno = urađeno, levo = odloži 1 h) + Gmail (desno = pročitano ako je dozvoljeno,
+ * levo = sakrij). Svaka akcija čeka 5 s ("Poništi") pa ide u Outbox (radi i kad je PC ugašen).
+ */
+public class TasksScreen extends FrameLayout {
+    private static final long UNDO_MS = 5000, SNOOZE_MS = 60 * 60 * 1000L;
+    private final Palette p;
+    private final PcBridge bridge;
+    private final SharedPreferences sp;
+    private final Handler h = new Handler();
+    private final LinearLayout taskList, mailList;
+    private final TextView taskHead, mailHead, undoText, undoBtn;
+    private final LinearLayout undoBar;
+    private final Set<String> pending = new HashSet<String>();
+    private JSONArray tasks = new JSONArray();
+    private JSONObject mail = new JSONObject();
+    private Runnable commit;
+    private String undoId;
+
+    public TasksScreen(Context c, Palette pal, PcBridge b) {
+        super(c);
+        p = pal;
+        bridge = b;
+        sp = c.getSharedPreferences("bento", Context.MODE_PRIVATE);
+        LinearLayout row = Ui.row(c);
+        row.setGravity(Gravity.TOP);
+        row.setPadding(Ui.s(16), Ui.s(10), Ui.s(16), Ui.s(16));
+        addView(row, new LayoutParams(Ui.MATCH, Ui.MATCH));
+
+        LinearLayout left = column(c);
+        taskHead = header(c, left, IconView.CHECK, "Zadaci", "→ urađeno   ← odloži 1 h");
+        taskList = list(c, left);
+        row.addView(left, Ui.lpw(0, Ui.MATCH, 1f));
+
+        LinearLayout right = column(c);
+        mailHead = header(c, right, IconView.MAIL, "Gmail", "→ pročitano   ← sakrij");
+        mailList = list(c, right);
+        LinearLayout.LayoutParams rlp = Ui.lpw(0, Ui.MATCH, 1.1f);
+        rlp.leftMargin = Ui.s(14);
+        row.addView(right, rlp);
+
+        undoBar = Ui.row(c);
+        undoBar.setBackground(Ui.round(0xF0202833, Ui.alpha(p.accent, 0x60), 16));
+        undoBar.setPadding(Ui.s(20), 0, Ui.s(8), 0);
+        undoText = Ui.text(c, "", 15, p.text, Ui.MEDIUM);
+        undoBar.addView(undoText, Ui.lpw(0, Ui.WRAP, 1f));
+        undoBtn = Ui.text(c, "PONIŠTI", 15, p.accent, Ui.BOLD);
+        undoBtn.setGravity(Gravity.CENTER);
+        undoBtn.setPadding(Ui.s(18), 0, Ui.s(18), 0);
+        undoBtn.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                undo();
+            }
+        });
+        undoBar.addView(undoBtn, Ui.lp(Ui.WRAP, Ui.MATCH));
+        undoBar.setVisibility(GONE);
+        LayoutParams ulp = new LayoutParams(Ui.s(560), Ui.s(54), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        ulp.bottomMargin = Ui.s(26);
+        addView(undoBar, ulp);
+    }
+
+    private LinearLayout column(Context c) {
+        LinearLayout l = Ui.col(c);
+        l.setBackground(Ui.card(p));
+        l.setPadding(Ui.s(18), Ui.s(16), Ui.s(18), Ui.s(12));
+        return l;
+    }
+
+    private TextView header(Context c, LinearLayout parent, int icon, String title, String hint) {
+        LinearLayout hd = Ui.row(c);
+        hd.addView(new IconView(c, icon, p.accent), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(10), 0));
+        TextView t = Ui.text(c, title, 20, p.text, Ui.MEDIUM);
+        hd.addView(t);
+        Ui.flex(hd);
+        hd.addView(Ui.text(c, hint, 12, p.textFaint, Ui.MEDIUM));
+        parent.addView(hd, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(12)));
+        return t;
+    }
+
+    private LinearLayout list(Context c, LinearLayout parent) {
+        ScrollView sv = new ScrollView(c);
+        sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        LinearLayout l = Ui.col(c);
+        sv.addView(l);
+        parent.addView(sv, Ui.lpw(Ui.MATCH, 0, 1f));
+        return l;
+    }
+
+    // ------------------------------------------------------------ podaci
+    public void setTasks(JSONArray t, boolean online) {
+        tasks = t != null ? t : new JSONArray();
+        renderTasks(online);
+    }
+
+    public void setMail(JSONObject m, boolean online) {
+        mail = m != null ? m : new JSONObject();
+        renderMail(online);
+    }
+
+    private JSONObject prefsObj(String key) {
+        try {
+            return new JSONObject(sp.getString(key, "{}"));
+        } catch (Exception e) {
+            return new JSONObject();
+        }
+    }
+
+    private void renderTasks(boolean online) {
+        Context c = getContext();
+        taskList.removeAllViews();
+        JSONObject snoozed = prefsObj("task_snooze");
+        long now = System.currentTimeMillis();
+        int shown = 0;
+        for (int i = 0; i < tasks.length(); i++) {
+            JSONObject t = tasks.optJSONObject(i);
+            if (t == null) continue;
+            String id = t.optString("id");
+            if (pending.contains(id) || snoozed.optLong(id, 0) > now) continue;
+            View front = rowFront(c, t.optString("text"), t.optString("file"), null);
+            SwipeRow r = swipe(c, front, "Urađeno", p.ok, "Odloži 1 h", p.accent2);
+            r.tag2 = t;
+            r.setListener(new SwipeRow.Listener() {
+                @Override
+                public void onSwiped(SwipeRow row, boolean right) {
+                    onTaskSwiped((JSONObject) row.tag2, right);
+                }
+            });
+            taskList.addView(r, Ui.lpm(Ui.MATCH, Ui.s(66), 0, 0, 0, Ui.s(8)));
+            shown++;
+        }
+        taskHead.setText("Zadaci · " + shown + (online ? "" : " (keš)"));
+        if (shown == 0) empty(taskList, tasks.length() == 0 ? (online ? "Nema otvorenih zadataka u daily/ i inbox/."
+                : "Zadaci stižu sa PC-a (Obsidian).") : "Sve je odloženo ili urađeno.");
+    }
+
+    private void renderMail(boolean online) {
+        Context c = getContext();
+        mailList.removeAllViews();
+        JSONArray items = mail.optJSONArray("items");
+        JSONObject hidden = prefsObj("mail_hidden");
+        int shown = 0;
+        if (items != null) {
+            for (int i = 0; i < items.length(); i++) {
+                JSONObject m = items.optJSONObject(i);
+                if (m == null) continue;
+                String uid = m.optString("uid");
+                if (pending.contains("m" + uid) || hidden.has(uid)) continue;
+                View front = rowFront(c, m.optString("from") + " · " + age(m.optLong("ts", 0)), m.optString("subject"),
+                        m.optString("snippet"));
+                SwipeRow r = swipe(c, front, "Pročitano", p.accent, "Sakrij", p.textDim);
+                r.tag2 = m;
+                r.setListener(new SwipeRow.Listener() {
+                    @Override
+                    public void onSwiped(SwipeRow row, boolean right) {
+                        onMailSwiped(row, (JSONObject) row.tag2, right);
+                    }
+                });
+                mailList.addView(r, Ui.lpm(Ui.MATCH, Ui.s(84), 0, 0, 0, Ui.s(8)));
+                shown++;
+            }
+        }
+        int unread = mail.optInt("unread", 0);
+        mailHead.setText("Gmail · " + (mail.optBoolean("ok", false) ? unread + " nepročitanih" : "") + (online ? "" : " (keš)"));
+        if (shown == 0) {
+            String st = mail.optString("status", "");
+            empty(mailList, !mail.optBoolean("configured", true) || "nije podešen".equals(st)
+                    ? "Gmail nije podešen: upiši app-lozinku u config.json na PC-u."
+                    : (mail.optBoolean("ok", false) ? "Inbox je čist." : (online ? "Gmail: " + st : "Mejlovi stižu sa PC-a.")));
+        }
+    }
+
+    private void empty(LinearLayout l, String msg) {
+        TextView t = Ui.para(getContext(), msg, 15, p.textFaint, 3);
+        t.setPadding(Ui.s(6), Ui.s(10), 0, 0);
+        l.addView(t);
+    }
+
+    private View rowFront(Context c, String title, String sub, String snippet) {
+        LinearLayout f = Ui.col(c);
+        f.setGravity(Gravity.CENTER_VERTICAL);
+        f.setBackground(Ui.round(0xFF1A2130, p.cardStroke, 12));
+        if (p.night) f.setBackground(Ui.round(0xFF1C1611, p.cardStroke, 12));
+        f.setPadding(Ui.s(14), 0, Ui.s(14), 0);
+        f.addView(Ui.text(c, title, 15.5f, p.text, Ui.MEDIUM));
+        if (sub != null && sub.length() > 0) f.addView(Ui.text(c, sub, 13, p.textDim, Ui.REGULAR), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(4), 0, 0));
+        if (snippet != null && snippet.length() > 0) f.addView(Ui.text(c, snippet, 12, p.textFaint, Ui.REGULAR), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(3), 0, 0));
+        return f;
+    }
+
+    private SwipeRow swipe(Context c, View front, String rightLabel, int rightColor, String leftLabel, int leftColor) {
+        TextView r = Ui.text(c, rightLabel, 15, rightColor, Ui.BOLD);
+        r.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
+        r.setPadding(Ui.s(18), 0, 0, 0);
+        r.setBackground(Ui.round(Ui.alpha(rightColor, 0x30), 0, 12));
+        TextView l = Ui.text(c, leftLabel, 15, leftColor, Ui.BOLD);
+        l.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
+        l.setPadding(0, 0, Ui.s(18), 0);
+        l.setBackground(Ui.round(Ui.alpha(leftColor, 0x30), 0, 12));
+        return new SwipeRow(c, r, l, front);
+    }
+
+    private static String age(long ts) {
+        if (ts <= 0) return "";
+        long m = (System.currentTimeMillis() / 1000 - ts) / 60;
+        if (m < 60) return "pre " + Math.max(1, m) + " min";
+        if (m < 1440) return "pre " + (m / 60) + " h";
+        return "pre " + (m / 1440) + " d";
+    }
+
+    // ------------------------------------------------------------ akcije + poništavanje
+    private void onTaskSwiped(final JSONObject t, final boolean right) {
+        final String id = t.optString("id");
+        pending.add(id);
+        renderTasks(true);
+        showUndo(right ? "Označeno kao urađeno" : "Odloženo 1 h", id, new Runnable() {
+            @Override
+            public void run() {
+                if (right) {
+                    try {
+                        JSONObject b = new JSONObject();
+                        b.put("id", id);
+                        b.put("file", t.optString("file"));
+                        b.put("text", t.optString("text"));
+                        b.put("done", true);
+                        bridge.enqueue("/api/tasks/toggle", b, false);
+                    } catch (Exception ignored) {
+                    }
+                } else {
+                    JSONObject s = prefsObj("task_snooze");
+                    try {
+                        s.put(id, System.currentTimeMillis() + SNOOZE_MS);
+                    } catch (Exception ignored) {
+                    }
+                    sp.edit().putString("task_snooze", s.toString()).apply();
+                    pending.remove(id);
+                }
+            }
+        });
+    }
+
+    private void onMailSwiped(SwipeRow row, final JSONObject m, final boolean right) {
+        final String uid = m.optString("uid");
+        if (right && !mail.optBoolean("allow_mark_read", false)) {
+            row.settle();
+            showInfo("Označavanje je isključeno (gmail_allow_mark_read = false u config.json)");
+            return;
+        }
+        pending.add("m" + uid);
+        renderMail(true);
+        showUndo(right ? "Označeno kao pročitano" : "Mejl sakriven", "m" + uid, new Runnable() {
+            @Override
+            public void run() {
+                if (right) {
+                    try {
+                        JSONObject b = new JSONObject();
+                        b.put("uid", uid);
+                        bridge.enqueue("/api/mail/seen", b, false);
+                    } catch (Exception ignored) {
+                    }
+                } else {
+                    JSONObject hd = prefsObj("mail_hidden");
+                    try {
+                        hd.put(uid, System.currentTimeMillis());
+                    } catch (Exception ignored) {
+                    }
+                    sp.edit().putString("mail_hidden", hd.toString()).apply();
+                    pending.remove("m" + uid);
+                }
+            }
+        });
+    }
+
+    private void showUndo(String msg, String id, Runnable action) {
+        flushPending();
+        undoId = id;
+        commit = action;
+        undoText.setText(msg);
+        undoBtn.setVisibility(VISIBLE);
+        undoBar.setVisibility(VISIBLE);
+        h.postDelayed(finish, UNDO_MS);
+    }
+
+    private void showInfo(String msg) {
+        h.removeCallbacks(finish);
+        flushPending();
+        undoText.setText(msg);
+        undoBtn.setVisibility(GONE);
+        undoBar.setVisibility(VISIBLE);
+        h.postDelayed(finish, 3500);
+    }
+
+    private final Runnable finish = new Runnable() {
+        @Override
+        public void run() {
+            flushPending();
+            undoBar.setVisibility(GONE);
+        }
+    };
+
+    /** Primeni prethodnu akciju odmah (kada stigne nova ili istekne 5 s). */
+    private void flushPending() {
+        h.removeCallbacks(finish);
+        if (commit != null) {
+            Runnable r = commit;
+            commit = null;
+            undoId = null;
+            r.run();
+        }
+    }
+
+    private void undo() {
+        h.removeCallbacks(finish);
+        if (undoId != null) pending.remove(undoId);
+        commit = null;
+        undoId = null;
+        undoBar.setVisibility(GONE);
+        renderTasks(PcBridge.status().online());
+        renderMail(PcBridge.status().online());
+    }
+
+    /** Pri izlasku sa ekrana: primeni akciju na čekanju. */
+    public void onHide() {
+        flushPending();
+        undoBar.setVisibility(GONE);
+    }
+}

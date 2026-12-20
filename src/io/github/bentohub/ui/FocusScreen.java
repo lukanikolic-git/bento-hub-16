@@ -7,7 +7,9 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import io.github.bentohub.audio.TabAudio;
 import io.github.bentohub.data.FocusTimer;
+import io.github.bentohub.sync.PcBridge;
 import io.github.bentohub.views.RingView;
 import io.github.bentohub.views.TightText;
 
@@ -22,6 +24,8 @@ public class FocusScreen extends LinearLayout {
     private final TightText time;
     private final TextView status, startBtn;
     private final TextView[] presets = new TextView[3];
+    private final TextView taskChip, ambRain, ambBrown;
+    private int taskIdx;
     private static final int[] PRESET_MIN = {15, 25, 50};
 
     public FocusScreen(Context c, Palette pal, final Listener l) {
@@ -33,6 +37,18 @@ public class FocusScreen extends LinearLayout {
         FrameLayout left = new FrameLayout(c);
         left.setBackground(Ui.card(p));
         ring = new RingView(c, Ui.alpha(p.text, 0x1A), p.accent);
+        ring.setDragListener(new RingView.DragListener() {
+            @Override
+            public void onRingDrag(float f, boolean done) {
+                if (FocusTimer.isRunning()) return;
+                int m = Math.max(5, Math.min(90, Math.round(f * 90f / 5f) * 5));
+                if (m != FocusTimer.minutes()) {
+                    FocusTimer.setMinutes(m);
+                    update();
+                }
+                if (done) l.onFocusChanged();
+            }
+        });
         FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(Ui.s(400), Ui.s(400), Gravity.CENTER);
         left.addView(ring, rlp);
         LinearLayout center = Ui.col(c);
@@ -75,6 +91,27 @@ public class FocusScreen extends LinearLayout {
             pr.addView(t, plp);
         }
         right.addView(pr, Ui.lp(Ui.MATCH, Ui.WRAP));
+        right.addView(Ui.text(c, "SADA (tapni za sledeći zadatak)", 11, p.textFaint, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(20), 0, Ui.s(8)));
+        taskChip = Ui.text(c, "", 16, p.text, Ui.MEDIUM);
+        taskChip.setPadding(Ui.s(14), 0, Ui.s(14), 0);
+        taskChip.setGravity(Gravity.CENTER_VERTICAL);
+        taskChip.setBackground(Ui.pill(p.inner, Ui.alpha(p.accent, 0x30), p.cardStroke, 12));
+        taskChip.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                taskIdx++;
+                pickTask();
+            }
+        });
+        right.addView(taskChip, Ui.lp(Ui.MATCH, Ui.s(46)));
+        LinearLayout amb = Ui.row(c);
+        ambRain = ambChip(c, "Kiša", 0);
+        ambBrown = ambChip(c, "Braon šum", 1);
+        amb.addView(ambRain, Ui.lpw(0, Ui.s(40), 1f));
+        LayoutParams alp = Ui.lpw(0, Ui.s(40), 1f);
+        alp.leftMargin = Ui.s(10);
+        amb.addView(ambBrown, alp);
+        right.addView(amb, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(10), 0, 0));
         Ui.flexV(right);
         startBtn = Ui.text(c, "", 18, p.onAccent, Ui.BOLD);
         startBtn.setGravity(Gravity.CENTER);
@@ -108,21 +145,70 @@ public class FocusScreen extends LinearLayout {
         update();
     }
 
+    private TextView ambChip(Context c, String t, final int kind) {
+        TextView v = Ui.text(c, t, 14, p.textDim, Ui.BOLD);
+        v.setGravity(Gravity.CENTER);
+        v.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                TabAudio ta = TabAudio.get(getContext());
+                boolean on = ta.ambient().isRunning() && (kind == 0 ? ta.ambient().rain : ta.ambient().brown) > 0.01f;
+                if (on) ta.setAmbient(kind == 0 ? 0 : ta.ambient().rain, kind == 1 ? 0 : ta.ambient().brown, ta.ambient().wind);
+                else ta.setAmbient(kind == 0 ? 0.6f : ta.ambient().rain, kind == 1 ? 0.6f : ta.ambient().brown, ta.ambient().wind);
+                update();
+            }
+        });
+        return v;
+    }
+
+    /** Zadatak za blok: otvoreni zadaci iz keša (ZADACI) ili prvi sa HUB-a. */
+    private void pickTask() {
+        java.util.List<String> open = new java.util.ArrayList<String>();
+        try {
+            org.json.JSONArray t = new org.json.JSONArray(getContext().getSharedPreferences("bento", Context.MODE_PRIVATE)
+                    .getString("tasks_cache", "[]"));
+            for (int i = 0; i < t.length() && open.size() < 20; i++) open.add(t.getJSONObject(i).optString("text"));
+        } catch (Exception ignored) {
+        }
+        PcBridge.Hub h = PcBridge.hub();
+        if (open.isEmpty() && h != null && h.taskTop != null) open.add(h.taskTop);
+        if (open.isEmpty()) {
+            FocusTimer.task = null;
+            taskChip.setText("Slobodan fokus (nema otvorenih zadataka)");
+        } else {
+            FocusTimer.task = open.get(taskIdx % open.size());
+            taskChip.setText(FocusTimer.task);
+        }
+    }
+
     public void update() {
+        if (FocusTimer.task == null) pickTask();
+        else taskChip.setText(FocusTimer.task);
+        TabAudio ta = TabAudio.get(getContext());
+        boolean run = ta.ambient().isRunning();
+        styleAmb(ambRain, run && ta.ambient().rain > 0.01f);
+        styleAmb(ambBrown, run && ta.ambient().brown > 0.01f);
         long rem = FocusTimer.remaining();
-        boolean run = FocusTimer.isRunning();
+        boolean run2 = FocusTimer.isRunning();
+        ring.setEnabled(!run2);
         time.setText(TimeFmt.mmss(rem));
         ring.setProgress(FocusTimer.progress());
-        if (run) status.setText("U toku · " + FocusTimer.minutes() + " min");
+        if (run2) status.setText("U toku · " + FocusTimer.minutes() + " min");
         else if (rem == 0) status.setText("Gotovo. Odmori 5 min.");
         else if (rem < FocusTimer.duration()) status.setText("Pauzirano");
-        else status.setText("Spremno · " + FocusTimer.minutes() + " min");
-        startBtn.setText(run ? "Pauza" : (rem < FocusTimer.duration() && rem > 0 ? "Nastavi" : "Start"));
+        else status.setText("Prevuci prsten · " + FocusTimer.minutes() + " min");
+        startBtn.setText(run2 ? "Pauza" : (rem < FocusTimer.duration() && rem > 0 ? "Nastavi" : "Start"));
         for (int i = 0; i < 3; i++) {
             boolean a = PRESET_MIN[i] == FocusTimer.minutes();
             presets[i].setBackground(a ? Ui.round(Ui.alpha(p.accent, 0x30), Ui.alpha(p.accent, 0x70), 14)
                     : Ui.pill(p.chip, Ui.alpha(p.accent, 0x40), p.cardStroke, 14));
             presets[i].setTextColor(a ? p.text : p.textDim);
         }
+    }
+
+    private void styleAmb(TextView v, boolean on) {
+        v.setBackground(on ? Ui.round(Ui.alpha(p.ok, 0x30), Ui.alpha(p.ok, 0x80), 12)
+                : Ui.pill(p.chip, Ui.alpha(p.ok, 0x30), p.cardStroke, 12));
+        v.setTextColor(on ? p.text : p.textDim);
     }
 }

@@ -8,6 +8,8 @@ public final class FocusTimer {
     private static long remainingPaused = duration;
     private static long endAt;
     private static boolean running;
+    /** "SADA" zadatak vezan za blok (ide u Obsidian log). */
+    public static String task;
 
     private FocusTimer() { }
 

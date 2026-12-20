@@ -1,5 +1,8 @@
 package io.github.bentohub.ui;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ObjectAnimator;
 import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -21,23 +24,32 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.Calendar;
+
+import io.github.bentohub.BuildConfig;
+import io.github.bentohub.audio.AudioDeviceHook;
+import io.github.bentohub.audio.AudioDeviceHooks;
+import io.github.bentohub.audio.TabAudio;
 import io.github.bentohub.data.FocusTimer;
 import io.github.bentohub.data.Prefs;
 import io.github.bentohub.sync.PcBridge;
 import io.github.bentohub.sys.BatteryMonitor;
 import io.github.bentohub.sys.ConnectivityMonitor;
 import io.github.bentohub.sys.IdleWatcher;
+import io.github.bentohub.sys.NightController;
 import io.github.bentohub.sys.PixelShifter;
 import io.github.bentohub.views.BackgroundView;
-import io.github.bentohub.views.IconView;
 
 public class MainActivity extends Activity implements TopBar.Listener, HubScreen.Actions, FocusScreen.Listener,
         SettingsScreen.Listener, BatteryMonitor.Listener, ConnectivityMonitor.Listener, IdleWatcher.Callback,
-        PcBridge.Listener {
+        PcBridge.Listener, TabAudio.Listener, NightController.Listener, AudioDeviceHook.Listener {
 
     public static final String TAG = "BentoHub";
-    public static final int HUB = 0, NOTES = 1, AUDIO = 2, FOCUS = 3, SETTINGS = 4;
-    private static final String[] SCREEN_KEYS = {"hub", "notes", "audio", "focus", "settings"};
+    public static final int HUB = 0, TASKS = 1, NOTES = 2, AUDIO = 3, FOCUS = 4, SETTINGS = 5;
+    private static final String[] SCREEN_KEYS = {"hub", "tasks", "notes", "audio", "focus", "settings"};
 
     private final Handler h = new Handler();
     private Prefs prefs;
@@ -47,22 +59,29 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     private LinearLayout shell;
     private TopBar top;
     private TextView warnStrip;
-    private final View[] screens = new View[5];
+    private final View[] screens = new View[6];
     private HubScreen hub;
+    private TasksScreen tasks;
+    private NotesScreen notes;
+    private AudioScreen audio;
     private FocusScreen focus;
     private SettingsScreen settings;
     private AudioBar audioBar;
-    private AudioScreen audioScreen;
-    private NotesScreen notes;
-    private PcBridge bridge;
+    private BriefingView briefing;
+    private NightClockView nightClock;
     private int current = HUB;
+    private boolean clockShown, briefingShown;
 
     private BatteryMonitor battery;
     private ConnectivityMonitor conn;
     private PixelShifter shifter;
     private IdleWatcher idle;
-    private boolean warnedHot;
-    private boolean resumed;
+    private PcBridge bridge;
+    private TabAudio tab;
+    private NightController night;
+    private AudioDeviceHook btHook;
+    private boolean warnedHot, resumed, btWasPlaying;
+    private int lastBridgeState = -1;
 
     private final BroadcastReceiver timeRx = new BroadcastReceiver() {
         @Override
@@ -93,12 +112,18 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         }
     };
 
+    private final Runnable idleTyping = new Runnable() {
+        @Override
+        public void run() {
+            idle.poke();
+        }
+    };
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         prefs = new Prefs(this);
         Ui.init(this);
-        // Zidni hub: prikaz preko lock screen-a (ne-sigurni slide lock se odbacuje), pali ekran pri pokretanju.
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN
                 | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
                 | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
@@ -110,6 +135,11 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         idle = new IdleWatcher(h, this);
         bridge = PcBridge.get(this);
         bridge.setListener(this);
+        tab = TabAudio.get(this);
+        tab.setListener(this);
+        night = new NightController(this, this);
+        night.setMode(prefs.nightMode(), prefs.night());
+        btHook = AudioDeviceHooks.create();
         getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(new View.OnSystemUiVisibilityChangeListener() {
             @Override
             public void onSystemUiVisibilityChange(int vis) {
@@ -121,8 +151,9 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         });
         buildUi();
         handleIntent(getIntent());
-        Log.i(TAG, "start sdk=" + Build.VERSION.SDK_INT + " model=" + Build.MODEL + " display=" + Ui.screenW + "x"
-                + Ui.screenH + " dpi=" + Ui.densityDpi + " scale=" + Ui.S);
+        Log.i(TAG, "start v" + BuildConfig.VERSION + " " + BuildConfig.FLAVOR + " sdk=" + Build.VERSION.SDK_INT + " model="
+                + Build.MODEL + " display=" + Ui.screenW + "x" + Ui.screenH + " dpi=" + Ui.densityDpi + " light="
+                + night.hasLightSensor());
         logHeap("onCreate");
     }
 
@@ -130,6 +161,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
 
     private void buildUi() {
         pal = prefs.night() ? Palette.night() : Palette.day();
+        if (notes != null) notes.hideKeyboard();
         FrameLayout root = new FrameLayout(this);
         bg = new BackgroundView(this);
         bg.setPalette(pal);
@@ -147,21 +179,32 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
 
         FrameLayout content = new FrameLayout(this);
         hub = new HubScreen(this, pal, this);
-        screens[HUB] = hub;
-        notes = new NotesScreen(this, pal, bridge, new Runnable() {
+        tasks = new TasksScreen(this, pal, bridge);
+        notes = new NotesScreen(this, pal, bridge, idleTyping);
+        audio = new AudioScreen(this, pal, bridge, idleTyping);
+        audio.setModeListener(new AudioScreen.ModeListener() {
             @Override
-            public void run() {
-                idle.poke();
+            public void onAudioMode(boolean tabMode) {
+                audioBar.setMode(tabMode);
             }
         });
-        screens[NOTES] = notes;
-        audioScreen = new AudioScreen(this, pal, bridge);
-        screens[AUDIO] = audioScreen;
         focus = new FocusScreen(this, pal, this);
+        settings = new SettingsScreen(this, pal, prefs, night, this);
+        screens[HUB] = hub;
+        screens[TASKS] = tasks;
+        screens[NOTES] = notes;
+        screens[AUDIO] = audio;
         screens[FOCUS] = focus;
-        settings = new SettingsScreen(this, pal, prefs, this);
         screens[SETTINGS] = settings;
         for (View v : screens) content.addView(v, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
+        briefing = new BriefingView(this, pal, new Runnable() {
+            @Override
+            public void run() {
+                dismissBriefing();
+            }
+        });
+        briefing.setVisibility(briefingShown ? View.VISIBLE : View.GONE);
+        content.addView(briefing, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
         shell.addView(content, Ui.lpw(Ui.MATCH, 0, 1f));
 
         audioBar = new AudioBar(this, pal, bridge, new View.OnClickListener() {
@@ -170,9 +213,26 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
                 show(AUDIO);
             }
         });
+        audioBar.setOnModeToggle(new Runnable() {
+            @Override
+            public void run() {
+                boolean t = !audio.isTabMode();
+                audio.setMode(t, false);
+                audioBar.setMode(t);
+            }
+        });
         shell.addView(audioBar, Ui.lpm(Ui.MATCH, Ui.s(72), Ui.s(16), 0, Ui.s(16), Ui.s(14)));
-
         root.addView(shell, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
+
+        nightClock = new NightClockView(this);
+        nightClock.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                hideNightClock(true);
+            }
+        });
+        nightClock.setVisibility(clockShown ? View.VISIBLE : View.GONE);
+        root.addView(nightClock, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
         setContentView(root);
 
         shifter.attach(shell);
@@ -181,17 +241,27 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         onBattery(battery);
         onConnectivity(conn);
         onBridge(PcBridge.status());
+        onAudioDevice(btHook.connected(), false);
     }
 
     public void show(int s) {
         if (s < 0 || s >= screens.length) s = HUB;
+        if (current == TASKS && s != TASKS) tasks.onHide();
         current = s;
         for (int i = 0; i < screens.length; i++) screens[i].setVisibility(i == s ? View.VISIBLE : View.GONE);
         top.setActive(s);
         if (s == SETTINGS) settings.refresh(battery, conn);
+        else settings.hideKeyboard();
         if (s == FOCUS) focus.update();
         if (s == NOTES) bridge.loadNote();
-        else if (notes != null) notes.hideKeyboard();
+        else notes.hideKeyboard();
+        if (s == TASKS) {
+            bridge.loadTasks();
+            bridge.loadMail();
+        }
+        if (s == AUDIO) audio.setTab();
+        else audio.hideKeyboard();
+        briefing.setVisibility(briefingShown && s == HUB ? View.VISIBLE : View.GONE);
         idle.poke();
         Log.i(TAG, "screen=" + SCREEN_KEYS[s]);
     }
@@ -205,6 +275,8 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         battery.register(this);
         conn.register(this);
         bridge.start();
+        btHook.start(this, this);
+        night.start();
         IntentFilter f = new IntentFilter(Intent.ACTION_TIME_TICK);
         f.addAction(Intent.ACTION_TIME_CHANGED);
         f.addAction(Intent.ACTION_TIMEZONE_CHANGED);
@@ -214,6 +286,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         idle.poke();
         applySystemUi();
         ensureTicking();
+        maybeBriefing();
         h.removeCallbacks(heapLog);
         h.postDelayed(heapLog, 5 * 60 * 1000L);
     }
@@ -225,6 +298,8 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         battery.unregister(this);
         conn.unregister(this);
         bridge.stop();
+        btHook.stop(this);
+        night.stop();
         try {
             unregisterReceiver(timeRx);
         } catch (IllegalArgumentException ignored) {
@@ -243,7 +318,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         handleIntent(i);
     }
 
-    /** Test/automatizacija: am start ... --es screen notes --ez night true --ez focus true */
+    /** Test/automatizacija (adb am start ... --es/--ez). */
     private void handleIntent(Intent i) {
         if (i == null) return;
         if (i.hasExtra("night")) {
@@ -263,21 +338,69 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         }
         String s = i.getStringExtra("screen");
         if (s != null) {
+            if (s.startsWith("audio_")) {
+                boolean t = "audio_tab".equals(s);
+                audio.setMode(t, false);
+                audioBar.setMode(t);
+                s = "audio";
+            }
             for (int k = 0; k < SCREEN_KEYS.length; k++) if (SCREEN_KEYS[k].equalsIgnoreCase(s)) show(k);
         }
+        if (i.hasExtra("nightclock")) {
+            if (i.getBooleanExtra("nightclock", false)) showNightClock();
+            else hideNightClock(false);
+        }
+        if (i.hasExtra("briefing")) {
+            if (i.getBooleanExtra("briefing", false)) {
+                briefingShown = true;
+                briefing.update();
+                show(HUB);
+            } else if (briefingShown) {
+                briefingShown = false;
+                briefing.setVisibility(View.GONE);
+            }
+        }
+        String tp = i.getStringExtra("tabplay");
+        if (tp != null) {
+            if ("ambient".equals(tp)) tab.setAmbient(0.5f, 0.3f, 0.2f);
+            else if (tp.startsWith("radio:")) tab.playRadio(parseInt(tp.substring(6)));
+            else if ("local".equals(tp)) tab.playLocal(0);
+            else if ("stop".equals(tp)) tab.stopAll();
+            ensureTicking();
+        }
+        if (i.getBooleanExtra("weatherDirect", false)) bridge.forceDirectWeather();
+        String q = i.getStringExtra("quick");
+        if (q != null && q.length() > 0) bridge.addQuickNote(q);
         if (i.getBooleanExtra("heap", false)) logHeap("intent");
         String bh = i.getStringExtra("bridge");
         if (bh != null && bh.length() >= 7) bridge.setHost(bh, i.getIntExtra("bridgePort", PcBridge.DEFAULT_PORT));
+    }
+
+    private static int parseInt(String s) {
+        try {
+            return Integer.parseInt(s.trim());
+        } catch (RuntimeException e) {
+            return 0;
+        }
     }
 
     @Override
     public void onUserInteraction() {
         super.onUserInteraction();
         idle.poke();
+        maybeBriefing();
     }
 
     @Override
     public void onBackPressed() {
+        if (clockShown) {
+            hideNightClock(true);
+            return;
+        }
+        if (briefingShown) {
+            dismissBriefing();
+            return;
+        }
         if (current != HUB) {
             show(HUB);
             return;
@@ -299,30 +422,53 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         logHeap("lowMemory");
     }
 
-    // ---------------------------------------------------------------- vreme
+    // ---------------------------------------------------------------- vreme / tik
 
     private void onMinute() {
         hub.updateClock();
         bg.refresh();
+        if (clockShown) nightClock.update();
+        maybeBriefing();
+    }
+
+    private boolean needsTick() {
+        return FocusTimer.isRunning() || tab.isPlaying() || tab.sleepLeftMs() > 0;
     }
 
     private void ensureTicking() {
         h.removeCallbacks(secondTick);
-        if (FocusTimer.isRunning() && resumed) h.post(secondTick);
+        if (needsTick() && resumed) h.post(secondTick);
         hub.updateFocus();
         focus.update();
     }
 
     private void onSecond() {
         boolean done = FocusTimer.checkFinished();
-        hub.updateFocus();
-        if (current == FOCUS || done) focus.update();
+        if (FocusTimer.isRunning() || done) {
+            hub.updateFocus();
+            if (current == FOCUS || done) focus.update();
+        }
         if (done) {
             Log.i(TAG, "focus finished");
             beep();
+            logFocusBlock();
             show(FOCUS);
         }
-        if (FocusTimer.isRunning()) h.postDelayed(secondTick, 1000 - (SystemClock.uptimeMillis() % 1000));
+        if (current == AUDIO) audio.tick();
+        if (needsTick()) h.postDelayed(secondTick, 1000 - (SystemClock.uptimeMillis() % 1000));
+    }
+
+    /** Završen FOKUS blok -> Outbox -> "- [f] 25m — zadatak (HH:MM)" u Obsidianu. */
+    private void logFocusBlock() {
+        try {
+            JSONObject b = new JSONObject();
+            b.put("minutes", FocusTimer.minutes());
+            b.put("task", FocusTimer.task != null ? FocusTimer.task : "Fokus");
+            b.put("at", TimeFmt.hhmm(TimeFmt.now()));
+            bridge.enqueue("/api/focus/log", b, false);
+        } catch (Exception e) {
+            Log.w(TAG, "focus log: " + e);
+        }
     }
 
     private void beep() {
@@ -340,6 +486,84 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         }
     }
 
+    // ---------------------------------------------------------------- jutarnji brifing
+
+    private void maybeBriefing() {
+        if (briefingShown || clockShown || current != HUB || hub == null) return;
+        Calendar c = TimeFmt.now();
+        int hr = c.get(Calendar.HOUR_OF_DAY);
+        String today = TimeFmt.isoDate(c);
+        if (hr < 6 || hr >= 11) return;
+        if (today.equals(getSharedPreferences("bento", MODE_PRIVATE).getString("brief_date", ""))) return;
+        briefingShown = true;
+        briefing.update();
+        briefing.setVisibility(View.VISIBLE);
+        Log.i(TAG, "jutarnji brifing");
+    }
+
+    private void dismissBriefing() {
+        briefingShown = false;
+        briefing.setVisibility(View.GONE);
+        getSharedPreferences("bento", MODE_PRIVATE).edit().putString("brief_date", TimeFmt.isoDate(TimeFmt.now())).apply();
+    }
+
+    // ---------------------------------------------------------------- noć
+
+    private void showNightClock() {
+        if (clockShown) return;
+        clockShown = true;
+        nightClock.update();
+        nightClock.setAlpha(0f);
+        nightClock.setVisibility(View.VISIBLE);
+        ObjectAnimator a = ObjectAnimator.ofFloat(nightClock, "alpha", 0f, 1f);
+        a.setDuration(1200);
+        a.start();
+        notes.hideKeyboard();
+        applyBrightness();
+        Log.i(TAG, "noćni sat");
+    }
+
+    private void hideNightClock(boolean peek) {
+        if (!clockShown) return;
+        clockShown = false;
+        ObjectAnimator a = ObjectAnimator.ofFloat(nightClock, "alpha", 1f, 0f);
+        a.setDuration(peek ? 300 : 900);
+        a.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                if (!clockShown) nightClock.setVisibility(View.GONE);
+            }
+        });
+        a.start();
+        applyBrightness();
+        idle.poke();
+    }
+
+    @Override
+    public void onAutoNight(boolean n) {
+        if (n) {
+            showNightClock();
+            if (!prefs.night()) {
+                prefs.set(Prefs.NIGHT, true);
+                buildUi();
+            }
+        } else {
+            if (prefs.night()) {
+                prefs.set(Prefs.NIGHT, false);
+                buildUi();
+            }
+            hideNightClock(false);
+        }
+    }
+
+    @Override
+    public void onNightMode(int mode) {
+        prefs.setNightMode(mode);
+        night.setMode(mode, prefs.night());
+        if (mode == NightController.MANUAL) hideNightClock(false);
+        settings.refresh(battery, conn);
+    }
+
     // ---------------------------------------------------------------- sistem
 
     private void applySystemUi() {
@@ -353,7 +577,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
 
     private void applyBrightness() {
         WindowManager.LayoutParams lp = getWindow().getAttributes();
-        lp.screenBrightness = pal.night ? 0.2f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+        lp.screenBrightness = clockShown ? 0.08f : (pal != null && pal.night ? 0.2f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE);
         getWindow().setAttributes(lp);
     }
 
@@ -386,6 +610,11 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
 
     @Override
     public void onNightToggle() {
+        if (prefs.nightMode() != NightController.MANUAL) {
+            prefs.setNightMode(NightController.MANUAL);
+            night.setMode(NightController.MANUAL, prefs.night());
+        }
+        hideNightClock(false);
         prefs.set(Prefs.NIGHT, !prefs.night());
         buildUi();
     }
@@ -415,15 +644,9 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     @Override
     public void onSetting(String key, boolean value) {
         prefs.set(key, value);
-        if (Prefs.NIGHT.equals(key)) {
-            buildUi();
-        } else if (Prefs.PIXEL_SHIFT.equals(key)) {
-            shifter.setEnabled(value);
-        } else if (Prefs.KEEP_ON.equals(key)) {
-            applyKeepOn();
-        } else if (Prefs.KIOSK.equals(key)) {
-            setKiosk(value);
-        }
+        if (Prefs.PIXEL_SHIFT.equals(key)) shifter.setEnabled(value);
+        else if (Prefs.KEEP_ON.equals(key)) applyKeepOn();
+        else if (Prefs.KIOSK.equals(key)) setKiosk(value);
     }
 
     @Override
@@ -435,8 +658,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     public void onBattery(BatteryMonitor b) {
         if (top == null) return;
         top.setBattery(b);
-        boolean hot = b.hot();
-        if (hot) {
+        if (b.hot()) {
             warnStrip.setText("Baterija je vruća: " + (Math.round(b.tempC * 10) / 10f)
                     + " °C — skini tablet sa punjača ili mu obezbedi ventilaciju.");
             warnStrip.setVisibility(View.VISIBLE);
@@ -458,28 +680,33 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         if (current == SETTINGS) settings.refresh(battery, m);
     }
 
-    private int lastBridgeState = -1;
-
     @Override
     public void onBridge(PcBridge.Status s) {
         if (top == null) return;
         top.setBridge(s);
         audioBar.set(s);
-        audioScreen.set(s);
+        audio.set(s);
         if (current == SETTINGS) settings.refresh(battery, conn);
         if (s.state != lastBridgeState) {
             hub.setHub(PcBridge.hub(), s.online());
             if (s.online() && current == NOTES) bridge.loadNote();
+            if (s.online() && current == TASKS) {
+                bridge.loadTasks();
+                bridge.loadMail();
+            }
+            if (s.online()) bridge.loadMusicList();
             lastBridgeState = s.state;
-            Log.i(TAG, "bridge state=" + s.state + " host=" + s.host + " pc=" + s.pcName);
+            Log.i(TAG, "bridge state=" + s.state + " host=" + s.host + " pc=" + s.pcName + " pcRam=" + s.memMb + "MB");
         }
     }
 
     @Override
-    public void onHub(PcBridge.Hub h) {
+    public void onHub(PcBridge.Hub hb) {
         if (hub == null) return;
-        hub.setHub(h, PcBridge.status().online());
-        Log.i(TAG, "hub weather=" + h.weatherOk + " vault=" + h.vaultOk + " mail=" + h.mailOk + " next=" + h.nextTime);
+        hub.setHub(hb, PcBridge.status().online());
+        if (clockShown) nightClock.update();
+        if (briefingShown) briefing.update();
+        Log.i(TAG, "hub vault=" + hb.vaultOk + " mail=" + hb.mailOk + " next=" + hb.nextTime);
     }
 
     @Override
@@ -488,13 +715,57 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     }
 
     @Override
+    public void onTasks(JSONArray t, boolean online) {
+        if (tasks != null) tasks.setTasks(t, online);
+        Log.i(TAG, "zadaci: " + (t == null ? 0 : t.length()) + (online ? "" : " (keš)"));
+    }
+
+    @Override
+    public void onMail(JSONObject m, boolean online) {
+        if (tasks != null) tasks.setMail(m, online);
+    }
+
+    @Override
+    public void onMusicList(JSONObject lib) {
+        if (audio != null) audio.setMusicList(lib);
+    }
+
+    @Override
+    public void onDownload(String rel, int pct, boolean done, boolean failed) {
+        if (audio != null) audio.onDownload(rel, pct, done, failed);
+    }
+
+    @Override
+    public void onTabAudio() {
+        if (audio == null) return;
+        audio.setTab();
+        audioBar.setTabState();
+        ensureTicking();
+    }
+
+    @Override
+    public void onAudioDevice(boolean connected, boolean changed) {
+        if (top != null) top.setBt(btHook.badge(), connected);
+        if (!changed || !BuildConfig.HAS_BLUETOOTH) return;
+        if (connected && prefs.get(Prefs.BT_RESUME) && btWasPlaying && !tab.isPlaying()) {
+            tab.toggle();
+            btWasPlaying = false;
+        } else if (!connected && prefs.get(Prefs.BT_PAUSE) && tab.isPlaying()) {
+            btWasPlaying = true;
+            tab.toggle();
+        }
+    }
+
+    @Override
     public boolean shouldReturnToHub() {
-        return prefs.get(Prefs.AUTO_RETURN) && current != HUB && !FocusTimer.isRunning();
+        return prefs.get(Prefs.AUTO_RETURN) && (current != HUB || (night.mode() != NightController.MANUAL && night.isNight() && !clockShown))
+                && !FocusTimer.isRunning();
     }
 
     @Override
     public void onIdleReturn() {
         Log.i(TAG, "idle 90s -> HUB");
-        show(HUB);
+        if (current != HUB) show(HUB);
+        if (night.mode() != NightController.MANUAL && night.isNight()) showNightClock();
     }
 }
