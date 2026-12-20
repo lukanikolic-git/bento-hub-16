@@ -1,0 +1,9 @@
+build/
+gen/
+*.jks
+*.keystore
+bridge/.venv/
+bridge/*.log
+bridge/pip_log.txt
+__pycache__/
+out/
