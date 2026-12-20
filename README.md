@@ -1,30 +1,112 @@
 # Bento Hub 16
 
-Zidni/stoni "Glance" hub za **CMX Aquila 080-0508** (Android 4.1.1, API 16, 1024×768, 512 MB RAM).
-Čista Java 7, bez AndroidX/Gradle-a, proceduralne ikonice, font Manrope.
+**Glance hub za zid i sto, napravljen za stari Android 4.1 tablet.** Bento kartice, veliki sat čitljiv sa 3–4 m,
+FOKUS tajmer, a tablet je i daljinski za muziku na PC-u (Spotify, YouTube, lokalna muzika).
 
-## Struktura
-| Folder | Sadržaj |
+> Ciljni uređaj: **CMX Aquila 080-0508**, Android 4.1.1 (API 16), 1024×768, 512 MB RAM, **bez Bluetooth-a**.
+> Ceo projekat (kod, build, testovi na uređaju) radi developer; korisnik ne piše kod.
+
+![status](https://img.shields.io/badge/faza-1%20(verifikacija)-orange) ![api](https://img.shields.io/badge/minSdk-16-blue) ![ram](https://img.shields.io/badge/RAM-~9%20MB%20PSS-brightgreen)
+
+---
+
+## Šta radi (Faza 1)
+
+| Ekran | Sadržaj |
 |---|---|
-| `src/io/github/bentohub/ui` | Activity, ekrani (HUB, BELEŠKE, AUDIO, FOKUS, Podešavanja), paleta, Ui pomoćnik |
-| `src/.../views` | Custom View-ovi bez alokacija u `onDraw` (ikonice, prsten, prekidač, traka) |
-| `src/.../sys` | Baterija (40 °C upozorenje), Wi-Fi/BT, pixel-shift, auto-povratak u HUB (90 s) |
-| `src/.../sync` | `PcBridge` klijent (UDP otkrivanje + HTTP) |
-| `src/.../audio` `weather` `data` | Audio kontroler, model vremena (Beograd), podešavanja, FOKUS tajmer |
-| `bridge/` | **BentoBridge** (Python, Windows): Spotify / YouTube / lokalna muzika daljinski |
-| `win/` | `Faza1.bat` (dijagnostika + test), `Test.bat` (brzi test), `PCBridge.bat` |
+| **HUB** (2×2 Bento) | Veliki sat + datum + „Sledeće:“, Vreme · Beograd (kartica spremna za live API), Dnevna beleška (Obsidian), Mejlovi & Zadaci + brzi FOKUS start |
+| **AUDIO** | Daljinski za PC: Spotify / YouTube / Lokalna muzika, „Sada svira“, play/pauza/napred/nazad, jačina, mute |
+| **FOKUS** | Prsten napretka, 15 / 25 / 50 min, Start/Pauza/Reset, zvučni signal na kraju |
+| **BELEŠKE** | Stilizovano prazno stanje (sinhronizacija u kasnijoj fazi) |
+| **Podešavanja** | Noćni režim, pixel-shift, auto-povratak, ekran uvek uključen, kiosk; info o uređaju |
+| **Donja traka** | Uvek vidljiv daljinski za PC muziku (na svim ekranima) |
+| **Gornja traka** | Tabovi + bedževi: Wi-Fi, BT, temperatura baterije, PC: Online/Offline, noć, podešavanja |
 
-## Build (Linux)
+**Sistemske funkcije**
+- `FLAG_KEEP_SCREEN_ON`, prikaz preko lock screen-a (`SHOW_WHEN_LOCKED` + `DISMISS_KEYGUARD` + `TURN_SCREEN_ON`)
+- **Pixel-shift** 1–2 px svaka 3 minuta (zaštita panela)
+- **Baterija**: temperatura iz `ACTION_BATTERY_CHANGED`, upozorenje iznad **40 °C**
+- **Auto-povratak u HUB** posle 90 s bez dodira (osim dok traje FOKUS)
+- **Noćni režim**: topli ćilibar akcenat + osvetljenost 20 %
+- **Kiosk**: `activity-alias` sa `CATEGORY_HOME`, podrazumevano isključen, pali se iz Podešavanja
+- Pozadina: atmosferični gradijent po dobu dana, preračunava se **jednom u minutu**
+
+## Arhitektura
+
+```
+Tablet (Android 4.1, Java 7)                         Windows PC (Python 3.12)
+┌──────────────────────────────┐   UDP 47016 broadcast   ┌──────────────────────────────┐
+│ MainActivity                 │ ─── BENTO_DISCOVER ───▶ │ BentoBridge                  │
+│  ├─ TopBar / AudioBar        │ ◀── {"port":47017} ──── │  ├─ UDP otkrivanje           │
+│  ├─ HubScreen  FocusScreen   │                          │  ├─ HTTP API (LAN-only)      │
+│  ├─ AudioScreen Settings     │   HTTP 47017 (2 s poll)  │  ├─ SMTC (pywinrt) → Spotify, │
+│  └─ sync/PcBridge (worker)   │ ──── /api/status ─────▶ │  │   YouTube u browseru, plejeri│
+│ sys/ Battery, Connectivity,  │ ──── /api/cmd/... ────▶ │  ├─ pycaw → jačina / mute     │
+│      PixelShifter, Idle      │                          │  └─ fallback: medijski tasteri│
+└──────────────────────────────┘   adb broadcast (USB)   └──────────────────────────────┘
+                                  SET_BRIDGE (rezerva)
+```
+
+### Paketi (`src/io/github/bentohub`)
+| Paket | Uloga |
+|---|---|
+| `ui` | `MainActivity`, ekrani, `Palette` (dan/noć), `Ui` (dizajn jedinice 1024×720 → `s()`), `TimeFmt` (srpski, Europe/Belgrade) |
+| `views` | Custom View-ovi bez alokacija u `onDraw`: `IconView` (28 proceduralnih ikonica), `TightText`, `RingView`, `ToggleView`, `LevelBar`, `BackgroundView` |
+| `sys` | `BatteryMonitor`, `ConnectivityMonitor`, `PixelShifter`, `IdleWatcher` |
+| `sync` | `PcBridge` (UDP otkrivanje + HTTP na `HandlerThread`-u, nepromenljiv `Status` ka UI-ju), `BridgeConfigReceiver` |
+| `audio` | `AudioController` (tekstovi stanja) |
+| `weather` | `WeatherInfo` (Beograd 44.8040, 20.4651; WMO kodovi) — live podaci u Fazi 2 |
+| `data` | `Prefs`, `FocusTimer`, `DailyNote` |
+
+### BentoBridge HTTP API (`bridge/bento_bridge.py`)
+| Metoda | Putanja | Opis |
+|---|---|---|
+| GET | `/api/status` | `{name, media:{has,title,artist,source,playing}, volume, muted, caps}` |
+| POST | `/api/cmd/{playpause,next,prev,volup,voldown,mute}` | Kontrola trenutne media sesije |
+| POST | `/api/volume/{0-100}` | Jačina sistema (pycaw) |
+| POST | `/api/open/{spotify,youtube,music}` | Otvara Spotify, YouTube ili M3U plejlistu iz `~/Music` |
+
+Prima samo privatne IP adrese i samo komande sa liste.
+
+## API 16 pravila (obavezna)
+- Samo **Java 7** sintaksa, `minSdkVersion 16`, bez AndroidX / Material / ConstraintLayout / RecyclerView / Play Services / OkHttp.
+- Nijedan poziv iznad API 16 — svaki build se proverava `javap` listom referenci.
+- Nula alokacija u `onDraw()`, bez `clipPath` / `BlurMaskFilter` / `setElevation` / `setLetterSpacing`, bez `canvas.scale` za path-ove (HWUI 4.1 kešira teksture).
+- Mreža isključivo na pozadinskoj niti (`HandlerThread`).
+
+## Izmereno na uređaju
+| Metrika | Vrednost |
+|---|---|
+| SoC | Amlogic Meson6, 2× Cortex-A9, Mali-400 |
+| RAM sistema | 428 MB (heap limit po aplikaciji 48 MB) |
+| Ekran za aplikaciju | 1024×720 @ 160 dpi (sistemska traka 48 px) |
+| **Bento Hub PSS** | **~9,0 MB** (Java heap ~6,9 MB) |
+| Pokretanje | ~1,2 s |
+| Bluetooth | **nema** (`pm list features`) → zvuk ide sa PC-a |
+
+## Build i pokretanje
+**APK (Linux, bez Gradle-a):**
 ```
 sudo apt install aapt dalvik-exchange apksigner zipalign android-sdk-platform-23
 ./build.sh
 ```
-Ključ za potpisivanje (`bento.jks`) **nije** u repou: bez istog ključa `adb install -r` ne može da ažurira aplikaciju.
+`aapt → javac (Java 7, bootclasspath android.jar) → dx → zipalign → apksigner (v1+v2, min 16)`.
+Ključ `bento.jks` **nije u repou** — bez istog ključa `adb install -r` ne može da ažurira aplikaciju.
 
-## Hardver (izmereno)
-Amlogic Meson6 (2× Cortex-A9), Mali-400, 428 MB RAM, heap limit 48 MB, 160 dpi.
-**Nema Bluetooth** → zvuk ide sa PC-a, tablet je daljinski preko BentoBridge-a.
+**Windows:**
+| Fajl | Šta radi |
+|---|---|
+| `win/PCBridge.bat` | Pravi `bridge/.venv` (Python 3.12), instalira pakete, pokreće BentoBridge |
+| `win/Test.bat` | Instalira APK preko ADB-a, slika sve ekrane, snima logcat + meminfo u `out/` |
+| `win/Faza1.bat` | Pun test: dijagnostika PC-a i tableta + test povratka u HUB posle 90 s |
 
-## Faze
-- [x] Faza 1: UI, sistemske funkcije, PC audio kontroler (u verifikaciji)
-- [ ] Faza 2: live vreme (Beograd)…
+## Plan
+- [x] Faza 1 — UI, sistemske funkcije, PC audio daljinski *(čeka potvrdu na uređaju)*
+- [ ] Faza 2 — live vreme za Beograd (Open-Meteo), …
+- [ ] Faza 3 — PC Bridge: Obsidian dnevna beleška, mejlovi i zadaci
+
+## Dnevnik promena
+- **0.2.0** — Tablet nema Bluetooth → AUDIO tab i donja traka postaju daljinski za PC; dodat BentoBridge (Python).
+- **0.1.2** — Centriran FOKUS prsten; prazna temperatura prikazuje „—“.
+- **0.1.1** — Prikaz preko lock screen-a; brzi `Test.bat`.
+- **0.1.0** — Faza 1: Bento UI, FOKUS, Podešavanja, sistemske funkcije.
