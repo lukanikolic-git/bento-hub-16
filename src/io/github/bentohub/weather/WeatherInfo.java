@@ -2,39 +2,21 @@ package io.github.bentohub.weather;
 
 import io.github.bentohub.views.IconView;
 
-/** Model vremena za Beograd. Live podaci (Open-Meteo, HttpURLConnection) stižu u Fazi 2. */
+/** Vreme za Beograd: preuzima BentoBridge (Open-Meteo, HTTPS na PC-u), ovde samo WMO kodovi -> tekst i ikonica. */
 public final class WeatherInfo {
     public static final String PLACE = "Beograd";
     public static final double LAT = 44.8040;
     public static final double LON = 20.4651;
-    public static final String TIMEZONE = "Europe/Belgrade";
 
-    public boolean live;
-    public float tempC = Float.NaN;
-    public float feelsC = Float.NaN;
-    public int humidity = -1;
-    public float windKmh = Float.NaN;
-    public int wmoCode = -1;
-    public String sunrise;
-
-    public static WeatherInfo placeholder() {
-        return new WeatherInfo();
-    }
-
-    public String tempText() {
-        return Float.isNaN(tempC) ? "—" : Math.round(tempC) + "°";
-    }
-
-    public String condition() {
-        if (!live) return "Čeka live podatke";
-        return describe(wmoCode);
-    }
+    private WeatherInfo() { }
 
     public static String describe(int code) {
+        if (code < 0) return "Čeka podatke";
         if (code == 0) return "Vedro";
         if (code <= 2) return "Delimično oblačno";
         if (code == 3) return "Oblačno";
         if (code <= 48) return "Magla";
+        if (code <= 57) return "Rosulja";
         if (code <= 67) return "Kiša";
         if (code <= 77) return "Sneg";
         if (code <= 82) return "Pljuskovi";
@@ -42,9 +24,17 @@ public final class WeatherInfo {
         return "Grmljavina";
     }
 
-    public static int icon(int code) {
-        if (code == 0) return IconView.SUN;
-        if (code >= 0 && code <= 2) return IconView.PARTLY;
-        return IconView.PARTLY;
+    public static int icon(int code, boolean day) {
+        if (code == 0) return day ? IconView.SUN : IconView.MOON;
+        if (code < 0 || code <= 2) return IconView.PARTLY;
+        if (code == 3) return IconView.CLOUD;
+        if (code <= 48) return IconView.FOG;
+        if (code <= 67 || (code >= 80 && code <= 82)) return IconView.RAIN;
+        if (code <= 77 || code == 85 || code == 86) return IconView.SNOW;
+        return IconView.STORM;
+    }
+
+    public static String deg(float v) {
+        return Float.isNaN(v) ? "—" : Math.round(v) + "°";
     }
 }

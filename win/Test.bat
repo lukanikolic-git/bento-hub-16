@@ -65,10 +65,10 @@ echo [5/6] Test ekrana + screenshotovi...
 "%ADB%" shell input keyevent 82
 "%ADB%" shell am force-stop %PKG%
 "%ADB%" shell am start -n %ACT% --es screen hub --ez night false --ez focusReset true > "%OUT%\am_start.txt" 2>&1
-call :wait 9
+call :wait 16
 call :shot 01_hub
 "%ADB%" shell dumpsys meminfo %PKG% > "%OUT%\meminfo_start.txt" 2>&1
-call :go notes 3
+call :go notes 6
 call :shot 02_beleske
 call :go audio 6
 call :shot 03_audio
@@ -85,7 +85,10 @@ call :shot 07_fokus_noc_radi
 "%ADB%" shell am start -n %ACT% --es screen settings --ez night false --ez focusReset true >> "%OUT%\am_start.txt" 2>&1
 call :wait 3
 call :shot 08_settings_dan
-"%ADB%" shell am start -n %ACT% --ez heap true >> "%OUT%\am_start.txt" 2>&1
+"%ADB%" shell am start -n %ACT% --es screen hub --ez heap true >> "%OUT%\am_start.txt" 2>&1
+call :wait 3
+call :shot 09_hub_kraj
+curl -s http://127.0.0.1:47017/api/status > "%OUT%\bridge_status.txt" 2>&1
 call :wait 2
 
 echo STEP [6/6] >> "%LOG%"

@@ -6,18 +6,18 @@ FOKUS tajmer, a tablet je i daljinski za muziku na PC-u (Spotify, YouTube, lokal
 > Ciljni uređaj: **CMX Aquila 080-0508**, Android 4.1.1 (API 16), 1024×768, 512 MB RAM, **bez Bluetooth-a**.
 > Ceo projekat (kod, build, testovi na uređaju) radi developer; korisnik ne piše kod.
 
-![status](https://img.shields.io/badge/faza%201-zavr%C5%A1ena-brightgreen) ![api](https://img.shields.io/badge/minSdk-16-blue) ![ram](https://img.shields.io/badge/RAM-~9.8%20MB%20PSS-brightgreen)
+![status](https://img.shields.io/badge/faza%201-zavr%C5%A1ena-brightgreen) ![faza2](https://img.shields.io/badge/faza%202-test%20na%20ure%C4%91aju-orange) ![api](https://img.shields.io/badge/minSdk-16-blue) ![ram](https://img.shields.io/badge/RAM-~9.8%20MB%20PSS-brightgreen)
 
 ---
 
-## Šta radi (Faza 1)
+## Šta radi
 
 | Ekran | Sadržaj |
 |---|---|
-| **HUB** (2×2 Bento) | Veliki sat + datum + „Sledeće:“, Vreme · Beograd (kartica spremna za live API), Dnevna beleška (Obsidian), Mejlovi & Zadaci + brzi FOKUS start |
+| **HUB** (2×2 Bento) | Veliki sat + datum + **„Sledeće:“ iz Obsidiana**, **live vreme za Beograd** (temp, osećaj, min/max, vlaga, vetar, izlazak/zalazak), **današnja dnevna beleška**, **Gmail (nepročitani + naslov)** i **zadaci danas** + brzi FOKUS |
 | **AUDIO** | Daljinski za PC: Spotify / YouTube / Lokalna muzika, „Sada svira“, play/pauza/napred/nazad, jačina, mute |
 | **FOKUS** | Prsten napretka, 15 / 25 / 50 min, Start/Pauza/Reset, zvučni signal na kraju |
-| **BELEŠKE** | Stilizovano prazno stanje (sinhronizacija u kasnijoj fazi) |
+| **BELEŠKE** | Današnja Obsidian dnevna beleška + **brza beleška** sa tableta → `inbox/YYYY-MM-DD-tablet.md` (red čekanja dok je PC offline) |
 | **Podešavanja** | Noćni režim, pixel-shift, auto-povratak, ekran uvek uključen, kiosk; info o uređaju |
 | **Donja traka** | Uvek vidljiv daljinski za PC muziku (na svim ekranima) |
 | **Gornja traka** | Tabovi + bedževi: Wi-Fi, BT, temperatura baterije, PC: Online/Offline, noć, podešavanja |
@@ -61,12 +61,24 @@ Tablet (Android 4.1, Java 7)                         Windows PC (Python 3.12)
 ### BentoBridge HTTP API (`bridge/bento_bridge.py`)
 | Metoda | Putanja | Opis |
 |---|---|---|
-| GET | `/api/status` | `{name, media:{has,title,artist,source,playing}, volume, muted, caps}` |
+| GET | `/api/status` | `{name, media:{has,title,artist,source,playing}, volume, muted, mem_mb, caps}` |
+| GET | `/api/hub` | Vreme (Open-Meteo), Gmail (IMAP, samo čitanje), Obsidian: pregled beleške, zadaci, „Sledeće:“ |
+| GET | `/api/notes/today` | Cela današnja dnevna beleška + brze beleške sa tableta |
+| POST | `/api/notes/quick` | `{"text": "..."}` → dopisuje u `inbox/` vault-a |
+| POST | `/api/admin/quit` | Gašenje (samo sa 127.0.0.1) |
 | POST | `/api/cmd/{playpause,next,prev,volup,voldown,mute}` | Kontrola trenutne media sesije |
 | POST | `/api/volume/{0-100}` | Jačina sistema (pycaw) |
 | POST | `/api/open/{spotify,youtube,music}` | Otvara Spotify, YouTube ili M3U plejlistu iz `~/Music` |
 
-Prima samo privatne IP adrese i samo komande sa liste.
+Prima samo privatne IP adrese i samo komande sa liste. Moduli: `bento_weather`, `bento_mail`, `bento_vault`,
+`bento_mem`, `bento_config`. Podešavanja su u `bridge/config.json` (pravi se sam iz `config.example.json`;
+**nije u git-u** jer sadrži Gmail app-lozinku).
+
+**Obsidian pravila:** dnevna beleška = `daily/YYYY-MM-DD.md`; zadaci = `- [ ]` / `- [x]` iz dnevne beleške i inbox-a;
+„Sledeće:“ = najbliži neurađen zadatak sa vremenom (`- [ ] 14:00 sastanak`).
+
+**RAM budžet BentoBridge-a:** cilj ≤ 20 MB, maksimum 50 MB (meri se `GetProcessMemoryInfo`, loguje u `bridge.log`
+i vraća u `/api/status`). Jačina zvuka ide direktno preko Core Audio interfejsa (bez `pycaw.utils`/`psutil`).
 
 ## API 16 pravila (obavezna)
 - Samo **Java 7** sintaksa, `minSdkVersion 16`, bez AndroidX / Material / ConstraintLayout / RecyclerView / Play Services / OkHttp.
@@ -100,13 +112,18 @@ Ključ `bento.jks` **nije u repou** — bez istog ključa `adb install -r` ne mo
 | `win/PCBridge.bat` | Pravi `bridge/.venv` (Python 3.12), instalira pakete, pokreće BentoBridge |
 | `win/Test.bat` | Instalira APK preko ADB-a, slika sve ekrane, snima logcat + meminfo u `out/` |
 | `win/Faza1.bat` | Pun test: dijagnostika PC-a i tableta + test povratka u HUB posle 90 s |
+| `win/BentoBridge_Autostart_UKLJUCI.bat` | Prečica u Startup (pythonw, bez prozora) + odmah pokreće bridge |
+| `win/BentoBridge_Autostart_ISKLJUCI.bat` | Briše prečicu i gasi bridge |
+| `win/BentoBridge_Zaustavi.bat` | Gasi bridge koji radi u pozadini |
 
 ## Plan
 - [x] Faza 1 — UI, sistemske funkcije, PC audio daljinski — **proverena na uređaju** ([izveštaj](docs/IZVESTAJ.md))
-- [ ] Faza 2 (predlog) — live vreme za Beograd preko BentoBridge-a, autostart BentoBridge-a sa Windowsom
+- [ ] Faza 2 — live vreme, autostart bridge-a, Obsidian (beleška, brze beleške, zadaci, „Sledeće:“), Gmail *(test na uređaju)*
+- [ ] Kasnije (nije odobreno): auto noćni režim po senzoru svetla, ADB preko Wi-Fi-ja, debloat tableta
 - [ ] Faza 3 — PC Bridge: Obsidian dnevna beleška, mejlovi i zadaci
 
 ## Dnevnik promena
+- **0.3.0** — Faza 2: live vreme za Beograd (preko PC-a), Obsidian dnevna beleška + brze beleške u `inbox/`, zadaci i „Sledeće:“ iz vault-a, Gmail (IMAP), BELEŠKE tab, nove ikonice za vreme (kiša, sneg, magla, oluja, mesec), autostart BentoBridge-a, merenje RAM-a bridge-a, jedna instanca.
 - **0.2.1** — Potvrđeno na uređaju: tablet nalazi PC i prikazuje „Sada svira“ (Chrome/YouTube). Naslov pesme u 2 reda, brže ponovno povezivanje (5 s). Dodat `docs/IZVESTAJ.md`.
 - **0.2.0** — Tablet nema Bluetooth → AUDIO tab i donja traka postaju daljinski za PC; dodat BentoBridge (Python).
 - **0.1.2** — Centriran FOKUS prsten; prazna temperatura prikazuje „—“.

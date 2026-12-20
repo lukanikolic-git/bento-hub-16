@@ -72,7 +72,7 @@ public class SettingsScreen extends LinearLayout {
         vBt = info(c, right, "Bluetooth", "—");
         vPc = info(c, right, "PC Bridge", "—");
         Ui.flexV(right);
-        right.addView(Ui.text(c, "Bento Hub 16 · v0.2.1 · Faza 1", 12, p.textFaint, Ui.MEDIUM));
+        right.addView(Ui.text(c, "Bento Hub 16 · v0.3 · Faza 2", 12, p.textFaint, Ui.MEDIUM));
         LayoutParams rlp = Ui.lpw(0, Ui.MATCH, 1f);
         rlp.leftMargin = Ui.s(14);
         addView(right, rlp);

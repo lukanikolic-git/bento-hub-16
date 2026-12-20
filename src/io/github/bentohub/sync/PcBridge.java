@@ -9,6 +9,7 @@ import android.os.HandlerThread;
 import android.os.Looper;
 import android.util.Log;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -31,10 +32,90 @@ public final class PcBridge {
     public static final int DEFAULT_PORT = 47017;
     private static final String TAG = "BentoBridge";
     private static final String P_HOST = "bridge_host", P_PORT = "bridge_port";
-    private static final long POLL_ONLINE_MS = 2000, POLL_OFFLINE_MS = 5000;
+    private static final long POLL_ONLINE_MS = 2000, POLL_OFFLINE_MS = 5000, HUB_MS = 60000;
+    private static final String P_QUEUE = "quick_queue", P_HUB = "hub_cache";
 
     public interface Listener {
         void onBridge(Status s);
+
+        void onHub(Hub h);
+
+        void onNote(Note n);
+    }
+
+    /** HUB podaci sa PC-a: vreme, Gmail, Obsidian (nepromenljivo). */
+    public static final class Hub {
+        public final boolean weatherOk, isDay;
+        public final float temp, feels, wind, tmax, tmin;
+        public final int humidity, code;
+        public final String sunrise, sunset;
+        public final long weatherUpdated;
+        public final boolean mailConfigured, mailOk;
+        public final int unread;
+        public final String mailTop;
+        public final boolean vaultOk, noteExists;
+        public final String noteFile, preview, taskTop, nextTime, nextText;
+        public final int tasksOpen, tasksTotal, quickCount;
+
+        Hub(JSONObject j) {
+            JSONObject w = j.optJSONObject("weather");
+            weatherOk = w != null && w.optBoolean("ok", false);
+            temp = weatherOk ? (float) w.optDouble("temp", 0) : Float.NaN;
+            feels = weatherOk ? (float) w.optDouble("feels", 0) : Float.NaN;
+            wind = weatherOk ? (float) w.optDouble("wind", 0) : Float.NaN;
+            humidity = weatherOk ? w.optInt("humidity", -1) : -1;
+            code = weatherOk ? w.optInt("code", -1) : -1;
+            isDay = !weatherOk || w.optInt("is_day", 1) == 1;
+            sunrise = weatherOk ? w.optString("sunrise", "") : "";
+            sunset = weatherOk ? w.optString("sunset", "") : "";
+            weatherUpdated = weatherOk ? w.optLong("updated", 0) : 0;
+            JSONArray days = weatherOk ? w.optJSONArray("days") : null;
+            JSONObject d0 = days != null && days.length() > 0 ? days.optJSONObject(0) : null;
+            tmax = d0 != null ? (float) d0.optDouble("tmax", Double.NaN) : Float.NaN;
+            tmin = d0 != null ? (float) d0.optDouble("tmin", Double.NaN) : Float.NaN;
+
+            JSONObject m = j.optJSONObject("mail");
+            mailConfigured = m != null && m.optBoolean("configured", false);
+            mailOk = m != null && m.optBoolean("ok", false);
+            unread = mailOk ? m.optInt("unread", 0) : -1;
+            JSONArray items = mailOk ? m.optJSONArray("items") : null;
+            JSONObject i0 = items != null && items.length() > 0 ? items.optJSONObject(0) : null;
+            mailTop = i0 != null ? i0.optString("from", "") + ": " + i0.optString("subject", "") : null;
+
+            JSONObject v = j.optJSONObject("vault");
+            vaultOk = v != null && v.optBoolean("ok", false);
+            noteExists = vaultOk && v.optBoolean("exists", false);
+            noteFile = vaultOk ? v.optString("file", "") : null;
+            preview = vaultOk ? v.optString("preview", "") : "";
+            JSONArray open = vaultOk ? v.optJSONArray("tasks_open") : null;
+            taskTop = open != null && open.length() > 0 ? open.optString(0) : null;
+            tasksTotal = vaultOk ? v.optInt("tasks_total", 0) : 0;
+            tasksOpen = vaultOk ? tasksTotal - v.optInt("tasks_done", 0) : 0;
+            JSONObject nx = vaultOk ? v.optJSONObject("next") : null;
+            nextTime = nx != null ? nx.optString("time", null) : null;
+            nextText = nx != null ? nx.optString("text", "") : null;
+            quickCount = vaultOk ? v.optInt("quick_count", 0) : 0;
+        }
+    }
+
+    /** Današnja dnevna beleška (za BELEŠKE tab). */
+    public static final class Note {
+        public final boolean ok, exists;
+        public final String file, text, error;
+        public final String[] quick;
+        public final int pending;
+
+        Note(JSONObject j, int pending) {
+            ok = j != null && j.optBoolean("ok", false);
+            exists = ok && j.optBoolean("exists", false);
+            file = ok ? j.optString("file", "") : "";
+            text = ok ? j.optString("text", "") : "";
+            error = j != null ? j.optString("error", null) : "PC nije povezan";
+            JSONArray q = ok ? j.optJSONArray("quick_today") : null;
+            quick = new String[q != null ? q.length() : 0];
+            for (int i = 0; i < quick.length; i++) quick[i] = q.optString(i);
+            this.pending = pending;
+        }
     }
 
     /** Snimak stanja (nepromenljiv). */
@@ -70,6 +151,7 @@ public final class PcBridge {
 
     private static PcBridge instance;
     private static Status last = Status.of(OFFLINE, null);
+    private static Hub lastHub;
 
     private final Context app;
     private final SharedPreferences sp;
@@ -82,6 +164,7 @@ public final class PcBridge {
     private String host;
     private int port;
     private int fails;
+    private long hubAt;
 
     private final Runnable poll = new Runnable() {
         @Override
@@ -103,6 +186,11 @@ public final class PcBridge {
         sp = c.getSharedPreferences("bento", Context.MODE_PRIVATE);
         host = sp.getString(P_HOST, null);
         port = sp.getInt(P_PORT, DEFAULT_PORT);
+        try {
+            String cached = sp.getString(P_HUB, null);
+            if (cached != null) lastHub = new Hub(new JSONObject(cached));
+        } catch (Exception ignored) {
+        }
         thread = new HandlerThread("bento-bridge");
         thread.start();
         worker = new Handler(thread.getLooper());
@@ -110,6 +198,39 @@ public final class PcBridge {
 
     public static Status status() {
         return last;
+    }
+
+    /** Poslednji HUB podaci (i iz keša posle restarta), može biti null. */
+    public static Hub hub() {
+        return lastHub;
+    }
+
+    public int pendingQuick() {
+        return queue().length();
+    }
+
+    /** Brza beleška: ide u red, šalje se odmah ako je PC dostupan. */
+    public void addQuickNote(final String text) {
+        worker.post(new Runnable() {
+            @Override
+            public void run() {
+                JSONArray q = queue();
+                q.put(text);
+                sp.edit().putString(P_QUEUE, q.toString()).apply();
+                flushQueue();
+                loadNoteNow();
+                hubAt = 0;
+            }
+        });
+    }
+
+    public void loadNote() {
+        worker.post(new Runnable() {
+            @Override
+            public void run() {
+                loadNoteNow();
+            }
+        });
     }
 
     public static String label() {
@@ -143,6 +264,7 @@ public final class PcBridge {
                 host = h;
                 port = p > 0 ? p : DEFAULT_PORT;
                 fails = 0;
+                hubAt = 0;
                 sp.edit().putString(P_HOST, host).putInt(P_PORT, port).apply();
                 Log.i(TAG, "host set " + host + ":" + port);
                 worker.removeCallbacks(poll);
@@ -194,6 +316,11 @@ public final class PcBridge {
         try {
             publish(parse(http("GET", "/api/status")));
             fails = 0;
+            if (System.currentTimeMillis() - hubAt > HUB_MS) {
+                hubAt = System.currentTimeMillis();
+                flushQueue();
+                fetchHub();
+            }
             return POLL_ONLINE_MS;
         } catch (Exception e) {
             fails++;
@@ -228,6 +355,7 @@ public final class PcBridge {
             if (j.optInt("bento", 0) == 1) {
                 host = in.getAddress().getHostAddress();
                 port = j.optInt("port", DEFAULT_PORT);
+                hubAt = 0;
                 sp.edit().putString(P_HOST, host).putInt(P_PORT, port).apply();
                 Log.i(TAG, "found " + j.optString("name") + " at " + host + ":" + port);
             }
@@ -252,7 +380,77 @@ public final class PcBridge {
         }
     }
 
+    private JSONArray queue() {
+        try {
+            return new JSONArray(sp.getString(P_QUEUE, "[]"));
+        } catch (Exception e) {
+            return new JSONArray();
+        }
+    }
+
+    private void flushQueue() {
+        if (host == null) return;
+        JSONArray q = queue();
+        if (q.length() == 0) return;
+        JSONArray left = new JSONArray();
+        for (int i = 0; i < q.length(); i++) {
+            String t = q.optString(i);
+            try {
+                JSONObject b = new JSONObject();
+                b.put("text", t);
+                JSONObject r = new JSONObject(http("POST", "/api/notes/quick", b.toString()));
+                if (!r.optBoolean("ok", false)) left.put(t);
+            } catch (Exception e) {
+                left.put(t);
+            }
+        }
+        sp.edit().putString(P_QUEUE, left.toString()).apply();
+        Log.i(TAG, "quick notes sent=" + (q.length() - left.length()) + " left=" + left.length());
+    }
+
+    private void fetchHub() {
+        try {
+            String body = http("GET", "/api/hub");
+            final Hub h = new Hub(new JSONObject(body));
+            // keširaj samo vreme + vault (ne mejl) za prikaz posle restarta
+            JSONObject j = new JSONObject(body);
+            j.remove("mail");
+            sp.edit().putString(P_HUB, j.toString()).apply();
+            main.post(new Runnable() {
+                @Override
+                public void run() {
+                    lastHub = h;
+                    if (listener != null) listener.onHub(h);
+                }
+            });
+        } catch (Exception e) {
+            Log.i(TAG, "hub: " + e);
+        }
+    }
+
+    private void loadNoteNow() {
+        JSONObject j = null;
+        if (host != null) {
+            try {
+                j = new JSONObject(http("GET", "/api/notes/today"));
+            } catch (Exception e) {
+                Log.i(TAG, "note: " + e);
+            }
+        }
+        final Note n = new Note(j, queue().length());
+        main.post(new Runnable() {
+            @Override
+            public void run() {
+                if (listener != null) listener.onNote(n);
+            }
+        });
+    }
+
     private String http(String method, String path) throws Exception {
+        return http(method, path, null);
+    }
+
+    private String http(String method, String path, String body) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL("http://" + host + ":" + port + path).openConnection();
         try {
             c.setConnectTimeout(1500);
@@ -261,9 +459,12 @@ public final class PcBridge {
             c.setRequestProperty("Connection", "close");
             c.setRequestMethod(method);
             if ("POST".equals(method)) {
+                byte[] data = body == null ? new byte[0] : body.getBytes("UTF-8");
                 c.setDoOutput(true);
-                c.setFixedLengthStreamingMode(0);
+                c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                c.setFixedLengthStreamingMode(data.length);
                 OutputStream o = c.getOutputStream();
+                o.write(data);
                 o.close();
             }
             int code = c.getResponseCode();

@@ -7,3 +7,4 @@ bridge/*.log
 bridge/pip_log.txt
 __pycache__/
 out/
+bridge/config.json

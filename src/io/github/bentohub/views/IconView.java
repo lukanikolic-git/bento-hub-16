@@ -15,7 +15,8 @@ import android.view.View;
 public class IconView extends View {
     public static final int WIFI = 1, BT = 2, THERMO = 3, PC = 4, MOON = 5, GEAR = 6, PLAY = 7, PAUSE = 8,
             PREV = 9, NEXT = 10, NOTE = 11, PLUS = 12, MAIL = 13, CHECK = 14, FOCUS = 15, SUN = 16, PARTLY = 17,
-            SPEAKER = 18, CAL = 19, WAVE = 20, BACK = 21, WARN = 22, RESET = 23, HUB = 24, MUSIC = 25, MINUS = 26, MUTE = 27, ARROW = 28;
+            SPEAKER = 18, CAL = 19, WAVE = 20, BACK = 21, WARN = 22, RESET = 23, HUB = 24, MUSIC = 25, MINUS = 26, MUTE = 27, ARROW = 28,
+            CLOUD = 29, RAIN = 30, SNOW = 31, FOG = 32, STORM = 33;
 
     private static final float[] COS8 = new float[8];
     private static final float[] SIN8 = new float[8];
@@ -150,6 +151,20 @@ public class IconView extends View {
                 break;
             case PARTLY:
                 cloud(path, 1.5f, 2.5f);
+                break;
+            case CLOUD:
+                cloud(path, 0, 1);
+                break;
+            case RAIN:
+            case SNOW:
+                cloud(path, 0, -3);
+                break;
+            case STORM:
+                cloud(path, 0, -3);
+                path2.moveTo(X(13), Y(15.5f));
+                path2.lineTo(X(10), Y(19.5f));
+                path2.lineTo(X(13.5f), Y(19.5f));
+                path2.lineTo(X(11), Y(23));
                 break;
             case BACK:
                 path.moveTo(X(14), Y(6));
@@ -301,6 +316,30 @@ public class IconView extends View {
                 c.drawCircle(X(9), Y(8.5f), 3f * k, st);
                 rays(c, 9, 8.5f, 4.9f, 6.7f, 4, 7);
                 c.drawPath(path, st);
+                break;
+            case CLOUD:
+                c.drawPath(path, st);
+                break;
+            case RAIN:
+                c.drawPath(path, st);
+                line(c, 8.5f, 17, 7.5f, 20.5f);
+                line(c, 12.5f, 17, 11.5f, 20.5f);
+                line(c, 16.5f, 17, 15.5f, 20.5f);
+                break;
+            case SNOW:
+                c.drawPath(path, st);
+                c.drawCircle(X(8), Y(19), 1.1f * k, fl);
+                c.drawCircle(X(12), Y(20.5f), 1.1f * k, fl);
+                c.drawCircle(X(16), Y(19), 1.1f * k, fl);
+                break;
+            case STORM:
+                c.drawPath(path, st);
+                c.drawPath(path2, st);
+                break;
+            case FOG:
+                line(c, 4, 8, 20, 8);
+                line(c, 6, 12, 18, 12);
+                line(c, 4, 16, 20, 16);
                 break;
             case SPEAKER:
                 c.drawPath(path, st);

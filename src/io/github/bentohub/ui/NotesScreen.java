@@ -1,0 +1,182 @@
+package io.github.bentohub.ui;
+
+import android.content.Context;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import io.github.bentohub.sync.PcBridge;
+import io.github.bentohub.views.IconView;
+
+/** BELEŠKE: današnja Obsidian dnevna beleška (levo) + brza beleška u inbox (desno). */
+public class NotesScreen extends LinearLayout {
+    private final Palette p;
+    private final PcBridge bridge;
+    private final Runnable onTyping;
+    private final TextView file, body, status, quickList;
+    private final EditText input;
+    private final ScrollView scroll;
+
+    public NotesScreen(Context c, Palette pal, PcBridge b, Runnable typing) {
+        super(c);
+        p = pal;
+        bridge = b;
+        onTyping = typing;
+        setOrientation(HORIZONTAL);
+        setPadding(Ui.s(16), Ui.s(10), Ui.s(16), Ui.s(16));
+
+        // Levo: dnevna beleška
+        LinearLayout left = Ui.col(c);
+        left.setBackground(Ui.card(p));
+        left.setPadding(Ui.s(24), Ui.s(20), Ui.s(16), Ui.s(18));
+        LinearLayout h = Ui.row(c);
+        h.addView(new IconView(c, IconView.NOTE, p.accent2), Ui.lpm(Ui.s(24), Ui.s(24), 0, 0, Ui.s(12), 0));
+        h.addView(Ui.text(c, "Dnevna beleška", 22, p.text, Ui.MEDIUM));
+        Ui.flex(h);
+        file = Ui.text(c, "", 13, p.textFaint, Ui.MEDIUM);
+        h.addView(file, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(8), 0));
+        left.addView(h, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(14)));
+        scroll = new ScrollView(c);
+        scroll.setVerticalScrollBarEnabled(true);
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        body = Ui.para(c, "", 17, p.textDim, 400);
+        body.setPadding(0, 0, Ui.s(10), Ui.s(10));
+        scroll.addView(body);
+        left.addView(scroll, Ui.lpw(Ui.MATCH, 0, 1f));
+        addView(left, Ui.lpw(0, Ui.MATCH, 1.3f));
+
+        // Desno: brza beleška
+        LinearLayout right = Ui.col(c);
+        right.setBackground(Ui.card(p));
+        right.setPadding(Ui.s(22), Ui.s(20), Ui.s(22), Ui.s(18));
+        LinearLayout qh = Ui.row(c);
+        qh.addView(Ui.text(c, "Brza beleška", 20, p.text, Ui.MEDIUM));
+        Ui.flex(qh);
+        TextView save = Ui.text(c, "Sačuvaj", 15, p.onAccent, Ui.BOLD);
+        save.setGravity(Gravity.CENTER);
+        save.setPadding(Ui.s(18), 0, Ui.s(18), 0);
+        save.setBackground(Ui.pill(p.accent2, Ui.alpha(p.accent2, 0xB0), 0, 14));
+        save.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                save();
+            }
+        });
+        qh.addView(save, Ui.lp(Ui.WRAP, Ui.s(42)));
+        right.addView(qh, Ui.lp(Ui.MATCH, Ui.WRAP));
+
+        input = new EditText(c);
+        input.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.s(17));
+        input.setTypeface(Ui.REGULAR);
+        input.setTextColor(p.text);
+        input.setHintTextColor(p.textFaint);
+        input.setHint("Ideja, zadatak (- [ ] 14:00 …) ili podsetnik");
+        input.setGravity(Gravity.TOP | Gravity.LEFT);
+        input.setMinLines(3);
+        input.setMaxLines(4);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        input.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN);
+        input.setBackground(Ui.round(p.inner, p.cardStroke, 14));
+        input.setPadding(Ui.s(14), Ui.s(12), Ui.s(14), Ui.s(12));
+        input.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int a, int b, int d) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int a, int b, int d) {
+                onTyping.run();
+            }
+
+            @Override
+            public void afterTextChanged(Editable e) {
+            }
+        });
+        right.addView(input, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(14), 0, 0));
+        status = Ui.text(c, "", 13, p.textFaint, Ui.MEDIUM);
+        right.addView(status, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(10), 0, 0));
+        right.addView(Ui.text(c, "DANAS SA TABLETA → inbox/", 11, p.textFaint, Ui.BOLD),
+                Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(22), 0, Ui.s(8)));
+        quickList = Ui.para(c, "", 15, p.textDim, 8);
+        right.addView(quickList, Ui.lp(Ui.MATCH, Ui.WRAP));
+        LayoutParams rlp = Ui.lpw(0, Ui.MATCH, 1f);
+        rlp.leftMargin = Ui.s(14);
+        addView(right, rlp);
+
+        body.setText("Učitavam…");
+    }
+
+    private void save() {
+        String t = input.getText().toString().trim();
+        if (t.length() == 0) return;
+        bridge.addQuickNote(t);
+        input.setText("");
+        hideKeyboard();
+        status.setText(PcBridge.status().online() ? "Šaljem u Obsidian inbox…" : "PC nije dostupan · sačuvano na tabletu");
+        status.setTextColor(p.textDim);
+    }
+
+    public void hideKeyboard() {
+        InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) imm.hideSoftInputFromWindow(input.getWindowToken(), 0);
+        input.clearFocus();
+    }
+
+    public void setNote(PcBridge.Note n) {
+        if (n.ok) {
+            file.setText(n.file);
+            body.setText(n.exists ? render(n.text) : "Za danas još nema dnevne beleške (" + n.file + ").\n\n"
+                    + "Brze beleške sa desne strane idu u inbox/ i pojavljuju se ovde u zadacima.");
+            body.setTextColor(n.exists ? p.text : p.textDim);
+        } else {
+            file.setText("");
+            body.setText(PcBridge.status().online() ? "Vault nije pronađen na PC-u (" + n.error + ")."
+                    : "PC nije povezan. Dnevna beleška stiže sa računara.");
+            body.setTextColor(p.textDim);
+        }
+        StringBuilder q = new StringBuilder();
+        for (int i = n.quick.length - 1; i >= 0; i--) {
+            if (q.length() > 0) q.append('\n');
+            q.append("· ").append(n.quick[i]);
+        }
+        quickList.setText(q.length() > 0 ? q.toString() : "Još ništa danas.");
+        if (n.pending > 0) {
+            status.setText(n.pending + " čeka slanje na PC");
+            status.setTextColor(p.warn);
+        } else if (n.ok) {
+            status.setText("Sačuvano u Obsidian");
+            status.setTextColor(p.ok);
+        }
+    }
+
+    private static String render(String t) {
+        StringBuilder b = new StringBuilder();
+        for (String line : t.split("\n")) {
+            String s = line.replace("\t", "    ");
+            String tr = s.trim();
+            if (tr.startsWith("#")) {
+                while (tr.startsWith("#")) tr = tr.substring(1);
+                s = tr.trim().toUpperCase();
+                if (b.length() > 0) b.append('\n');
+            } else if (tr.startsWith("- [ ]")) {
+                s = "•  " + tr.substring(5).trim();
+            } else if (tr.startsWith("- [x]") || tr.startsWith("- [X]")) {
+                s = "–  " + tr.substring(5).trim();
+            } else if (tr.startsWith("- ") || tr.startsWith("* ")) {
+                s = "·  " + tr.substring(2);
+            }
+            b.append(s).append('\n');
+        }
+        return b.toString().trim();
+    }
+}

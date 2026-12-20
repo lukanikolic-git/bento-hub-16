@@ -53,6 +53,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     private SettingsScreen settings;
     private AudioBar audioBar;
     private AudioScreen audioScreen;
+    private NotesScreen notes;
     private PcBridge bridge;
     private int current = HUB;
 
@@ -147,9 +148,13 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         FrameLayout content = new FrameLayout(this);
         hub = new HubScreen(this, pal, this);
         screens[HUB] = hub;
-        screens[NOTES] = new PlaceholderScreen(this, pal, IconView.NOTE, pal.accent2, "Beleške",
-                "Beleške i Obsidian", "Brze beleške, dnevna beleška i pretraga vault-a stižu preko PC Bridge-a.",
-                "FAZA 2 · FAZA 3");
+        notes = new NotesScreen(this, pal, bridge, new Runnable() {
+            @Override
+            public void run() {
+                idle.poke();
+            }
+        });
+        screens[NOTES] = notes;
         audioScreen = new AudioScreen(this, pal, bridge);
         screens[AUDIO] = audioScreen;
         focus = new FocusScreen(this, pal, this);
@@ -185,6 +190,8 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         top.setActive(s);
         if (s == SETTINGS) settings.refresh(battery, conn);
         if (s == FOCUS) focus.update();
+        if (s == NOTES) bridge.loadNote();
+        else if (notes != null) notes.hideKeyboard();
         idle.poke();
         Log.i(TAG, "screen=" + SCREEN_KEYS[s]);
     }
@@ -461,9 +468,23 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         audioScreen.set(s);
         if (current == SETTINGS) settings.refresh(battery, conn);
         if (s.state != lastBridgeState) {
+            hub.setHub(PcBridge.hub(), s.online());
+            if (s.online() && current == NOTES) bridge.loadNote();
             lastBridgeState = s.state;
             Log.i(TAG, "bridge state=" + s.state + " host=" + s.host + " pc=" + s.pcName);
         }
+    }
+
+    @Override
+    public void onHub(PcBridge.Hub h) {
+        if (hub == null) return;
+        hub.setHub(h, PcBridge.status().online());
+        Log.i(TAG, "hub weather=" + h.weatherOk + " vault=" + h.vaultOk + " mail=" + h.mailOk + " next=" + h.nextTime);
+    }
+
+    @Override
+    public void onNote(PcBridge.Note n) {
+        if (notes != null) notes.setNote(n);
     }
 
     @Override

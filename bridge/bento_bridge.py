@@ -3,7 +3,8 @@ BentoBridge - PC strana za Bento Hub 16 (Windows).
 
 Tablet (CMX Aquila, bez Bluetooth-a) je daljinski: zvuk svira sa PC-a.
  - UDP 47016: otkrivanje (tablet pošalje BENTO_DISCOVER, mi vratimo JSON sa portom)
- - HTTP 47017: /api/status, /api/cmd/<x>, /api/volume/<0-100>, /api/open/<spotify|youtube|music>
+ - HTTP 47017: /api/status, /api/cmd/<x>, /api/volume/<0-100>, /api/open/<spotify|youtube|music>,
+   /api/hub (vreme + mejl + zadaci + "Sledeće:"), /api/notes/today, POST /api/notes/quick
 
 Kontrole: Windows media sesija (SMTC, preko pywinrt) -> radi za Spotify, YouTube u pregledaču,
 Media Player... Ako pywinrt nije dostupan, koriste se medijski tasteri (keybd_event).
@@ -32,13 +33,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 IS_WIN = platform.system() == "Windows"
 MUSIC_EXT = (".mp3", ".flac", ".m4a", ".wav", ".ogg", ".aac", ".wma", ".opus")
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(message)s",
-    handlers=[logging.FileHandler(os.path.join(HERE, "bridge.log"), encoding="utf-8"),
-              logging.StreamHandler(sys.stdout)],
-)
+_handlers = [logging.FileHandler(os.path.join(HERE, "bridge.log"), encoding="utf-8")]
+if sys.stdout is not None:  # pythonw (autostart) nema konzolu
+    _handlers.append(logging.StreamHandler(sys.stdout))
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", handlers=_handlers)
 log = logging.getLogger("bento")
+
+import bento_config  # noqa: E402
+import bento_mem  # noqa: E402
+from bento_mail import Mail  # noqa: E402
+from bento_vault import Vault  # noqa: E402
+from bento_weather import Weather  # noqa: E402
 
 
 # --------------------------------------------------------------------------- media tasteri (fallback)
@@ -79,27 +84,28 @@ class AudioWorker(threading.Thread):
 
     # ---- inicijalizacija u ovoj niti
     def _init_volume(self):
+        """Samo IAudioEndpointVolume (bez pycaw.utils, koji povlači psutil i ~5 MB više RAM-a)."""
         try:
             import comtypes
             try:
                 comtypes.CoInitializeEx(comtypes.COINIT_MULTITHREADED)
             except OSError:
                 pass
-            from pycaw.pycaw import AudioUtilities
-            dev = AudioUtilities.GetSpeakers()
-            vol = getattr(dev, "EndpointVolume", None)
-            if vol is None:  # starije pycaw verzije
-                from ctypes import POINTER, cast
-                from comtypes import CLSCTX_ALL
-                from pycaw.pycaw import IAudioEndpointVolume
-                iface = dev.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
-                vol = cast(iface, POINTER(IAudioEndpointVolume))
+            from comtypes import CLSCTX_ALL
+            from pycaw.api.endpointvolume import IAudioEndpointVolume
+            from pycaw.api.mmdeviceapi import IMMDeviceEnumerator
+            from pycaw.constants import CLSID_MMDeviceEnumerator
+            enum = comtypes.CoCreateInstance(CLSID_MMDeviceEnumerator, IMMDeviceEnumerator, CLSCTX_ALL)
+            dev = enum.GetDefaultAudioEndpoint(0, 1)  # eRender, eMultimedia
+            vol = dev.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None).QueryInterface(IAudioEndpointVolume)
             vol.GetMasterVolumeLevelScalar()
             self._vol = vol
+            if not self.vol_ok:
+                log.info("jačina zvuka: Core Audio dostupan")
             self.vol_ok = True
-            log.info("pycaw: jačina zvuka dostupna")
         except Exception as e:  # noqa: BLE001
-            log.warning("pycaw nije dostupan (%s) - koristim tastere za jačinu", e)
+            self._vol = None
+            log.warning("Core Audio nije dostupan (%s) - koristim tastere za jačinu", e)
 
     async def _init_smtc(self):
         try:
@@ -119,7 +125,11 @@ class AudioWorker(threading.Thread):
             self._init_volume()
             loop.run_until_complete(self._init_smtc())
         last_poll = 0.0
+        last_dev = time.time()
         while True:
+            if IS_WIN and time.time() - last_dev > 60:
+                last_dev = time.time()
+                self._init_volume()
             try:
                 fn, args = self.jobs.get(timeout=0.25)
                 try:
@@ -239,12 +249,27 @@ def open_source(src):
 # --------------------------------------------------------------------------- HTTP
 AUDIO = AudioWorker()
 PC_NAME = socket.gethostname()
+CFG = bento_config.load()
+WEATHER = Weather(CFG["weather"])
+MAIL = Mail(CFG["gmail"])
+VAULT = Vault(CFG)
+SERVER = None
 
 
 def status_json():
     media, vol, muted = AUDIO.snapshot()
-    return {"ok": True, "name": PC_NAME, "media": media, "volume": vol, "muted": muted,
+    priv, _ = bento_mem.usage_mb()
+    return {"ok": True, "name": PC_NAME, "media": media, "volume": vol, "muted": muted, "mem_mb": priv,
             "caps": {"smtc": AUDIO.smtc_ok, "volume": AUDIO.vol_ok}}
+
+
+def hub_json():
+    t = VAULT.today()
+    return {"ok": True, "weather": WEATHER.snapshot(), "mail": MAIL.snapshot(),
+            "vault": {"ok": t.get("ok", False), "file": t.get("file"), "exists": t.get("exists", False),
+                      "preview": (t.get("text") or "")[:280], "tasks_open": t.get("tasks_open", [])[:3],
+                      "tasks_done": t.get("tasks_done", 0), "tasks_total": t.get("tasks_total", 0),
+                      "next": t.get("next"), "quick_count": len(t.get("quick_today", []))}}
 
 
 def is_local(ip):
@@ -282,6 +307,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/api/status":
             self._send(200, status_json())
+        elif self.path == "/api/hub":
+            self._send(200, hub_json())
+        elif self.path == "/api/notes/today":
+            self._send(200, VAULT.today())
         else:
             self._send(404, {"ok": False})
 
@@ -289,9 +318,21 @@ class Handler(BaseHTTPRequestHandler):
         if not self._guard():
             return
         n = int(self.headers.get("Content-Length") or 0)
-        if n:
-            self.rfile.read(min(n, 4096))
+        body = self.rfile.read(min(n, 8192)) if n else b""
         parts = self.path.strip("/").split("/")
+        if self.path == "/api/notes/quick":
+            try:
+                text = json.loads(body.decode("utf-8")).get("text", "")
+            except ValueError:
+                text = ""
+            ok = VAULT.add_quick(text)
+            self._send(200, {"ok": ok})
+            return
+        if self.path == "/api/admin/quit" and self.client_address[0] == "127.0.0.1":
+            self._send(200, {"ok": True})
+            log.info("gašenje (zahtev sa ovog PC-a)")
+            threading.Thread(target=SERVER.shutdown, daemon=True).start()
+            return
         if len(parts) == 3 and parts[:2] == ["api", "cmd"] and parts[2] in VK:
             AUDIO.submit(AUDIO.media, parts[2])
             time.sleep(0.35)
@@ -354,13 +395,44 @@ def push_to_tablet(ip):
         log.info("adb push preskočen: %s", e)
 
 
+def already_running():
+    try:
+        import urllib.request
+        with urllib.request.urlopen("http://127.0.0.1:%d/api/status" % HTTP_PORT, timeout=2) as r:
+            return json.loads(r.read().decode("utf-8")).get("ok", False)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def mem_log():
+    peak, n = 0.0, 0
+    while True:
+        priv, ws = bento_mem.usage_mb()
+        peak = max(peak, priv)
+        log.info("RAM: privatno %.1f MB, working set %.1f MB (vrh %.1f MB)", priv, ws, peak)
+        n += 1
+        time.sleep(60 if n < 5 else 600)
+
+
 def main():
+    global SERVER
+    if already_running():
+        log.info("BentoBridge već radi na ovom PC-u - ova kopija se gasi")
+        if sys.stdout is not None:
+            print("\n  BentoBridge vec radi (verovatno automatski pokrenut). Ovaj prozor mozes da zatvoris.\n")
+        return
     AUDIO.start()
+    WEATHER.start()
+    MAIL.start()
     threading.Thread(target=discovery_loop, daemon=True, name="udp").start()
+    threading.Thread(target=mem_log, daemon=True, name="mem").start()
     ip = lan_ip()
     srv = ThreadingHTTPServer(("0.0.0.0", HTTP_PORT), Handler)
+    SERVER = srv
+    log.info("vault: %s (%s)", VAULT.root, "OK" if VAULT.ok() else "NIJE PRONAĐEN")
     log.info("BentoBridge radi: %s (%s) HTTP %d, UDP %d", PC_NAME, ip, HTTP_PORT, DISCOVERY_PORT)
-    print("\n  BentoBridge radi na %s:%d  -  ostavi ovaj prozor otvoren.\n" % (ip, HTTP_PORT))
+    if sys.stdout is not None:
+        print("\n  BentoBridge radi na %s:%d  -  ostavi ovaj prozor otvoren.\n" % (ip, HTTP_PORT))
     threading.Thread(target=push_to_tablet, args=(ip,), daemon=True).start()
     try:
         srv.serve_forever()

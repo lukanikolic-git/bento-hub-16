@@ -10,6 +10,7 @@ import java.util.Calendar;
 
 import io.github.bentohub.data.DailyNote;
 import io.github.bentohub.data.FocusTimer;
+import io.github.bentohub.sync.PcBridge;
 import io.github.bentohub.views.IconView;
 import io.github.bentohub.views.TightText;
 import io.github.bentohub.weather.WeatherInfo;
@@ -23,10 +24,11 @@ public class HubScreen extends LinearLayout {
     }
 
     private final Palette p;
-    private final TightText time;
-    private final TextView date, part, noteFile, focusValue, focusLabel;
-    private final TightText temp;
-    private final TextView cond;
+    private final TightText time, temp;
+    private final TextView date, part, noteFile, noteState, noteBody, noteCount, focusValue, focusLabel;
+    private final TextView nextText, cond, feels, wHum, wWind, wSun, wChip;
+    private final IconView wIcon;
+    private final TextView mailVal, mailSub, taskVal, taskSub;
 
     public HubScreen(Context c, Palette pal, final Actions actions) {
         super(c);
@@ -61,37 +63,40 @@ public class HubScreen extends LinearLayout {
         next.setPadding(Ui.s(14), 0, Ui.s(14), 0);
         next.addView(new IconView(c, IconView.CAL, p.accent), Ui.lpm(Ui.s(20), Ui.s(20), 0, 0, Ui.s(10), 0));
         next.addView(Ui.text(c, "Sledeće:", 15, p.text, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(8), 0));
-        next.addView(Ui.text(c, "nema događaja · kalendar u Fazi 2", 15, p.textDim, Ui.REGULAR), Ui.lpw(0, Ui.WRAP, 1f));
+        nextText = Ui.text(c, "", 15, p.textDim, Ui.REGULAR);
+        next.addView(nextText, Ui.lpw(0, Ui.WRAP, 1f));
+        next.setOnClickListener(open(actions));
         clock.addView(next, Ui.lp(Ui.MATCH, Ui.s(44)));
         r1.addView(clock, Ui.lpw(0, Ui.MATCH, 1.32f));
 
         // (2) Vreme Beograd
-        WeatherInfo w = WeatherInfo.placeholder();
         LinearLayout weather = card(c);
         LinearLayout wh = Ui.row(c);
-        wh.addView(new IconView(c, IconView.PARTLY, p.accent), Ui.lpm(Ui.s(24), Ui.s(24), 0, 0, Ui.s(10), 0));
+        wIcon = new IconView(c, IconView.PARTLY, p.accent);
+        wh.addView(wIcon, Ui.lpm(Ui.s(24), Ui.s(24), 0, 0, Ui.s(10), 0));
         wh.addView(Ui.text(c, "Vreme · " + WeatherInfo.PLACE, 17, p.text, Ui.MEDIUM));
         Ui.flex(wh);
-        wh.addView(chip(c, "LIVE U FAZI 2"));
+        wChip = chip(c, "");
+        wh.addView(wChip);
         weather.addView(wh, Ui.lp(Ui.MATCH, Ui.WRAP));
         Ui.flexV(weather);
         LinearLayout tw = Ui.row(c);
-        temp = new TightText(c, Ui.s(96), Float.isNaN(w.tempC) ? p.textFaint : p.text, Ui.LIGHT);
-        temp.setText(w.tempText());
+        temp = new TightText(c, Ui.s(96), p.text, Ui.LIGHT);
         tw.addView(temp, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(18), 0));
         LinearLayout tc = Ui.col(c);
-        cond = Ui.text(c, w.condition(), 18, p.textDim, Ui.MEDIUM);
+        cond = Ui.text(c, "", 18, p.textDim, Ui.MEDIUM);
         tc.addView(cond);
-        tc.addView(Ui.text(c, "Osećaj —", 14, p.textFaint, Ui.REGULAR), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(6), 0, 0));
+        feels = Ui.text(c, "", 14, p.textFaint, Ui.REGULAR);
+        tc.addView(feels, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(6), 0, 0));
         tw.addView(tc, Ui.lpw(0, Ui.WRAP, 1f));
         weather.addView(tw, Ui.lp(Ui.MATCH, Ui.WRAP));
         Ui.flexV(weather);
         LinearLayout stats = Ui.row(c);
         stats.setBackground(Ui.round(p.inner, 0, 14));
         stats.setPadding(Ui.s(14), 0, Ui.s(14), 0);
-        stats.addView(stat(c, "VLAGA", "—"), Ui.lpw(0, Ui.WRAP, 1f));
-        stats.addView(stat(c, "VETAR", "—"), Ui.lpw(0, Ui.WRAP, 1f));
-        stats.addView(stat(c, "IZLAZAK", "—"), Ui.lpw(0, Ui.WRAP, 1f));
+        wHum = stat(c, stats, "VLAGA");
+        wWind = stat(c, stats, "VETAR");
+        wSun = stat(c, stats, "IZLAZAK · ZALAZAK");
         weather.addView(stats, Ui.lp(Ui.MATCH, Ui.s(58)));
         LayoutParams wlp = Ui.lpw(0, Ui.MATCH, 1f);
         wlp.leftMargin = gap;
@@ -106,22 +111,20 @@ public class HubScreen extends LinearLayout {
         noteFile = Ui.text(c, "", 13, p.textFaint, Ui.MEDIUM);
         nh.addView(noteFile);
         note.addView(nh, Ui.lp(Ui.MATCH, Ui.WRAP));
-        note.addView(Ui.text(c, "Obsidian vault · nije povezan", 13, p.accent2, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(14), 0, 0));
-        note.addView(Ui.para(c, "Ovde stiže današnja beleška iz vault-a preko PC Bridge-a. Brze beleške se čuvaju lokalno dok PC nije dostupan.",
-                16, p.textDim, 3), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(8), 0, 0));
+        noteState = Ui.text(c, "", 13, p.accent2, Ui.BOLD);
+        note.addView(noteState, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(14), 0, 0));
+        noteBody = Ui.para(c, "", 16, p.textDim, 3);
+        note.addView(noteBody, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(8), 0, 0));
         Ui.flexV(note);
         LinearLayout nb = Ui.row(c);
         TextView quick = button(c, "+  Brza beleška", true);
-        quick.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                actions.openNotes();
-            }
-        });
+        quick.setOnClickListener(open(actions));
         nb.addView(quick, Ui.lp(Ui.WRAP, Ui.s(44)));
         Ui.flex(nb);
-        nb.addView(Ui.text(c, "0 lokalnih", 13, p.textFaint, Ui.MEDIUM));
+        noteCount = Ui.text(c, "", 13, p.textFaint, Ui.MEDIUM);
+        nb.addView(noteCount);
         note.addView(nb, Ui.lp(Ui.MATCH, Ui.WRAP));
+        note.setOnClickListener(open(actions));
         r2.addView(note, Ui.lpw(0, Ui.MATCH, 1.32f));
 
         // (4) Mejlovi & Zadaci + brzi FOKUS
@@ -130,8 +133,12 @@ public class HubScreen extends LinearLayout {
         mh.addView(new IconView(c, IconView.MAIL, p.accent), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(10), 0));
         mh.addView(Ui.text(c, "Mejlovi & Zadaci", 17, p.text, Ui.MEDIUM));
         mail.addView(mh, Ui.lp(Ui.MATCH, Ui.WRAP));
-        mail.addView(infoRow(c, IconView.MAIL, "Inbox", "čeka PC"), Ui.lpm(Ui.MATCH, Ui.s(40), 0, Ui.s(14), 0, 0));
-        mail.addView(infoRow(c, IconView.CHECK, "Zadaci danas", "—"), Ui.lpm(Ui.MATCH, Ui.s(40), 0, Ui.s(8), 0, 0));
+        TextView[] mr = infoRow(c, mail, IconView.MAIL, "Gmail", Ui.s(12));
+        mailVal = mr[0];
+        mailSub = mr[1];
+        TextView[] tr = infoRow(c, mail, IconView.CHECK, "Zadaci danas", Ui.s(8));
+        taskVal = tr[0];
+        taskSub = tr[1];
         Ui.flexV(mail);
         LinearLayout focus = Ui.row(c);
         focus.setBackground(Ui.pill(Ui.alpha(p.accent, 0x2A), Ui.alpha(p.accent, 0x55), Ui.alpha(p.accent, 0x60), 14));
@@ -155,6 +162,16 @@ public class HubScreen extends LinearLayout {
 
         updateClock();
         updateFocus();
+        setHub(PcBridge.hub(), PcBridge.status().online());
+    }
+
+    private static OnClickListener open(final Actions a) {
+        return new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                a.openNotes();
+            }
+        };
     }
 
     private LinearLayout card(Context c) {
@@ -171,22 +188,33 @@ public class HubScreen extends LinearLayout {
         return v;
     }
 
-    private View stat(Context c, String k, String v) {
+    private TextView stat(Context c, LinearLayout parent, String k) {
         LinearLayout l = Ui.col(c);
         l.addView(Ui.text(c, k, 10.5f, p.textFaint, Ui.BOLD));
-        l.addView(Ui.text(c, v, 18, p.text, Ui.MEDIUM), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(5), 0, 0));
-        return l;
+        TextView v = Ui.text(c, "—", 17, p.text, Ui.MEDIUM);
+        l.addView(v, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(5), 0, 0));
+        parent.addView(l, Ui.lpw(0, Ui.WRAP, k.length() > 8 ? 1.5f : 1f));
+        return v;
     }
 
-    private View infoRow(Context c, int icon, String k, String v) {
+    /** Red sa ikonicom, nazivom, vrednošću i podnaslovom; vraća {vrednost, podnaslov}. */
+    private TextView[] infoRow(Context c, LinearLayout parent, int icon, String k, int top) {
         LinearLayout r = Ui.row(c);
         r.setBackground(Ui.round(p.inner, 0, 12));
         r.setPadding(Ui.s(12), 0, Ui.s(14), 0);
         r.addView(new IconView(c, icon, p.textDim), Ui.lpm(Ui.s(18), Ui.s(18), 0, 0, Ui.s(10), 0));
-        r.addView(Ui.text(c, k, 15, p.text, Ui.MEDIUM));
-        Ui.flex(r);
-        r.addView(Ui.text(c, v, 14, p.textDim, Ui.MEDIUM));
-        return r;
+        LinearLayout col = Ui.col(c);
+        LinearLayout line = Ui.row(c);
+        line.addView(Ui.text(c, k, 15, p.text, Ui.MEDIUM));
+        Ui.flex(line);
+        TextView v = Ui.text(c, "—", 14, p.textDim, Ui.BOLD);
+        line.addView(v);
+        col.addView(line, Ui.lp(Ui.MATCH, Ui.WRAP));
+        TextView sub = Ui.text(c, "", 12.5f, p.textFaint, Ui.REGULAR);
+        col.addView(sub, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(4), 0, 0));
+        r.addView(col, Ui.lpw(0, Ui.WRAP, 1f));
+        parent.addView(r, Ui.lpm(Ui.MATCH, Ui.s(54), 0, top, 0, 0));
+        return new TextView[]{v, sub};
     }
 
     TextView button(Context c, String t, boolean primary) {
@@ -203,7 +231,91 @@ public class HubScreen extends LinearLayout {
         time.setText(TimeFmt.hhmm(c));
         date.setText(TimeFmt.date(c));
         part.setText(TimeFmt.partOfDay(c).toUpperCase());
-        noteFile.setText(DailyNote.fileName(c));
+        PcBridge.Hub h = PcBridge.hub();
+        if (h == null || h.noteFile == null) noteFile.setText(DailyNote.fileName(c));
+        if (h != null && h.weatherOk) wChip.setText(age(h.weatherUpdated));
+    }
+
+    private static String age(long epochSec) {
+        if (epochSec <= 0) return "";
+        long min = (System.currentTimeMillis() / 1000 - epochSec) / 60;
+        if (min < 1) return "UPRAVO";
+        if (min < 60) return "PRE " + min + " MIN";
+        return "PRE " + (min / 60) + " H";
+    }
+
+    /** Podaci sa PC-a (h može biti null). online=false -> prikaz iz keša sa oznakom. */
+    public void setHub(PcBridge.Hub h, boolean online) {
+        // Vreme
+        if (h != null && h.weatherOk) {
+            temp.setColor(p.text);
+            temp.setText(WeatherInfo.deg(h.temp));
+            String range = Float.isNaN(h.tmax) ? "" : " · " + WeatherInfo.deg(h.tmax) + " / " + WeatherInfo.deg(h.tmin);
+            cond.setText(WeatherInfo.describe(h.code) + range);
+            feels.setText("Osećaj " + WeatherInfo.deg(h.feels));
+            wHum.setText(h.humidity >= 0 ? h.humidity + "%" : "—");
+            wWind.setText(Float.isNaN(h.wind) ? "—" : Math.round(h.wind) + " km/h");
+            wSun.setText(h.sunrise + " · " + h.sunset);
+            wIcon.setType(WeatherInfo.icon(h.code, h.isDay));
+            wChip.setText(age(h.weatherUpdated));
+        } else {
+            temp.setColor(p.textFaint);
+            temp.setText("—");
+            cond.setText(online ? "Preuzimam…" : "Čeka PC");
+            feels.setText("Osećaj —");
+            wChip.setText(online ? "" : "OFFLINE");
+        }
+        // Obsidian
+        if (h != null && h.vaultOk) {
+            noteFile.setText(h.noteFile);
+            noteState.setText(online ? "Obsidian vault · povezan" : "Obsidian vault · keš");
+            noteBody.setText(h.noteExists ? cleanPreview(h.preview) : "Za danas još nema dnevne beleške.");
+            noteCount.setText(h.quickCount > 0 ? h.quickCount + " brzih danas" : "");
+            if (h.nextTime != null) {
+                nextText.setText(h.nextTime + "  " + h.nextText);
+                nextText.setTextColor(p.text);
+            } else {
+                nextText.setText(h.tasksOpen > 0 ? "nema zakazanog vremena danas" : "danas je slobodno");
+                nextText.setTextColor(p.textDim);
+            }
+            taskVal.setText(h.tasksTotal == 0 ? "0" : h.tasksOpen + " / " + h.tasksTotal);
+            taskSub.setText(h.taskTop != null ? h.taskTop : (h.tasksTotal > 0 ? "sve urađeno" : "nema zadataka u belešci"));
+        } else {
+            noteState.setText(online ? "Obsidian vault · nije pronađen" : "Obsidian vault · čeka PC");
+            noteBody.setText("Dnevna beleška stiže sa PC-a (BentoBridge). Brze beleške se čuvaju lokalno dok PC nije dostupan.");
+            noteCount.setText("");
+            nextText.setText(online ? "vault nije pronađen" : "čeka PC");
+            nextText.setTextColor(p.textDim);
+            taskVal.setText("—");
+            taskSub.setText("iz Obsidian beleške");
+        }
+        // Gmail (nije u kešu)
+        if (h != null && h.mailOk && online) {
+            mailVal.setText(h.unread == 0 ? "nema novih" : h.unread + (h.unread == 1 ? " nov" : " novih"));
+            mailVal.setTextColor(h.unread > 0 ? p.accent : p.textDim);
+            mailSub.setText(h.mailTop != null ? h.mailTop : "inbox je čist");
+        } else {
+            mailVal.setText("—");
+            mailVal.setTextColor(p.textDim);
+            mailSub.setText(h != null && online && !h.mailConfigured ? "upiši app-lozinku u config.json na PC-u"
+                    : (online ? "povezujem…" : "čeka PC"));
+        }
+    }
+
+    private static String cleanPreview(String t) {
+        StringBuilder b = new StringBuilder();
+        for (String line : t.split("\n")) {
+            String s = line.trim();
+            if (s.length() == 0) continue;
+            while (s.startsWith("#")) s = s.substring(1).trim();
+            if (s.startsWith("- [ ]")) s = "• " + s.substring(5).trim();
+            else if (s.startsWith("- [x]") || s.startsWith("- [X]")) s = "– " + s.substring(5).trim();
+            else if (s.startsWith("- ") || s.startsWith("* ")) s = "· " + s.substring(2);
+            if (b.length() > 0) b.append('\n');
+            b.append(s);
+            if (b.length() > 240) break;
+        }
+        return b.length() == 0 ? "Beleška je prazna." : b.toString();
     }
 
     public void updateFocus() {

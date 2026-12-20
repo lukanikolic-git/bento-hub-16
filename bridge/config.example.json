@@ -1,0 +1,16 @@
+{
+  "vault": "D:\Notes\\Notes",
+  "daily_dir": "daily",
+  "daily_name": "%Y-%m-%d.md",
+  "inbox_dir": "inbox",
+  "weather": {
+    "lat": 44.8040,
+    "lon": 20.4651,
+    "tz": "Europe/Belgrade",
+    "place": "Beograd"
+  },
+  "gmail": {
+    "user": "",
+    "app_password": ""
+  }
+}
