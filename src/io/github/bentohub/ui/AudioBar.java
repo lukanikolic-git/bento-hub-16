@@ -31,7 +31,7 @@ public class AudioBar extends LinearLayout {
         tab = TabAudio.get(c);
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        setBackground(Ui.card(p));
+        setBackground(p.liquid ? Ui.glassBar(p, Ui.s(36)) : Ui.card(p)); // Liquid: plutajuća Z2 kapsula
         setPadding(Ui.s(12), 0, Ui.s(20), 0);
 
         srcChip = Ui.text(c, "PC", 14, p.accent, Ui.BOLD);
@@ -76,6 +76,7 @@ public class AudioBar extends LinearLayout {
         });
         addView(speaker, Ui.lpm(Ui.s(38), Ui.s(38), 0, 0, Ui.s(6), 0));
         vol = new LevelBar(c, Ui.alpha(p.text, 0x22), p.textDim, -1);
+        Ui.slider(vol, p);
         vol.setListener(new LevelBar.Listener() {
             @Override
             public void onLevelPicked(float level) {
@@ -112,6 +113,7 @@ public class AudioBar extends LinearLayout {
         // Na ovom tabletu (Mali-400, HWUI 4.1) uspravno ispune trouglova u donjoj traci ne stižu na ekran.
         // Softverski sloj (3 ikonice, ~7 KB svaka) zaobilazi GPU keš putanja; crta se samo kad se ikonica promeni.
         v.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        if (p.liquid) Ui.pressFx(v);
         if (primary) {
             v.setBackground(Ui.pressable(Ui.oval(p.accent), Ui.oval(Ui.alpha(p.accent, 0xB0))));
             int pad = Ui.s(15);

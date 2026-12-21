@@ -1,0 +1,197 @@
+@echo off
+rem Bento Hub 16 v0.6.0 - BRZ vizuelni test Liquid Glass (Light + Dark + Night Amber + Rustic), oko 2-3 minuta.
+rem Ne dira BentoBridge i ne testira radio. Ne upisuje nista u podesavanja aplikacije (preview_mode).
+rem Na kraju vraca rotaciju tableta kako je bila. Rezultati: folder out6.
+if /i not "%~1"=="run" (
+  start "Bento Hub 16 - Faza 6 test" cmd /k ""%~f0" run"
+  exit /b 0
+)
+setlocal EnableExtensions EnableDelayedExpansion
+cd /d "%~dp0"
+set "OUT=%~dp0out6"
+if exist "%OUT%" rmdir /s /q "%OUT%" >nul 2>&1
+if exist "%OUT%" set "OUT=%~dp0out6_%RANDOM%"
+mkdir "%OUT%"
+set "LOG=%OUT%\run_log.txt"
+set "PKG=io.github.bentohub"
+set "ACT=io.github.bentohub/.ui.MainActivity"
+echo [Faza6] %date% %time% > "%LOG%"
+echo.
+echo  Bento Hub 16 v0.6.0 - Liquid Glass test (~3 min). Ne diraj tablet.
+echo.
+
+echo [1/7] adb + Wi-Fi ADB...
+echo STEP 1 >> "%LOG%"
+call "%~dp0_adb.bat"
+if not defined ADB (
+  echo     adb nije pronadjen.
+  goto :end
+)
+"%ADB%" start-server > "%OUT%\adb_server.txt" 2>&1
+call "%~dp0adb_wifi.bat" auto > "%OUT%\adb_wifi.txt" 2>&1
+set "IP=<lan-ip>"
+if exist "%~dp0tablet_ip.txt" set /p IP=<"%~dp0tablet_ip.txt"
+set "SEL=-s !IP!:5555"
+"%ADB%" !SEL! get-state > "%OUT%\state.txt" 2>&1
+set "ST="
+set /p ST=<"%OUT%\state.txt"
+if /i not "!ST!"=="device" (
+  set "SEL=-d"
+  "%ADB%" -d get-state > "%OUT%\state.txt" 2>&1
+  set "ST="
+  set /p ST=<"%OUT%\state.txt"
+)
+if /i not "!ST!"=="device" (
+  echo     Tablet nije dostupan: !ST!  - izvuci i vrati USB kabl, pa pokreni ponovo.
+  goto :end
+)
+echo SEL=!SEL! >> "%LOG%"
+"%ADB%" devices -l > "%OUT%\adb_devices.txt" 2>&1
+
+
+echo [2/7] Instalacija nobt APK-a (install -r, podaci ostaju)...
+echo STEP 2 >> "%LOG%"
+"%ADB%" !SEL! install -r "%~dp0BentoHub16-nobt.apk" > "%OUT%\install.txt" 2>&1
+findstr /c:"Success" "%OUT%\install.txt" >nul
+if errorlevel 1 (
+  echo     Instalacija nije uspela - vidi out6\install.txt
+  goto :end
+)
+
+echo [3/7] Horizontalno: Liquid Light i Liquid Dark, svih 6 ekrana...
+echo STEP 3 >> "%LOG%"
+"%ADB%" !SEL! shell content query --uri content://settings/system > "%OUT%\rot_before.txt" 2>&1
+set "AROT=1"
+findstr /c:"name=accelerometer_rotation, value=0" "%OUT%\rot_before.txt" >nul
+if not errorlevel 1 set "AROT=0"
+echo AROT=!AROT! >> "%LOG%"
+rem Na CMX Aquila: user_rotation 0 = uspravno, 1 = horizontalno
+call :rot 0 1
+"%ADB%" !SEL! logcat -c
+"%ADB%" !SEL! shell input keyevent 82
+"%ADB%" !SEL! shell am force-stop %PKG%
+call :am --es preview_mode light --es screen hub
+call :wait 14
+call :shot LL_hub
+call :am --es screen tasks
+call :wait 6
+call :shot LL_zadaci
+call :am --es screen notes
+call :wait 3
+call :shot LL_beleske
+call :am --es screen audio_tab
+call :wait 3
+call :shot LL_audio
+call :am --es screen focus
+call :wait 3
+call :shot LL_fokus
+call :am --es screen settings
+call :wait 3
+call :shot LL_podesavanja
+call :am --es preview_mode dark --es screen hub
+call :wait 6
+call :shot LD_hub
+call :am --es screen tasks
+call :wait 3
+call :shot LD_zadaci
+call :am --es screen notes
+call :wait 3
+call :shot LD_beleske
+call :am --es screen audio_tab
+call :wait 3
+call :shot LD_audio
+call :am --es screen focus
+call :wait 3
+call :shot LD_fokus
+call :am --es screen settings
+call :wait 3
+call :shot LD_podesavanja
+
+echo [4/7] Uspravno: Light i Dark (HUB, AUDIO, ZADACI, PODESAVANJA)...
+echo STEP 4 >> "%LOG%"
+call :rot 0 0
+call :wait 6
+call :am --es preview_mode light --es screen hub
+call :wait 6
+call :shot PL_hub
+call :am --es screen audio_tab
+call :wait 3
+call :shot PL_audio
+call :am --es screen tasks
+call :wait 3
+call :shot PL_zadaci
+call :am --es screen settings
+call :wait 3
+call :shot PL_podesavanja
+call :am --es preview_mode dark --es screen hub
+call :wait 6
+call :shot PD_hub
+call :am --es screen audio_tab
+call :wait 3
+call :shot PD_audio
+call :am --es screen tasks
+call :wait 3
+call :shot PD_zadaci
+call :am --es screen settings
+call :wait 3
+call :shot PD_podesavanja
+
+echo [5/7] Night Amber, Rustic A/B i brifing...
+echo STEP 5 >> "%LOG%"
+call :rot 0 1
+call :wait 5
+call :am --es preview_mode night
+call :wait 5
+call :shot N_nocni_sat
+call :am --es preview_mode rustic --ez nightclock false --es screen hub
+call :wait 5
+call :shot R_rustic_hub
+call :am --es preview_mode light --ez briefing true
+call :wait 4
+call :shot B_brifing
+call :am --ez briefing false --es preview_mode off --es screen hub --ez heap true
+call :wait 4
+"%ADB%" !SEL! shell dumpsys meminfo %PKG% > "%OUT%\meminfo_end.txt" 2>&1
+"%ADB%" !SEL! shell dumpsys gfxinfo %PKG% > "%OUT%\gfxinfo.txt" 2>&1
+"%ADB%" !SEL! shell top -n 1 -m 8 > "%OUT%\top.txt" 2>&1
+
+echo [6/7] Vracam rotaciju kako je bila...
+echo STEP 6 >> "%LOG%"
+call :rot !AROT! 1
+
+echo [7/7] logcat + BentoBridge status (samo citanje)...
+echo STEP 7 >> "%LOG%"
+"%ADB%" !SEL! logcat -d -v time > "%OUT%\logcat_full.txt" 2>&1
+findstr /i /c:"BentoHub" /c:"FATAL" /c:"AndroidRuntime" /c:"recycled bitmap" /c:"OutOfMemory" /c:"OpenGLRenderer" "%OUT%\logcat_full.txt" > "%OUT%\logcat_app.txt"
+findstr /i /c:"FATAL" /c:"recycled bitmap" /c:"OutOfMemory" "%OUT%\logcat_full.txt" > "%OUT%\greske.txt"
+curl -s -m 3 http://127.0.0.1:47017/api/status > "%OUT%\bridge_status.txt" 2>&1
+echo DONE >> "%LOG%"
+echo.
+echo  GOTOVO. Javi developer-u da je test zavrsen.
+
+:end
+echo END %date% %time% >> "%LOG%"
+echo.
+echo  Mozes da zatvoris ovaj prozor.
+exit /b 0
+
+:am
+"%ADB%" !SEL! shell am start -n %ACT% %* >> "%OUT%\am_start.txt" 2>&1
+exit /b 0
+
+:rot
+"%ADB%" !SEL! shell content insert --uri content://settings/system --bind name:s:accelerometer_rotation --bind value:i:%1 >> "%OUT%\rot.txt" 2>&1
+"%ADB%" !SEL! shell content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:%2 >> "%OUT%\rot.txt" 2>&1
+exit /b 0
+
+:shot
+"%ADB%" !SEL! shell screencap -p /sdcard/bh_%1.png
+"%ADB%" !SEL! pull /sdcard/bh_%1.png "%OUT%\%1.png" >nul 2>&1
+"%ADB%" !SEL! shell rm /sdcard/bh_%1.png
+echo     screenshot %1
+exit /b 0
+
+:wait
+set /a "_n=%1+1"
+ping -n !_n! 127.0.0.1 >nul
+exit /b 0

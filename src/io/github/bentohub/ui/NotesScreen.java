@@ -36,7 +36,7 @@ public class NotesScreen extends LinearLayout {
 
         // Levo: dnevna beleška
         LinearLayout left = Ui.col(c);
-        left.setBackground(Ui.card(p));
+        left.setBackground(Ui.cardDense(p));
         left.setPadding(Ui.s(24), Ui.s(20), Ui.s(16), Ui.s(18));
         LinearLayout h = Ui.row(c);
         h.addView(new IconView(c, IconView.NOTE, p.accent2), Ui.lpm(Ui.s(24), Ui.s(24), 0, 0, Ui.s(12), 0));
@@ -71,7 +71,7 @@ public class NotesScreen extends LinearLayout {
 
         // Desno: brza beleška
         LinearLayout right = Ui.col(c);
-        right.setBackground(Ui.card(p));
+        right.setBackground(Ui.cardDense(p));
         right.setPadding(Ui.s(22), Ui.s(20), Ui.s(22), Ui.s(18));
         LinearLayout qh = Ui.row(c);
         qh.addView(Ui.text(c, "Brza beleška", 20, p.text, Ui.MEDIUM));

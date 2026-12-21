@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Document ID | BH16-TS-001-EN |
-| Document version | 1.1 |
-| Software version | 0.5.4 (versionCode 12) |
+| Document version | 1.2 |
+| Software version | 0.6.0 (versionCode 13) |
 | Date | 21 December 2026 |
 | Status | Current; v0.5.1 awaiting on-device confirmation |
 | Author | developer (developer): all code, build, tests and documentation |
@@ -234,6 +234,13 @@ The factor comes from the real size of the root view.
 - Buttons: capsules. Night: dark walnut and amber.
 - Manrope font (4 weights), subset to Latin + Latin Ext-A, tabular digits.
 
+### 8.2a "Liquid Glass" visual language (v0.6.0, default)
+- **Appearances:** Liquid Light (dark ink `#0B1A2E` on crystal-white glass over a blue fluid), Liquid Dark (white ink on smoked slate over a cobalt fluid), Night Amber (bedroom, dim amber only). Auto: day → light, night (sensor/sunset) → dark, night during 22–06 + `night_amber_clock` → amber.
+- **Textures (`GlassBackdrop`, ~104 KB):** `sharp` 256×192 (portrait 192×256) RGB_565: vertical base + 5 orbs (t = 1 − d²/r²), Bayer 4×4 dither; `frost` 64×64: block average, 2× box blur, vibrancy 1.32. Rebuilt only on change; pixels rewritten into the same bitmap, no `recycle()`.
+- **Card (`LiquidGlassDrawable`):** 1) downward shadow (hero cards and Z2 bars only), 2) frost `BitmapShader` mapped to the card position + 1.08× lens, 3) body + meniscus in one 4-stop gradient, 4) 1 px rim on pixel centres with a diagonal dual specular; 1 px bevel on hero cards. Switch `USE_SHADER_FROST`.
+- **Bars and controls:** capsules within the v0.5 height; "droplet" under the active tab (independent edges, 240 ms, snaps on rotation); capsule sliders (no `clipPath`); press = 1 px settle.
+- **Read-only preview:** `preview_mode light|dark|night|rustic|off` for screenshots.
+
 ### 8.3 Drawing performance
 Zero allocations in `onDraw`; icon paths are built in `onSizeChanged` in pixel space; no `canvas.scale`
 (HWUI 4.1), no blur and no `clipPath`.
@@ -282,6 +289,7 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | ADR-07 | Weather on the bridge over raw HTTP | `urllib`/`ssl` add ~5 MB of RAM | HTTPS only as a fallback |
 | ADR-08 | Rotation by rebuilding the UI + `Ui.flip` | No activity restart and no duplicate layouts | One code path for both orientations |
 | ADR-09 | Radio with multiple URLs and auto-skip | Stations change addresses; Android 4.1 handles HLS poorly | HTTP MP3/AAC only; dead stations dimmed |
+| ADR-10 | "Refracted" glass via a `BitmapShader` of a tiny frost texture + vibrancy, no blur | Mali-400 cannot afford real blur; a 64×64 texture is 8 KB and GPU filtering is free | Liquid Glass look in ≤ 4 passes; `USE_SHADER_FROST` switch as fallback (gradient only) |
 
 ---
 
@@ -308,7 +316,7 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | Obsidian vault not found | Empty tasks and note | Correct path needed in `config.json` (open) |
 | Loss of the signing key | App cannot be updated without uninstalling | Key kept outside git, in `Downloads\BentoHub16` |
 | Bridge RAM above 30 MB | Budget exceeded | Lazy loading, HTTP without `ssl`; measured in every test |
-| Unused `PlaceholderScreen` | Minor debt | Remove in the next clean-up |
+| Mali-400 `BitmapShader` artefacts on rounded cards | Glass looks dirty | `USE_SHADER_FROST = false` (gradient only) |
 | HWUI 4.1 path cache | Stale icon image after a size change | New `Path` on every change (never in `onDraw`) |
 
 ---
@@ -343,6 +351,7 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.5.2 | Top bar: battery level instead of temperature (temperature only as a ≥ 40 °C warning) |
 | 0.5.3 | Alarm, one-tap daily note, Google Calendar, deadlines, FOCUS statistics; portrait icon fixes |
 | 0.5.4 | Player on a worker thread (Amlogic AmSuperPlayer blocks), bottom-bar icons and FOCUS in portrait |
+| 0.6.0 | Liquid Glass: Light + Dark + Night Amber, Rustic kept; frost `BitmapShader`, droplet tab, Control Center sliders, Theme/Appearance |
 
 ## Appendix B: Document history
 
@@ -350,3 +359,4 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 |---|---|---|
 | 1.0 | 2026-12-21 | First version using the arc42 template (replaces `KAKO_JE_NAPRAVLJENO.md`) |
 | 1.1 | 2026-12-21 | v0.5.3: FR-11–FR-14, calendar, alarm, bridge RAM target 30 MB |
+| 1.2 | 2026-12-21 | v0.6.0: Liquid Glass (8.2a), ADR-10, `PlaceholderScreen` removed |

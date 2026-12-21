@@ -6,7 +6,7 @@ FOKUS tajmer, a tablet je i daljinski za muziku na PC-u (Spotify, YouTube, lokal
 > Ciljni uređaj: **CMX Aquila 080-0508**, Android 4.1.1 (API 16), 1024×768, 512 MB RAM, **bez Bluetooth-a**.
 > Ceo projekat (kod, build, testovi na uređaju) radi developer; korisnik ne piše kod.
 
-![status](https://img.shields.io/badge/faza%201-zavr%C5%A1ena-brightgreen) ![v050](https://img.shields.io/badge/v0.5.0-Rustic%20Glass%20%C2%B7%20test%20na%20ure%C4%91aju-orange) ![api](https://img.shields.io/badge/minSdk-16-blue) ![ram](https://img.shields.io/badge/RAM-~11.5%20MB%20PSS-brightgreen)
+![status](https://img.shields.io/badge/faza%201-zavr%C5%A1ena-brightgreen) ![v060](https://img.shields.io/badge/v0.6.0-Liquid%20Glass%20%C2%B7%20test%20na%20ure%C4%91aju-orange) ![api](https://img.shields.io/badge/minSdk-16-blue) ![ram](https://img.shields.io/badge/RAM-~11.5%20MB%20PSS-brightgreen)
 
 ---
 
@@ -14,6 +14,12 @@ FOKUS tajmer, a tablet je i daljinski za muziku na PC-u (Spotify, YouTube, lokal
 
 ## Šta radi
 
+> **v0.6.0 — Liquid Glass:** nova podrazumevana tema po uzoru na iPadOS 26 / macOS Tahoe, u **svetlom i tamnom** izgledu
+> (Podešavanja → Izgled: Auto / Svetli / Tamni) plus **Night Amber** za spavaću sobu. Fluid pozadina sa orbovima
+> (256×192, Bayer dither) i „prelomljeno" staklo preko male frost teksture (64×64 + vibrancy) kroz `BitmapShader` —
+> bez blur-a. Plutajuće kapsule za gornju i donju traku, bela „kap" ispod aktivnog taba, klizači kao u Control Center-u.
+> **Rustic Glass** ostaje izbor u Podešavanjima → Tema.
+>
 > **v0.5.0:** izgled **„Rustic Glass"** (daske oraha sa sivim podtonom generisane kodom + kartice kao matirano staklo,
 > dugmad kapsule — inspiracija macOS Tahoe / Liquid Glass, bez skupog zamućenja), **rotacija** (horizontalno i uspravno,
 > bez restartovanja ekrana), **32 radio stanice** (domaće prve: Banker, Karolina, TDI, Naxi + 15 Naxi kanala, Play, Hit FM,
@@ -137,11 +143,12 @@ Ključ `bento.jks` **nije u repou** — bez istog ključa `adb install -r` ne mo
 - [x] Faze 2–4 (v0.4.0) — vreme, autostart, Obsidian, Gmail, TAB audio, noćni režim, swipe kartice, FOKUS — **test prošao na uređaju**
 - [ ] v0.5.0 — domaći radio, rotacija, Rustic Glass izgled *(test na uređaju: `win/Faza5_Test.bat`)*
 - [ ] v0.5.3 — budilnik, dnevna beleška, kalendar, rokovi, FOKUS statistika *(test na uređaju)*
-- [ ] Faza 6 (v0.6.0) — Liquid Glass tema *(čeka potvrdu)*
+- [ ] Faza 6 (v0.6.0) — Liquid Glass tema *(test na uređaju: `win/Faza6_Test.bat`)*
 - [ ] Kasnije: Gmail app-lozinka i kalendar link (korisnik), debloat (samo uz potvrdu)
 
 ## Dnevnik promena
 - **docs** — Tehnička specifikacija po arc42 šablonu (ISO/IEC/IEEE 42010): [srpski](docs/BentoHub16_Tehnicka_Specifikacija_SR.md) · [English](docs/BentoHub16_Technical_Specification_EN.md).
+- **0.6.0** — Liquid Glass (Light + Dark + Night Amber, Rustic ostaje): `GlassBackdrop` (sharp 256×192 + frost 64×64 ≈ 104 KB, bez ručnog `recycle()`), `LiquidGlassDrawable` (senka, frost `BitmapShader` sa lupom 1,08×, telo + meniskus u jednom gradijentu, rub 1 px na centrima piksela, kosina; prekidač `USE_SHADER_FROST`), „kap" tab sa odvojenim ivicama (240 ms), kapsule-trake u istoj visini kao v0.5, Control Center klizači, `TightText` sat u SemiBold-u, Tema/Izgled u Podešavanjima, `preview_mode` za snimke (bez upisa), novi ključevi `theme`/`appearance`/`night_amber_clock`, uklonjen `PlaceholderScreen`, `Faza6_Test.bat`. Rollback: lokalna oznaka `pre-v0.6.0-v0.5.1` (= v0.5.4).
 - **0.5.4** — Test v0.5.3 na uređaju: budilnik, dnevna beleška, rokovi, FOKUS statistika i vault rade; tablet 12,8 MB PSS, bridge 23,4 MB (cilj ≤ 30). Ispravke: plejer na posebnoj niti (Amlogic `AmSuperPlayer` ume da blokira 20+ s pa UI nikad ne čeka), trouglovi u donjoj traci uspravno (softverski sloj), FOKUS kartica uspravno staje cela; test daje 17 s po stanici.
 - **bezbednost** — Prvi commit je greškom imao email `<wrong-email>`, pa je GitHub prikazivao tuđi nalog među Contributors (bez ikakvog pristupa). Istorija je ispravljena (svi commit-i na `lukanikolic-git`), a hook-ovi u `tools/git-hooks` od sada blokiraju commit/push sa bilo kojim drugim emailom.
 - **0.5.3** — Nove funkcije: **radio budilnik** (fade-in 2 min, rezerva kiša, posle restarta se ponovo zakazuje), **dnevna beleška jednim dodirom** (šablon iz vault-a), **Google Kalendar** u „Sledeće:" (privatni ICS link, `calendar_ics` u config.json), **rokovi** iz celog vault-a (ZADACI), **FOKUS statistika** za 7 dana. Ispravke: trouglovi na dugmadima uspravno (HWUI 4.1 keš putanja), zupčanik uspravno. RAM bridge-a: novi cilj ≤ 30 MB (max 50).

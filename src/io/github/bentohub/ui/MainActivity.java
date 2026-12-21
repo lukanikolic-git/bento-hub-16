@@ -161,8 +161,27 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
 
     // ---------------------------------------------------------------- UI
 
+    /** Samo za snimke ekrana (Faza6_Test): light | dark | night | rustic. Nikad se ne upisuje u prefs. */
+    private String previewMode;
+
+    private Palette choosePalette() {
+        boolean n = prefs.night();
+        int hour = TimeFmt.now().get(java.util.Calendar.HOUR_OF_DAY);
+        if ("light".equals(previewMode)) return Palette.liquidLight();
+        if ("dark".equals(previewMode)) return Palette.liquidDark(false);
+        if ("night".equals(previewMode)) return Palette.nightAmber();
+        if ("rustic".equals(previewMode)) return Palette.day();
+        return Palette.select(prefs.theme(), prefs.appearance(), n, prefs.amberClock(), hour);
+    }
+
+    /** Tema ili izgled su promenjeni u Podešavanjima: nova paleta, isti podaci. */
+    public void onAppearanceChanged() {
+        buildUi();
+        show(SETTINGS);
+    }
+
     private void buildUi() {
-        pal = prefs.night() ? Palette.night() : Palette.day();
+        pal = choosePalette();
         if (notes != null) notes.hideKeyboard();
         FrameLayout root = new FrameLayout(this) {
             @Override
@@ -353,6 +372,12 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     /** Test/automatizacija (adb am start ... --es/--ez). */
     private void handleIntent(Intent i) {
         if (i == null) return;
+        if (i.hasExtra("preview_mode")) { // snimci ekrana: bez upisa u SharedPreferences
+            String pm = i.getStringExtra("preview_mode");
+            previewMode = pm == null || pm.length() == 0 || "off".equals(pm) ? null : pm;
+            buildUi();
+            if ("night".equals(previewMode)) showNightClock();
+        }
         if (i.hasExtra("night")) {
             boolean n = i.getBooleanExtra("night", false);
             if (n != prefs.night()) {

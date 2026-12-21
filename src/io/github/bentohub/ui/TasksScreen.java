@@ -63,7 +63,7 @@ public class TasksScreen extends FrameLayout {
         Ui.flip(row);
 
         undoBar = Ui.row(c);
-        undoBar.setBackground(Ui.round(0xF0202833, Ui.alpha(p.accent, 0x60), 16));
+        undoBar.setBackground(p.liquid ? Ui.glassBar(p, Ui.s(16)) : Ui.round(0xF0202833, Ui.alpha(p.accent, 0x60), 16));
         undoBar.setPadding(Ui.s(20), 0, Ui.s(8), 0);
         undoText = Ui.text(c, "", 15, p.text, Ui.MEDIUM);
         undoBar.addView(undoText, Ui.lpw(0, Ui.WRAP, 1f));
@@ -85,7 +85,7 @@ public class TasksScreen extends FrameLayout {
 
     private LinearLayout column(Context c) {
         LinearLayout l = Ui.col(c);
-        l.setBackground(Ui.card(p));
+        l.setBackground(Ui.cardDense(p));
         l.setPadding(Ui.s(18), Ui.s(16), Ui.s(18), Ui.s(12));
         return l;
     }

@@ -108,6 +108,7 @@ public class SettingsScreen extends LinearLayout {
         LinearLayout right = Ui.col(c);
         right.setBackground(Ui.card(p));
         right.setPadding(Ui.s(24), Ui.s(20), Ui.s(24), Ui.s(16));
+        addThemeRow(c, right, prefs);
         right.addView(Ui.text(c, "Uređaj", 20, p.text, Ui.MEDIUM), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 0, Ui.s(8)));
         info(c, right, "Android", Build.VERSION.RELEASE + " · API " + Build.VERSION.SDK_INT + " · " + BuildConfig.FLAVOR);
         info(c, right, "Ekran", Ui.screenW + "×" + Ui.screenH + " · " + Ui.densityDpi + " dpi");
@@ -179,6 +180,44 @@ public class SettingsScreen extends LinearLayout {
             imm.hideSoftInputFromWindow(radioUrl.getWindowToken(), 0);
             imm.hideSoftInputFromWindow(musicDir.getWindowToken(), 0);
         }
+    }
+
+    /** Tema (Liquid Glass / Rustic Glass) i izgled (Auto / Svetli / Tamni); tap menja i odmah primenjuje. */
+    private void addThemeRow(final Context c, LinearLayout parent, final Prefs prefs) {
+        LinearLayout r = Ui.row(c);
+        final boolean liquid = !"rustic".equals(prefs.theme());
+        TextView theme = chip(c, "Tema: " + (liquid ? "Liquid Glass" : "Rustic Glass"));
+        theme.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                prefs.setString(Prefs.THEME, liquid ? "rustic" : "liquid");
+                ((MainActivity) getContext()).onAppearanceChanged();
+            }
+        });
+        r.addView(theme, Ui.lpw(0, Ui.s(40), 1f));
+        String a = prefs.appearance();
+        final String next = "auto".equals(a) ? "light" : ("light".equals(a) ? "dark" : "auto");
+        TextView look = chip(c, "Izgled: " + ("light".equals(a) ? "Svetli" : ("dark".equals(a) ? "Tamni" : "Auto")));
+        look.setEnabled(liquid);
+        look.setAlpha(liquid ? 1f : 0.45f);
+        look.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                prefs.setString(Prefs.APPEARANCE, next);
+                ((MainActivity) getContext()).onAppearanceChanged();
+            }
+        });
+        LinearLayout.LayoutParams lp = Ui.lpw(0, Ui.s(40), 1f);
+        lp.leftMargin = Ui.s(10);
+        r.addView(look, lp);
+        parent.addView(r, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(14)));
+    }
+
+    private TextView chip(Context c, String text) {
+        TextView t = Ui.text(c, text, 14, p.text, Ui.BOLD);
+        t.setGravity(Gravity.CENTER);
+        t.setBackground(Ui.pill(p.chip, Ui.alpha(p.accent, 0x40), p.cardStroke, 20));
+        return t;
     }
 
     /** Budilnik: vreme (−/+ 15 min), izvor (tap: kiša → stanice), radni dani, uključen/isključen. */

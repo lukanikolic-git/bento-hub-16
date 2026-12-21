@@ -1,6 +1,9 @@
 package io.github.bentohub.ui;
 
 import android.content.Context;
+import android.graphics.RectF;
+import android.graphics.Paint;
+import android.graphics.Canvas;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -35,7 +38,12 @@ public class TopBar extends LinearLayout {
         p = pal;
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        setPadding(Ui.s(16), Ui.s(8), Ui.s(16), Ui.s(4));
+        if (p.liquid) {
+            // Plutajuća Z2 kapsula unutar iste visine kao v0.5 (62): uvučena ≥ 4 px da pixel-shift ne seče rub
+            int ih = Ui.s(62) - Ui.s(6) - Ui.s(2);
+            setBackground(new android.graphics.drawable.InsetDrawable(Ui.glassBar(p, ih / 2), Ui.s(8), Ui.s(6), Ui.s(8), Ui.s(2)));
+        }
+        setPadding(Ui.s(p.liquid ? 20 : 16), Ui.s(8), Ui.s(p.liquid ? 18 : 16), Ui.s(4));
 
         // Brend
         View dot = new View(c);
@@ -44,8 +52,8 @@ public class TopBar extends LinearLayout {
         addView(Ui.text(c, "bento", 18, p.text, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(16), 0));
 
         // Tabovi u "pill" grupi
-        LinearLayout group = Ui.row(c);
-        group.setBackground(Ui.round(p.chip, p.cardStroke, 22));
+        group = new TabGroup(c);
+        group.setBackground(Ui.round(p.chip, p.liquid ? 0 : p.cardStroke, 22));
         group.setPadding(Ui.s(4), Ui.s(4), Ui.s(4), Ui.s(4));
         for (int i = 0; i < TABS.length; i++) {
             TextView t = Ui.text(c, TABS[i], 13.5f, p.textDim, Ui.BOLD);
@@ -60,6 +68,7 @@ public class TopBar extends LinearLayout {
                 }
             });
             tabs[i] = t;
+            if (p.liquid) Ui.pressFx(t);
             group.addView(t);
         }
         addView(group);
@@ -110,9 +119,15 @@ public class TopBar extends LinearLayout {
     public void setActive(int screen) {
         for (int i = 0; i < tabs.length; i++) {
             boolean a = i == screen;
-            tabs[i].setBackground(a ? Ui.round(Ui.alpha(p.accent, 0x30), Ui.alpha(p.accent, 0x50), 18) : null);
-            tabs[i].setTextColor(a ? p.text : p.textDim);
+            if (p.liquid) {
+                // tamno mastilo na beloj „kapi", svetlo na staklu
+                tabs[i].setTextColor(a ? p.lq.inkActive : p.lq.inkInactive);
+            } else {
+                tabs[i].setBackground(a ? Ui.round(Ui.alpha(p.accent, 0x30), Ui.alpha(p.accent, 0x50), 18) : null);
+                tabs[i].setTextColor(a ? p.text : p.textDim);
+            }
         }
+        if (p.liquid) group.moveTo(screen >= 0 && screen < tabs.length ? screen : -1);
         gear.setColor(screen == MainActivity.SETTINGS ? p.accent : p.textDim);
     }
 
@@ -146,6 +161,103 @@ public class TopBar extends LinearLayout {
     public void setBt(String badge, boolean connected) {
         if (badge == null) return;
         bt.set(badge, connected ? p.accent : p.textFaint, false);
+    }
+
+    private TabGroup group;
+
+    /**
+     * Grupa tabova sa „tečnom kapi" (Liquid): bela kapsula iza aktivnog taba, ivice se kreću odvojeno
+     * (vodeća usporava, zadnja kasni uz blag overshoot) ~240 ms. Bez canvas.scale i bez novih shadera.
+     */
+    private final class TabGroup extends LinearLayout {
+        private final Paint pill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint shadow = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF rf = new RectF();
+        /** Decelerate(1.6) i Overshoot(0.9) kao formule (iste krive kao Android interpolatori, bez objekata). */
+        private float lead(float f) {
+            return (float) (1.0 - Math.pow(1.0 - f, 3.2));
+        }
+
+        private float trail(float f) {
+            float t = f - 1f;
+            return t * t * (1.9f * t + 0.9f) + 1f;
+        }
+
+        private android.animation.ValueAnimator anim;
+        private float pl, pr, fromL, fromR, toL, toR;
+        private int target = -1;
+        private boolean moving;
+
+        TabGroup(Context c) {
+            super(c);
+            setOrientation(HORIZONTAL);
+            setGravity(Gravity.CENTER_VERTICAL);
+            setWillNotDraw(!p.liquid);
+            if (p.liquid) {
+                pill.setColor(p.lq.pill);
+                shadow.setColor(p.lq.pillShadow);
+            }
+        }
+
+        void moveTo(int idx) {
+            target = idx;
+            if (idx < 0 || getWidth() == 0) {
+                invalidate();
+                return;
+            }
+            View t = getChildAt(idx);
+            toL = t.getLeft();
+            toR = t.getRight();
+            if (pr <= pl) { // prvi put: bez animacije
+                pl = toL;
+                pr = toR;
+                invalidate();
+                return;
+            }
+            fromL = pl;
+            fromR = pr;
+            moving = toL > fromL;
+            if (anim == null) {
+                anim = android.animation.ValueAnimator.ofFloat(0f, 1f);
+                anim.setDuration(240);
+                anim.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
+                    @Override
+                    public void onAnimationUpdate(android.animation.ValueAnimator a) {
+                        float f = (Float) a.getAnimatedValue();
+                        float fl = lead(f);
+                        float ft = trail(Math.max(0f, (f - 0.12f) / 0.88f));
+                        pl = fromL + (toL - fromL) * (moving ? ft : fl);
+                        pr = fromR + (toR - fromR) * (moving ? fl : ft);
+                        invalidate();
+                    }
+                });
+            }
+            anim.cancel();
+            anim.start();
+        }
+
+        @Override
+        protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            super.onLayout(changed, l, t, r, b);
+            if (target >= 0 && target < getChildCount()) { // rotacija/raspored: odmah na mesto
+                if (anim != null) anim.cancel();
+                View v = getChildAt(target);
+                pl = v.getLeft();
+                pr = v.getRight();
+            }
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            super.onDraw(c);
+            if (!p.liquid || target < 0 || pr <= pl) return;
+            float top = getPaddingTop(), bot = getHeight() - getPaddingBottom();
+            float r = (bot - top) / 2f; // koncentrično: 22 − 4 = 18
+            rf.set(pl, top + 1, pr, bot + 1);
+            c.drawRoundRect(rf, r, r, shadow);
+            rf.set(pl, top, pr, bot);
+            c.drawRoundRect(rf, r, r, pill);
+        }
     }
 
     /** Statusni "pill" bedž: ikonica + tekst. */

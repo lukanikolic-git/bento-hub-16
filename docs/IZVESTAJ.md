@@ -1,6 +1,6 @@
 # Bento Hub 16: izveštaj o stanju
 
-*Stanje: 21. decembar 2026. · verzija **v0.5.4** · repo: https://github.com/lukanikolic-git/bento-hub-16*
+*Stanje: 21. decembar 2026. · verzija **v0.6.0** · repo: https://github.com/lukanikolic-git/bento-hub-16*
 *Tehnički detalji: [specifikacija (srpski)](BentoHub16_Tehnicka_Specifikacija_SR.md) · [English](BentoHub16_Technical_Specification_EN.md)*
 
 ## 1. Rezime
@@ -11,7 +11,7 @@
 | v0.5.0–0.5.2: Rustic Glass, rotacija, 32 radio stanice, baterija u traci | ✅ test prošao |
 | v0.5.3: budilnik, dnevna beleška jednim dodirom, Google Kalendar, rokovi, FOKUS nedelja | ✅ test prošao (kalendar čeka tvoj ICS link) |
 | **v0.5.4**: plejer na posebnoj niti, ikonice i FOKUS uspravno | 🟡 ide u sledeći test zajedno sa v0.6.0 |
-| Faza 6 (v0.6.0): Liquid Glass tema | ⏸ čeka tvoju potvrdu |
+| **Faza 6 (v0.6.0): Liquid Glass** (Light + Dark + Night Amber, Rustic ostaje) | 🟡 napisano, build OK, čeka `Faza6_Test.bat` |
 
 ## 2. Izmereno (v0.5.2, tablet CMX Aquila)
 | Stavka | Vrednost |
@@ -41,5 +41,15 @@
 | 3 | Gmail app-lozinka u isti `config.json` (kad budeš hteo) | ~3 min |
 | 4 | Uključi budilnik u Podešavanjima i probaj ga za 2–3 minuta | ~5 min |
 
-## 5. Bezbednost
+## 5. Faza 6: Liquid Glass (v0.6.0)
+| Deo | Kako |
+|---|---|
+| Pozadina | Fluid sa 5 orbova (opadanje 1 − d²/r², bez sqrt), 256×192 RGB_565 + Bayer 4×4; boje po dobu dana i vremenu (keš, bez novih poziva mreže) |
+| Staklo | Frost 64×64 (2× box blur + vibrancy 1,32) kroz `BitmapShader` sa lupom 1,08×; telo + meniskus u jednom gradijentu; rub 1 px; senka i kosina samo na glavnim karticama i trakama |
+| Trake | Plutajuće kapsule u istoj visini kao v0.5; bela „kap" ispod aktivnog taba (tamno mastilo), animacija 240 ms |
+| Kontrole | Klizači kao u Control Center-u (kapsule), prekidači i plej u sistemskoj plavoj, sat u Manrope SemiBold |
+| Izbor | Podešavanja → Tema (Liquid / Rustic) i Izgled (Auto / Svetli / Tamni); Auto: dan svetlo, noć tamno, spavanje (22–06) ćilibar |
+| Bezbednost podataka | `install -r`, isti ključ, stari ključevi u prefs netaknuti; novi: `theme`, `appearance`, `night_amber_clock` |
+
+## 6. Bezbednost
 `config.json` (Gmail lozinka, kalendar link) je samo na tvom PC-u, nije u git-u i ne loguje se. Bridge prima samo zahteve iz kućne mreže. Ključ za potpisivanje se ne menja, pa `adb install -r` čuva podatke aplikacije.

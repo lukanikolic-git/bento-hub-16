@@ -135,8 +135,47 @@ public final class Ui {
         return g;
     }
 
+    /** Kartica: Liquid Glass (Z1, senka + kosina) ili Rustic staklo. */
+    public static Drawable card(Palette p) {
+        if (p.liquid) return new io.github.bentohub.views.LiquidGlassDrawable(p, io.github.bentohub.views.LiquidGlassDrawable.Z1, s(24), true);
+        return rusticCard(p);
+    }
+
+    /** Pritisak (bez RippleDrawable): dugme se spusti 1 px i vrati; klik ostaje na OnClickListener-u. */
+    public static void pressFx(View v) {
+        v.setOnTouchListener(PRESS);
+    }
+
+    private static final View.OnTouchListener PRESS = new View.OnTouchListener() {
+        @Override
+        public boolean onTouch(View v, android.view.MotionEvent e) {
+            int a = e.getActionMasked();
+            if (a == android.view.MotionEvent.ACTION_DOWN) v.animate().translationY(1f).setDuration(60).start();
+            else if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL)
+                v.animate().translationY(0f).setDuration(140).start();
+            return false;
+        }
+    };
+
+    /** Liquid: klizači postaju kapsule kao u Control Center-u (Rustic ostaje tanka traka sa ručicom). */
+    public static void slider(io.github.bentohub.views.LevelBar b, Palette p) {
+        if (p.liquid) b.setChunky(p.lq.sliderTrack, p.lq.sliderFill);
+    }
+
+    /** Gusta lista (zadaci, beleške, audio): više „mleka" radi čitljivosti sa 3–4 m. */
+    public static Drawable cardDense(Palette p) {
+        if (p.liquid) return new io.github.bentohub.views.LiquidGlassDrawable(p, io.github.bentohub.views.LiquidGlassDrawable.DENSE, s(24), true);
+        return rusticCard(p);
+    }
+
+    /** Z2 plutajuća traka (gornja/donja traka, brifing): kapsula iznad sadržaja; null u Rustic temi. */
+    public static Drawable glassBar(Palette p, int radiusPx) {
+        if (!p.liquid) return null;
+        return new io.github.bentohub.views.LiquidGlassDrawable(p, io.github.bentohub.views.LiquidGlassDrawable.Z2, radiusPx, true);
+    }
+
     /** Matirano staklo: vertikalni gradijent (svetliji gornji odsjaj), svetla ivica, veliki radijus (Tahoe). */
-    public static GradientDrawable card(Palette p) {
+    private static GradientDrawable rusticCard(Palette p) {
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{p.glassTop, p.glassMid, p.glassBot});
         g.setShape(GradientDrawable.RECTANGLE);

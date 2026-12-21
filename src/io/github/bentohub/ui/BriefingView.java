@@ -27,7 +27,7 @@ public class BriefingView extends FrameLayout {
         setBackgroundColor(0x99000000);
         setClickable(true);
         LinearLayout card = Ui.col(c);
-        card.setBackground(Ui.round(p.night ? 0xFF1A130E : 0xFF141C2B, Ui.alpha(p.accent, 0x70), 22));
+        card.setBackground(p.liquid ? Ui.glassBar(p, Ui.s(24)) : Ui.round(p.night ? 0xFF1A130E : 0xFF141C2B, Ui.alpha(p.accent, 0x70), 22));
         card.setPadding(Ui.s(34), Ui.s(28), Ui.s(34), Ui.s(26));
         LinearLayout hd = Ui.row(c);
         hd.addView(new IconView(c, IconView.SUN, p.accent), Ui.lpm(Ui.s(30), Ui.s(30), 0, 0, Ui.s(14), 0));

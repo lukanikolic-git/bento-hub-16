@@ -38,7 +38,7 @@ public class FocusScreen extends LinearLayout {
 
         FrameLayout left = new FrameLayout(c);
         left.setBackground(Ui.card(p));
-        ring = new RingView(c, Ui.alpha(p.text, 0x1A), p.accent);
+        ring = new RingView(c, p.liquid ? p.lq.sliderTrack : Ui.alpha(p.text, 0x1A), p.liquid && p.lq.mode == Palette.MODE_DARK ? p.accent2 : p.accent);
         ring.setDragListener(new RingView.DragListener() {
             @Override
             public void onRingDrag(float f, boolean done) {
@@ -58,7 +58,7 @@ public class FocusScreen extends LinearLayout {
         TextView lbl = Ui.text(c, "FOKUS", 13, p.textFaint, Ui.BOLD);
         lbl.setGravity(Gravity.CENTER);
         center.addView(lbl, Ui.lp(Ui.MATCH, Ui.WRAP));
-        time = new TightText(c, Ui.s(92), p.text, Ui.LIGHT);
+        time = new TightText(c, Ui.s(92), p.text, p.liquid ? Ui.MEDIUM : Ui.LIGHT);
         time.setGravity(Gravity.CENTER_HORIZONTAL);
         center.addView(time, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(14), 0, Ui.s(14)));
         status = Ui.text(c, "", 15, p.textDim, Ui.MEDIUM);

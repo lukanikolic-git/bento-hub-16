@@ -3,8 +3,8 @@
 | Polje | Vrednost |
 |---|---|
 | Oznaka dokumenta | BH16-TS-001-SR |
-| Verzija dokumenta | 1.1 |
-| Verzija softvera | 0.5.4 (versionCode 12) |
+| Verzija dokumenta | 1.2 |
+| Verzija softvera | 0.6.0 (versionCode 13) |
 | Datum | 21. decembar 2026. |
 | Status | Važeći; v0.5.1 čeka potvrdu na uređaju |
 | korisnik | lukanikolic-git |
@@ -236,6 +236,13 @@ Faktor se računa iz stvarne veličine korena prikaza.
 - Dugmad: kapsule. Noć: tamni orah i ćilibar.
 - Font Manrope (4 debljine), smanjen na Latin + Latin Ext-A, cifre fiksne širine.
 
+### 8.2a Vizuelni jezik „Liquid Glass" (v0.6.0, podrazumevano)
+- **Izgledi:** Liquid Light (tamno mastilo `#0B1A2E` na kristalno belom staklu iznad plavog fluida), Liquid Dark (belo mastilo na dimljenom škriljcu iznad kobalt fluida), Night Amber (spavaća soba, samo prigušen ćilibar). Auto: dan → svetlo, noć (senzor/zalazak) → tamno, noć u 22–06 + `night_amber_clock` → ćilibar.
+- **Teksture (`GlassBackdrop`, ~104 KB):** `sharp` 256×192 (uspravno 192×256) RGB_565: vertikalna osnova + 5 orbova (t = 1 − d²/r²), Bayer 4×4 dither; `frost` 64×64: prosek blokova, 2× box blur, vibrancy 1,32. Prave se samo pri promeni (tema/izgled, orijentacija, doba dana, vreme iz keša); pikseli se prepisuju u isti bitmap, bez `recycle()`.
+- **Kartica (`LiquidGlassDrawable`):** 1) senka nadole (samo glavne kartice i Z2 trake), 2) frost `BitmapShader` mapiran na položaj kartice + lupa 1,08×, 3) telo + meniskus u jednom 4-stop gradijentu (Z1 / gusta lista / Z2), 4) rub 1 px na centrima piksela sa dijagonalnim dvostrukim odsjajem; kosina 1 px na glavnim karticama. Prekidač `USE_SHADER_FROST`.
+- **Trake i kontrole:** kapsule unutar iste visine kao v0.5; „kap" ispod aktivnog taba (odvojene ivice, 240 ms, odmah na mesto posle rotacije); klizači kao kapsule (bez `clipPath`); pritisak = spuštanje 1 px.
+- **Pregled bez upisa:** `preview_mode light|dark|night|rustic|off` za snimke ekrana.
+
 ### 8.3 Performanse crtanja
 Nula alokacija u `onDraw`; putanje ikonica se grade u `onSizeChanged` u pikselima; bez `canvas.scale`
 (HWUI 4.1), bez blur-a i `clipPath`-a.
@@ -284,6 +291,7 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | ADR-07 | Vreme na bridge-u preko sirovog HTTP-a | `urllib`/`ssl` dodaju ~5 MB RAM-a | HTTPS samo kao rezerva |
 | ADR-08 | Rotacija kroz ponovnu izgradnju UI-a + `Ui.flip` | Bez restarta aktivnosti i bez dupliranja layout-a | Jedan kod za obe orijentacije |
 | ADR-09 | Radio sa više URL-ova i auto preskakanjem | Stanice menjaju adrese; Android 4.1 ne podržava HLS dobro | Samo HTTP MP3/AAC; mrtve stanice prigušene |
+| ADR-10 | „Prelomljeno" staklo preko `BitmapShader`-a male frost teksture + vibrancy, bez blur-a | Mali-400 nema snage za pravi blur; 64×64 tekstura je 8 KB i GPU je filtrira besplatno | Utisak Liquid Glass-a u ≤ 4 prolaza; prekidač `USE_SHADER_FROST` za rezervu (samo gradijent) |
 
 ---
 
@@ -310,7 +318,7 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | Obsidian vault nije pronađen | Prazni zadaci i beleška | Treba tačna putanja u `config.json` (otvoreno) |
 | Gubitak ključa za potpisivanje | Nemoguće ažurirati aplikaciju bez deinstalacije | Ključ van git-a, u `Downloads\BentoHub16` |
 | RAM bridge-a iznad 30 MB | Prekoračen budžet | Lenjo učitavanje, HTTP bez `ssl`-a; meri se u svakom testu |
-| Nekorišćen `PlaceholderScreen` | Mali dug | Ukloniti pri sledećem čišćenju |
+| Mali-400 artefakti `BitmapShader`-a na zaobljenim karticama | Staklo izgleda prljavo | `USE_SHADER_FROST = false` (samo gradijent) |
 | HWUI 4.1 keš putanja | Stara slika ikonice posle promene veličine | Nova `Path` pri svakoj promeni (nikad u `onDraw`) |
 
 ---
@@ -345,6 +353,7 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.5.2 | Gornja traka: nivo baterije umesto temperature (temperatura samo kao upozorenje ≥ 40 °C) |
 | 0.5.3 | Budilnik, dnevna beleška jednim dodirom, Google Kalendar, rokovi, FOKUS statistika; ispravke ikonica uspravno |
 | 0.5.4 | Plejer na posebnoj niti (Amlogic AmSuperPlayer blokira), ikonice donje trake i FOKUS uspravno |
+| 0.6.0 | Liquid Glass: Light + Dark + Night Amber, Rustic ostaje; frost `BitmapShader`, „kap" tab, Control Center klizači, Tema/Izgled |
 
 ## Dodatak B: Istorija dokumenta
 
@@ -352,3 +361,4 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 |---|---|---|
 | 1.0 | 2026-12-21 | Prva verzija po arc42 šablonu (zamenjuje `KAKO_JE_NAPRAVLJENO.md`) |
 | 1.1 | 2026-12-21 | v0.5.3: FR-11–FR-14, kalendar, budilnik, RAM cilj bridge-a 30 MB |
+| 1.2 | 2026-12-21 | v0.6.0: Liquid Glass (8.2a), ADR-10, uklonjen `PlaceholderScreen` |

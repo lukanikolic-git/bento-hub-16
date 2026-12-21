@@ -144,6 +144,7 @@ public class AudioScreen extends LinearLayout {
         ctl.addView(play, Ui.lpm(Ui.s(64), Ui.s(64), Ui.s(16), 0, Ui.s(16), 0));
         ctl.addView(round(c, IconView.NEXT, false, 50, cmd("next")), Ui.lp(Ui.s(50), Ui.s(50)));
         pcSeek = new LevelBar(c, Ui.alpha(p.text, 0x22), p.accent, -1);
+        Ui.slider(pcSeek, p);
         pcSeek.setListener(new LevelBar.Listener() {
             @Override
             public void onLevelPicked(float level) {
@@ -165,6 +166,7 @@ public class AudioScreen extends LinearLayout {
         vr.addView(mute, Ui.lp(Ui.s(42), Ui.s(42)));
         vr.addView(round(c, IconView.MINUS, false, 36, cmd("voldown")), Ui.lpm(Ui.s(36), Ui.s(36), Ui.s(4), 0, Ui.s(6), 0));
         vol = new LevelBar(c, Ui.alpha(p.text, 0x22), p.accent, -1);
+        Ui.slider(vol, p);
         vol.setListener(new LevelBar.Listener() {
             @Override
             public void onLevelPicked(float level) {
@@ -247,6 +249,7 @@ public class AudioScreen extends LinearLayout {
         shuffleBtn.setOnClickListener(tabCmd(3));
         tc.addView(shuffleBtn, Ui.lpm(Ui.WRAP, Ui.s(36), Ui.s(14), 0, 0, 0));
         tSeek = new LevelBar(c, Ui.alpha(p.text, 0x22), p.accent, -1);
+        Ui.slider(tSeek, p);
         tSeek.setListener(new LevelBar.Listener() {
             @Override
             public void onLevelPicked(float level) {
@@ -340,7 +343,7 @@ public class AudioScreen extends LinearLayout {
     // ------------------------------------------------------------ gradivni blokovi
     private LinearLayout card(Context c) {
         LinearLayout l = Ui.col(c);
-        l.setBackground(Ui.card(p));
+        l.setBackground(Ui.cardDense(p));
         l.setPadding(Ui.s(18), Ui.s(16), Ui.s(18), Ui.s(14));
         return l;
     }
@@ -490,6 +493,7 @@ public class AudioScreen extends LinearLayout {
         LinearLayout r = Ui.row(c);
         r.addView(Ui.text(c, label, 14, p.textDim, Ui.MEDIUM), Ui.lp(Ui.s(100), Ui.WRAP));
         LevelBar lb = new LevelBar(c, Ui.alpha(p.text, 0x22), p.ok, 0);
+        Ui.slider(lb, p);
         lb.setListener(new LevelBar.Listener() {
             @Override
             public void onLevelPicked(float level) {

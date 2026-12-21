@@ -12,6 +12,12 @@ public final class Prefs {
     public static final String BT_RESUME = "bt_resume";
     public static final String BT_PAUSE = "bt_pause";
     public static final String NIGHT_MODE = "night_mode";
+    /** v0.6.0: "liquid" (podrazumevano) | "rustic". */
+    public static final String THEME = "theme";
+    /** v0.6.0: "auto" (senzor/zalazak) | "light" | "dark". */
+    public static final String APPEARANCE = "appearance";
+    /** v0.6.0: noću u vreme spavanja ćilibarni noćni prikaz (podrazumevano uključeno). */
+    public static final String NIGHT_AMBER_CLOCK = "night_amber_clock";
 
     private final SharedPreferences sp;
 
@@ -38,6 +44,22 @@ public final class Prefs {
 
     public void setNightMode(int m) {
         sp.edit().putInt(NIGHT_MODE, m).apply();
+    }
+
+    public String theme() {
+        return sp.getString(THEME, "liquid");
+    }
+
+    public String appearance() {
+        return sp.getString(APPEARANCE, "auto");
+    }
+
+    public void setString(String key, String v) {
+        sp.edit().putString(key, v).apply();
+    }
+
+    public boolean amberClock() {
+        return sp.getBoolean(NIGHT_AMBER_CLOCK, true);
     }
 
     public boolean night() {

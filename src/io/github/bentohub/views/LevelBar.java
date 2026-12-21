@@ -20,6 +20,15 @@ public class LevelBar extends View {
     private boolean known = true;
     private boolean dragging;
     private Listener listener;
+    /** iPadOS Control Center: puna kapsula (traka visine h, radijus h/2), bez ručice; bez clipPath-a. */
+    private boolean chunky;
+
+    public void setChunky(int trackColor, int fillColor) {
+        chunky = true;
+        track.setColor(trackColor);
+        fill.setColor(fillColor);
+        invalidate();
+    }
 
     public LevelBar(Context c, int trackColor, int fillColor, float level) {
         super(c);
@@ -37,6 +46,7 @@ public class LevelBar extends View {
     }
 
     public void setFillColor(int c) {
+        if (chunky) return; // kapsula zadržava mlečno belu ispunu teme
         fill.setColor(c);
         invalidate();
     }
@@ -54,7 +64,7 @@ public class LevelBar extends View {
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         if (listener == null || !isEnabled()) return false;
-        float kr = getHeight() * 0.32f;
+        float kr = chunky ? 0f : getHeight() * 0.32f;
         float l = (e.getX() - kr) / Math.max(1f, getWidth() - 2 * kr);
         l = l < 0 ? 0 : (l > 1 ? 1 : l);
         switch (e.getAction()) {
@@ -84,6 +94,18 @@ public class LevelBar extends View {
     @Override
     protected void onDraw(Canvas c) {
         float w = getWidth(), h = getHeight();
+        if (chunky) {
+            float th = h; // visinu kapsule određuje layout (22–28 dizajn jedinica)
+            float top = (h - th) / 2f, r = th / 2f;
+            rf.set(0, top, w, top + th);
+            c.drawRoundRect(rf, r, r, track);
+            if (!known) return;
+            float fw = level <= 0f ? 0f : Math.max(th, level * w);
+            if (fw <= 0f) return;
+            rf.set(0, top, fw, top + th);
+            c.drawRoundRect(rf, r, r, fill);
+            return;
+        }
         float th = Math.max(2f, h * 0.22f);
         float kr = h * 0.32f;
         float top = (h - th) / 2f;
