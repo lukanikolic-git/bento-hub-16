@@ -22,7 +22,7 @@ echo.
 
 echo [1/8] BentoBridge u stalnu lokaciju + autostart...
 echo STEP 1 >> "%LOG%"
-call "%~dp0BentoBridge_Instaliraj.bat" auto >> "%LOG%" 2>&1
+call "%~dp0BentoBridge_Instaliraj.bat" auto > "%OUT%\bridge_install.txt" 2>&1
 
 echo [2/8] adb + Wi-Fi ADB...
 echo STEP 2 >> "%LOG%"
@@ -31,7 +31,7 @@ if not defined ADB (
   echo     adb nije pronadjen.
   goto :end
 )
-"%ADB%" start-server >> "%LOG%" 2>&1
+"%ADB%" start-server > "%OUT%\adb_server.txt" 2>&1
 call "%~dp0adb_wifi.bat" auto > "%OUT%\adb_wifi.txt" 2>&1
 ping -n 4 127.0.0.1 >nul
 set "SEL=-d"
@@ -124,7 +124,7 @@ call :wait 12
 call :shot 15_offline_tab_radio
 call :am --es tabplay stop
 echo     Palim BentoBridge ponovo...
-start "" "%BR%\.venv\Scripts\pythonw.exe" "%BR%\bento_bridge.py"
+start "" /b "%BR%\.venv\Scripts\pythonw.exe" "%BR%\bento_bridge.py" > "%OUT%\bridge_restart.txt" 2>&1
 call :wait 28
 call :am --es screen notes
 call :wait 8
