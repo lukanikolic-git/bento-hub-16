@@ -1,5 +1,5 @@
 @echo off
-rem Bento Hub 16 v0.8.0 - BRZ vizuelni test Bento + Mocha + Liquid + Tokyo Night + budilnik, oko 2-3 minuta.
+rem Bento Hub 16 v0.8.1 - BRZ vizuelni test Bento + Mocha + Liquid + Tokyo Night + budilnik, oko 2-3 minuta.
 rem Ne dira BentoBridge i ne testira radio. Ne upisuje nista u podesavanja aplikacije (preview_mode).
 rem Na kraju vraca rotaciju tableta kako je bila. Rezultati: folder out6.
 if /i not "%~1"=="run" (
@@ -17,7 +17,7 @@ set "PKG=io.github.bentohub"
 set "ACT=io.github.bentohub/.ui.MainActivity"
 echo [Faza6] %date% %time% > "%LOG%"
 echo.
-echo  Bento Hub 16 v0.8.0 - test tema i budilnika (~4 min). Ne diraj tablet.
+echo  Bento Hub 16 v0.8.1 - test tema, UI i budilnika (CUJE SE ZVUK) (~4 min). Ne diraj tablet.
 echo.
 
 echo [1/7] adb + Wi-Fi ADB (ako Wi-Fi pukne, ukljuci USB kabl)...
@@ -164,7 +164,7 @@ call :shot T_tokyo_zadaci
 call :am --es screen settings
 call :wait 3
 call :shot T_tokyo_podesavanja
-echo     budilnik: ugradjeni ton (Digitalni bip) BEZ menjanja jacine, pa Ugasi...
+echo     budilnik: Digitalni bip 5 s na trenutnoj jacini muzike (treba da se CUJE), pa Ugasi...
 call :am --es screen hub --ez alarm true --ez alarmTest true --ei alarm_src -11
 call :wait 5
 call :shot A_budilnik_zvoni

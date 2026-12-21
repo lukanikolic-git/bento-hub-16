@@ -72,7 +72,7 @@ public final class Palette {
                 new int[]{0x55FFFFFF, 0x00FFFFFF},
                 0x141F1C18, 0xFF2D6A4F, 0x00000000, 0xFF1C1B19, 0xFF78716C,
                 0x261F1C18, 0xFF2D6A4F, 0xFFFFFFFF, 0xFF2D6A4F, 0x222D6A4F, 0x14201A10);
-        return new Palette(false, 0xFF1C1B19, 0xFF57534E, 0xFF78716C, 0xFF2D6A4F, 0xFF3B7A57, 0xFFFFFFFF,
+        return new Palette(false, 0xFF1C1B19, 0xFF57534E, 0xFF6B655F, 0xFF2D6A4F, 0xFF3B7A57, 0xFFFFFFFF,
                 0x181F1C18, 0x1F1C1B19, 0x181F1C18, 0x101F1C18, 0xFFB45309, 0xFF2D6A4F,
                 q.z1[0], q.z1[1], q.z1[3], 0, 0, 0, 0, q);
     }
@@ -87,7 +87,7 @@ public final class Palette {
                 new int[]{0x16FFFFFF, 0x00FFFFFF},
                 0x33000000, 0xFFD4A359, 0x00000000, 0xFFF2EFE9, 0xFF78716C,
                 0x1FFFFFFF, 0xFFD4A359, 0xFF111210, 0xFFD4A359, 0x22D4A359, 0x40000000);
-        return new Palette(nightCtx, 0xFFF2EFE9, 0xFFA8A29E, 0xFF78716C, 0xFFD4A359, 0xFF6FA68A, 0xFF111210,
+        return new Palette(nightCtx, 0xFFF2EFE9, 0xFFA8A29E, 0xFF8C857F, 0xFFD4A359, 0xFF6FA68A, 0xFF111210,
                 0x12FFFFFF, 0x14FFFFFF, 0x12FFFFFF, 0x0CFFFFFF, 0xFFD97757, 0xFF6FA68A,
                 q.z1[0], q.z1[1], q.z1[3], 0, 0, 0, 0, q);
     }
@@ -118,9 +118,9 @@ public final class Palette {
                 new int[]{0xEB16161E, 0xEB16161E, 0xEB16161E, 0xEB16161E},
                 new int[]{0xFF3B4261, 0xFF3B4261, 0xFF3B4261, 0xFF3B4261},
                 new int[]{0x00000000, 0x00000000},
-                0x00000000, 0xFF7AA2F7, 0x00000000, 0xFFC0CAF5, 0xFF565F89,
+                0x00000000, 0xFF7AA2F7, 0x00000000, 0xFFC0CAF5, 0xFF8A92BE,
                 0xFF292E42, 0xFF7AA2F7, 0xFF1A1B26, 0xFF7DCFFF, 0x267DCFFF, 0x50000000);
-        return new Palette(nightCtx, 0xFFC0CAF5, 0xFFA9B1D6, 0xFF737AA2, 0xFF7AA2F7, 0xFF9ECE6A, 0xFF1A1B26,
+        return new Palette(nightCtx, 0xFFC0CAF5, 0xFFA9B1D6, 0xFF8A92BE, 0xFF7AA2F7, 0xFF9ECE6A, 0xFF1A1B26,
                 0xE61A1B26, 0xFF292E42, 0xE61F2335, 0xFF24283B, 0xFFFF9E64, 0xFF9ECE6A,
                 q.z1[0], q.z1[1], q.z1[3], 0, 0, 0, 0, q);
     }

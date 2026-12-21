@@ -286,6 +286,12 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
                 tab.snoozeAlarm();
                 dismissBriefing();
             }
+        }, new Runnable() {
+            @Override
+            public void run() { // „Ugasi": tišina, pa isti prozor pokazuje pregled dana
+                tab.dismissAlarm();
+                briefing.update();
+            }
         });
         briefing.setVisibility(briefingShown ? View.VISIBLE : View.GONE);
         content.addView(briefing, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
@@ -365,6 +371,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         if (s == AUDIO) audio.setTab();
         else audio.hideKeyboard();
         briefing.setVisibility(briefingShown && s == HUB ? View.VISIBLE : View.GONE);
+        audioBar.setVisibility(s == AUDIO ? View.GONE : View.VISIBLE); // AUDIO ima pun plejer; dok bi bio duplikat
         idle.poke();
         Log.i(TAG, "screen=" + SCREEN_KEYS[s]);
     }
@@ -609,7 +616,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
 
     private void beep() {
         try {
-            final ToneGenerator tg = new ToneGenerator(AudioManager.STREAM_ALARM, 80);
+            final ToneGenerator tg = new ToneGenerator(AudioManager.STREAM_MUSIC, 90); // v0.8.1: jačina alarma na tabletu je nečujna
             tg.startTone(ToneGenerator.TONE_PROP_BEEP2, 700);
             h.postDelayed(new Runnable() {
                 @Override

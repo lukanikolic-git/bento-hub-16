@@ -82,7 +82,8 @@ public class TopBar extends LinearLayout {
                 // Tokyo Night: radni prostori kao u i3bar/waybar („1:hub")
                 TextView t = Ui.text(c, p.tiling ? (i + 1) + ":" + TABS_LQ[i].toLowerCase(java.util.Locale.ROOT) : TABS_LQ[i],
                         14, p.lq.inkInactive, Ui.MEDIUM);
-                tv.addView(t, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(8), 0, 0, 0));
+                tv.addView(t, Ui.lpm(Ui.WRAP, Ui.WRAP, p.tiling ? 0 : Ui.s(8), 0, 0, 0));
+                if (p.tiling) ic.setVisibility(GONE); // i3bar: samo „1:hub", bez ikonica (oslobađa mesto za zupčanik)
                 tv.setOnClickListener(click);
                 Ui.pressFx(tv);
                 tabs[i] = t;
@@ -161,7 +162,9 @@ public class TopBar extends LinearLayout {
                     tabs[i].setTextColor(a ? (p.darkUi ? 0xFFFFFFFF : col) : p.lq.inkInactive);
                     tabIcons[i].setColor(a ? col : Ui.alpha(col, 0xB8));
                 }
-                if (Ui.portrait) tabs[i].setVisibility(a ? VISIBLE : GONE);
+                if (Ui.portrait && p.tiling) // uspravno: neaktivni radni prostor = samo broj (kao i3bar)
+                    tabs[i].setText(a ? (i + 1) + ":" + TABS_LQ[i].toLowerCase(java.util.Locale.ROOT) : String.valueOf(i + 1));
+                else if (Ui.portrait) tabs[i].setVisibility(a ? VISIBLE : GONE);
             } else {
                 tabs[i].setBackground(a ? Ui.round(Ui.alpha(p.accent, 0x30), Ui.alpha(p.accent, 0x50), 18) : null);
                 tabs[i].setTextColor(a ? p.text : p.textDim);

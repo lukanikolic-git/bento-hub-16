@@ -229,7 +229,7 @@ public class TasksScreen extends FrameLayout {
         if (shown == 0) {
             String st = mail.optString("status", "");
             empty(mailList, !mail.optBoolean("configured", true) || "nije podešen".equals(st)
-                    ? "Gmail nije podešen: upiši app-lozinku u config.json na PC-u."
+                    ? "Gmail još nije povezan. Kad dodaš app-lozinku u config.json na PC-u, mejlovi se pojavljuju ovde."
                     : (mail.optBoolean("ok", false) ? "Inbox je čist." : (online ? "Gmail: " + st : "Mejlovi stižu sa PC-a.")));
         }
     }

@@ -18,15 +18,16 @@ import io.github.bentohub.weather.WeatherStore;
 
 /** Jutarnji brifing (06–11 h, prvi pogled u danu): vreme + savet, sledeće, zadaci, mejlovi. Sve iz keša, radi offline. */
 public class BriefingView extends FrameLayout {
-    private final TextView title, weather, next, counts, ok, snooze;
+    private final TextView title, weather, next, counts, ok, snooze, ringTime;
+    private final LinearLayout card, ringBox;
     private final Palette p;
 
-    public BriefingView(Context c, Palette pal, final Runnable onDismiss, final Runnable onSnooze) {
+    public BriefingView(Context c, Palette pal, final Runnable onDismiss, final Runnable onSnooze, final Runnable onStop) {
         super(c);
         p = pal;
         setBackgroundColor(0x99000000);
         setClickable(true);
-        LinearLayout card = Ui.col(c);
+        card = Ui.col(c);
         card.setBackground(p.liquid ? Ui.glassBar(p, Ui.s(24)) : Ui.round(p.night ? 0xFF1A130E : 0xFF141C2B, Ui.alpha(p.accent, 0x70), 22));
         card.setPadding(Ui.s(32), Ui.s(24), Ui.s(32), Ui.s(24));
         LinearLayout hd = Ui.row(c);
@@ -49,7 +50,38 @@ public class BriefingView extends FrameLayout {
                 onDismiss.run();
             }
         });
-        // dok budilnik zvoni: „Odloži 9 min" + „Ugasi" (veliki ciljevi za dodir, i u polusnu)
+        // v0.8.1: dok budilnik zvoni — ceo ekran: „Budilnik", veliko vreme, ogromno „Ugasi", „Odloži" odvojeno ispod
+        ringBox = Ui.col(c);
+        ringBox.setGravity(Gravity.CENTER_HORIZONTAL);
+        ringBox.addView(Ui.text(c, "Budilnik", 22, p.textDim, Ui.MEDIUM));
+        ringTime = new TextView(c);
+        ringTime.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.s(150));
+        ringTime.setTypeface(p.liquid ? Ui.DISPLAY : Ui.LIGHT);
+        ringTime.setTextColor(p.text);
+        ringTime.setIncludeFontPadding(false);
+        ringBox.addView(ringTime, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(Ui.SP_S), 0, 0));
+        TextView stop = Ui.text(c, "Ugasi", 26, p.onAccent, Ui.BOLD);
+        stop.setGravity(Gravity.CENTER);
+        stop.setBackground(Ui.pill(p.accent, Ui.alpha(p.accent, 0xB0), 0, 24));
+        stop.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                onStop.run();
+            }
+        });
+        ringBox.addView(stop, Ui.lpm(Ui.s(440), Ui.s(96), 0, Ui.s(Ui.SP_XXL), 0, 0));
+        TextView later = Ui.text(c, "Odloži " + io.github.bentohub.sys.AlarmClock.SNOOZE_MIN + " min", 20, p.text, Ui.BOLD);
+        later.setGravity(Gravity.CENTER);
+        later.setBackground(Ui.pill(p.chip, Ui.alpha(p.accent, 0x40), p.cardStroke, 20));
+        later.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                onSnooze.run();
+            }
+        });
+        ringBox.addView(later, Ui.lpm(Ui.s(280), Ui.s(64), 0, Ui.s(Ui.SP_XL), 0, 0));
+        addView(ringBox, new LayoutParams(Ui.WRAP, Ui.WRAP, Gravity.CENTER));
+
         LinearLayout btns = Ui.row(c);
         snooze = Ui.text(c, "Odloži " + io.github.bentohub.sys.AlarmClock.SNOOZE_MIN + " min", 17, p.text, Ui.BOLD);
         snooze.setGravity(Gravity.CENTER);
@@ -69,8 +101,13 @@ public class BriefingView extends FrameLayout {
 
     public void update() {
         boolean ring = io.github.bentohub.audio.TabAudio.get(getContext()).ringing();
-        ok.setText(ring ? "Ugasi budilnik" : "U redu");
-        snooze.setVisibility(ring ? VISIBLE : GONE);
+        // zvoni: neprozirni ceo ekran sa vremenom; posle „Ugasi" isti prozor prelazi u pregled dana
+        setBackgroundColor(ring ? (p.darkUi || !p.liquid ? 0xF20A0A0C : 0xF2F2F0EC) : 0x99000000);
+        ringBox.setVisibility(ring ? VISIBLE : GONE);
+        card.setVisibility(ring ? GONE : VISIBLE);
+        if (ring) ringTime.setText(TimeFmt.hhmm(TimeFmt.now()));
+        ok.setText("U redu");
+        snooze.setVisibility(GONE);
         int hr = TimeFmt.now().get(Calendar.HOUR_OF_DAY);
         title.setText(hr < 11 ? "Dobro jutro" : "Pregled dana");
         Forecast f = WeatherStore.current();
@@ -78,9 +115,9 @@ public class BriefingView extends FrameLayout {
                 ? "Beograd " + Math.round(f.temp) + "° · " + WeatherInfo.describe(f.code) + "\n" + WeatherAdvice.of(f)
                 : "Vreme još nije preuzeto.");
         PcBridge.Hub h = PcBridge.hub();
-        next.setText(h != null && h.nextTime != null ? "Sledeće: " + h.nextTime + "  " + h.nextText : "Sledeće: nema zakazanog");
+        next.setText(h != null && h.nextTime != null ? "Sledeće: " + h.nextTime + "  " + h.nextText : "Sledeće: danas je slobodno");
         String tasks = h != null && h.vaultOk ? h.tasksOpen + " otvorenih zadataka" : "zadaci: čeka PC";
-        String mail = h != null && h.unread >= 0 ? h.unread + " nepročitanih mejlova" : "mejl: —";
+        String mail = h != null && h.unread >= 0 ? h.unread + " nepročitanih mejlova" : "Gmail nije povezan";
         counts.setText(tasks + " · " + mail);
     }
 }

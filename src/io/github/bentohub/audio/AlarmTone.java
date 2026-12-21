@@ -11,7 +11,8 @@ import java.io.InputStream;
 
 /**
  * Zvuci budilnika bez interneta (v0.8.0): sirovi PCM petlje iz assets/alarm (generiše tools/gen_alarm_tones.py),
- * puštaju se kroz AudioTrack na STREAM_ALARM (jačina alarma sistema). Jedna nit, blokovi od 1024 uzorka;
+ * puštaju se kroz AudioTrack na STREAM_MUSIC (ista jačina kao klizač u aplikaciji i radio; v0.8.1 — na CMX
+ * tabletu je jačina alarma sistema praktično nečujna). Jedna nit, blokovi od 1024 uzorka;
  * jačina se menja glatko (master → gain) da se čuje postepeno pojačavanje budilnika bez pucketanja.
  */
 public final class AlarmTone implements Runnable {
@@ -87,7 +88,7 @@ public final class AlarmTone implements Runnable {
         int min = AudioTrack.getMinBufferSize(RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
         AudioTrack t;
         try {
-            t = new AudioTrack(AudioManager.STREAM_ALARM, RATE, AudioFormat.CHANNEL_OUT_MONO,
+            t = new AudioTrack(AudioManager.STREAM_MUSIC, RATE, AudioFormat.CHANNEL_OUT_MONO,
                     AudioFormat.ENCODING_PCM_16BIT, Math.max(min, BLOCK * 4), AudioTrack.MODE_STREAM);
             t.play();
         } catch (RuntimeException e) {
@@ -95,7 +96,13 @@ public final class AlarmTone implements Runnable {
             running = false;
             return;
         }
-        Log.i("BentoHub", "alarm ton start " + IDS[tone]);
+        try {
+            AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+            Log.i("BentoHub", "alarm ton start " + IDS[tone] + " jačina muzike " + am.getStreamVolume(AudioManager.STREAM_MUSIC)
+                    + "/" + am.getStreamMaxVolume(AudioManager.STREAM_MUSIC) + " master " + master);
+        } catch (RuntimeException e) {
+            Log.i("BentoHub", "alarm ton start " + IDS[tone]);
+        }
         short[] buf = new short[BLOCK];
         int pos = 0;
         float gain = master;

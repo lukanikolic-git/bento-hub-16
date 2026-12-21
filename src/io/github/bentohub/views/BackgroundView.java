@@ -141,7 +141,7 @@ public class BackgroundView extends View {
             blobR.set(cx - size / 2f, cy - size / 2f, cx + size / 2f, cy + size / 2f);
             c.drawBitmap(b[k], null, blobR, bmp);
         }
-        if (animating) postInvalidateDelayed(100);
+        if (animating) postInvalidateDelayed(125); // ~8 fps (test v0.8.0: 11 % CPU pri 10 fps)
     }
 
     // ================================================================ Liquid fluid (v0.6.0)

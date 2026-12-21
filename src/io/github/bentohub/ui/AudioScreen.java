@@ -264,7 +264,7 @@ public class AudioScreen extends LinearLayout {
         tr.addView(tc, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
 
         LinearLayout sr = Ui.row(c);
-        sr.addView(Ui.text(c, "SLEEP", 11.5f, p.textFaint, Ui.BOLD), Ui.lp(Ui.s(60), Ui.WRAP));
+        sr.addView(Ui.text(c, "SPAVANJE", 12, p.textFaint, Ui.BOLD), Ui.lp(Ui.s(80), Ui.WRAP));
         int[] mins = {15, 30, 60, 0};
         for (int i = 0; i < mins.length; i++) {
             final int m = mins[i];
@@ -275,7 +275,7 @@ public class AudioScreen extends LinearLayout {
                     tab.sleep(m);
                 }
             });
-            sr.addView(s, Ui.lpm(Ui.WRAP, Ui.s(34), i == 0 ? 0 : Ui.s(8), 0, 0, 0));
+            sr.addView(s, Ui.lpm(Ui.WRAP, Ui.s(44), i == 0 ? 0 : Ui.s(8), 0, 0, 0)); // cilj dodira ≥ 44
         }
         Ui.flex(sr);
         sleepLeft = Ui.text(c, "", 14, p.accent, Ui.BOLD);

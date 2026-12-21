@@ -30,7 +30,8 @@ public class HubScreen extends LinearLayout {
     private final Palette p;
     private final TightText time, temp;
     private final TextView date, part, noteFile, noteState, noteBody, noteCount, focusValue, focusLabel;
-    private final TextView nextText, cond, feels, advice, wChip;
+    private final TextView nextText, cond, feels, wChip;
+    private final TextView advice;
     private final WeatherChartView chart;
     private final IconView wIcon;
     private final TextView mailVal, mailSub, taskVal, taskSub;
@@ -44,7 +45,7 @@ public class HubScreen extends LinearLayout {
 
         LinearLayout r1 = new LinearLayout(c);
         LinearLayout r2 = new LinearLayout(c);
-        addView(r1, Ui.lpw(Ui.MATCH, 0, 1.18f));
+        addView(r1, Ui.lpw(Ui.MATCH, 0, Ui.portrait ? 1.9f : 1.18f));
         LayoutParams r2lp = Ui.lpw(Ui.MATCH, 0, 1f);
         r2lp.topMargin = gap;
         addView(r2, r2lp);
@@ -97,10 +98,12 @@ public class HubScreen extends LinearLayout {
         tc.addView(cond);
         feels = Ui.text(c, "", 13.5f, p.textFaint, Ui.REGULAR);
         tc.addView(feels, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(4), 0, 0));
-        advice = Ui.text(c, "", 15, p.accent, Ui.BOLD);
-        tc.addView(advice, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(8), 0, 0));
         tw.addView(tc, Ui.lpw(0, Ui.WRAP, 1f));
         weather.addView(tw, Ui.lp(Ui.MATCH, Ui.WRAP));
+        // v0.8.1: savet je najvažniji red — puna širina, do 2 reda (ranije odsečen „ponesi j…")
+        advice = Ui.para(c, "", 15, p.accent, 2);
+        advice.setTypeface(Ui.BOLD);
+        weather.addView(advice, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(Ui.SP_S), 0, 0));
         Ui.flexV(weather);
         chart = new WeatherChartView(c, p.liquid ? p.lq.chart : p.accent, p.liquid ? p.lq.chart : p.accent2, p.textFaint, Ui.MEDIUM, Ui.s(11.5f));
         if (!p.bento) chart.setBackground(Ui.round(p.inner, 0, 12));
@@ -109,6 +112,7 @@ public class HubScreen extends LinearLayout {
         LayoutParams wlp = Ui.lpw(0, Ui.MATCH, 1f);
         wlp.leftMargin = gap;
         r1.addView(weather, wlp);
+        Ui.flip(r1); // uspravno: sat iznad prognoze, obe preko cele širine (beleška i mejl ostaju u dve kolone)
 
         // (3) Obsidian / Dnevna beleška
         LinearLayout note = card(c);
@@ -308,7 +312,7 @@ public class HubScreen extends LinearLayout {
         } else {
             mailVal.setText("—");
             mailVal.setTextColor(p.textDim);
-            mailSub.setText(h != null && online && !h.mailConfigured ? "upiši app-lozinku u config.json na PC-u"
+            mailSub.setText(h != null && online && !h.mailConfigured ? "nije povezan · uputstvo u README"
                     : (online ? (h != null && h.mailStatus != null && h.mailStatus.length() > 0 ? h.mailStatus : "povezujem…") : "čeka PC"));
         }
     }
@@ -322,7 +326,7 @@ public class HubScreen extends LinearLayout {
             String range = Float.isNaN(f.tmax) ? "" : " · " + WeatherInfo.deg(f.tmax) + " / " + WeatherInfo.deg(f.tmin);
             cond.setText(WeatherInfo.describe(f.code) + range);
             feels.setText("Osećaj " + WeatherInfo.deg(f.feels) + " · " + (f.humidity >= 0 ? f.humidity + "%" : "—") + " · "
-                    + (Float.isNaN(f.wind) ? "—" : Math.round(f.wind) + " km/h") + " · ↑" + f.sunrise + " ↓" + f.sunset);
+                    + "↑" + f.sunrise + " ↓" + f.sunset); // vetar je u savetu kad je bitan; kraće = bez odsecanja
             advice.setText(WeatherAdvice.of(f));
             wIcon.setType(WeatherInfo.icon(f.code, f.isDay));
             chart.setData(f);

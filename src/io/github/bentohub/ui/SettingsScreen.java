@@ -52,9 +52,11 @@ public class SettingsScreen extends LinearLayout {
         setOrientation(HORIZONTAL);
         Ui.padScreen(this);
 
+        // v0.8.1: zaglavlje fiksno, ostatak se pomera prstom (redovi prirodne visine, ne sabijeni težinama)
+        LinearLayout leftCard = Ui.col(c);
+        leftCard.setBackground(Ui.hero(p)); // Bento: nivo 1 (glavna grupa podešavanja)
+        Ui.padCard(leftCard);
         LinearLayout left = Ui.col(c);
-        left.setBackground(Ui.hero(p)); // Bento: nivo 1 (glavna grupa podešavanja)
-        Ui.padCard(left);
         LinearLayout head = Ui.row(c);
         head.addView(new IconView(c, IconView.GEAR, p.accent), Ui.lpm(Ui.s(26), Ui.s(26), 0, 0, Ui.s(12), 0));
         head.addView(Ui.text(c, "Podešavanja", 26, p.text, Ui.MEDIUM));
@@ -71,7 +73,7 @@ public class SettingsScreen extends LinearLayout {
             }
         });
         head.addView(back, Ui.lp(Ui.WRAP, Ui.s(38)));
-        left.addView(head, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(8)));
+        leftCard.addView(head, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(8)));
         section(c, left, "IZGLED I EKRAN");
 
         LinearLayout nr = Ui.row(c);
@@ -94,7 +96,8 @@ public class SettingsScreen extends LinearLayout {
             }
         });
         nr.addView(nightMode, Ui.lp(Ui.WRAP, Ui.s(40)));
-        left.addView(nr, Ui.lpw(Ui.MATCH, 0, 1f));
+        nr.setPadding(0, Ui.s(Ui.SP_M), 0, Ui.s(Ui.SP_M));
+        left.addView(nr, Ui.lp(Ui.MATCH, Ui.WRAP));
 
         addSaver(c, left, prefs);
         addToggle(c, left, prefs, l, Prefs.PIXEL_SHIFT, "Pixel-shift", "Pomera sadržaj 1–2 px svaka 3 minuta");
@@ -110,7 +113,14 @@ public class SettingsScreen extends LinearLayout {
         section(c, left, "SISTEM");
         addToggle(c, left, prefs, l, Prefs.AUTO_RETURN, "Auto-povratak u HUB", "Posle 90 s neaktivnosti (ne tokom FOKUS-a)");
         addToggle(c, left, prefs, l, Prefs.KIOSK, "Kiosk / početni ekran", "Posle uključivanja pritisni Home i izaberi Bento Hub");
-        addView(left, Ui.lpw(0, Ui.MATCH, 1.35f));
+        android.widget.ScrollView sc = new android.widget.ScrollView(c);
+        sc.setVerticalScrollBarEnabled(false);
+        sc.setOverScrollMode(OVER_SCROLL_NEVER);
+        sc.setFadingEdgeLength(Ui.s(Ui.SP_XL));
+        sc.setVerticalFadingEdgeEnabled(true);
+        sc.addView(left, new android.widget.FrameLayout.LayoutParams(Ui.MATCH, Ui.WRAP));
+        leftCard.addView(sc, Ui.lpw(Ui.MATCH, 0, 1f));
+        addView(leftCard, Ui.lpw(0, Ui.MATCH, 1.35f));
 
         LinearLayout right = Ui.col(c);
         right.setBackground(Ui.card(p));
@@ -254,7 +264,7 @@ public class SettingsScreen extends LinearLayout {
         LinearLayout r = Ui.row(c);
         LinearLayout t = Ui.col(c);
         t.addView(Ui.text(c, "Čuvar ekrana", 17, p.text, Ui.MEDIUM));
-        t.addView(Ui.text(c, "Posle 90 s bez dodira: sat preko teme; dodir ga gasi", 13, p.textDim, Ui.REGULAR),
+        t.addView(Ui.text(c, "Sat posle 90 s bez dodira; dodir ga gasi", 13, p.textDim, Ui.REGULAR),
                 Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(4), 0, 0));
         r.addView(t, Ui.lpw(0, Ui.WRAP, 1f));
         TextView show = chip(c, "Pokaži");
@@ -280,7 +290,8 @@ public class SettingsScreen extends LinearLayout {
             }
         });
         r.addView(mode, Ui.lpm(Ui.WRAP, Ui.s(40), Ui.s(12), 0, 0, 0));
-        parent.addView(r, Ui.lpw(Ui.MATCH, 0, 1f));
+        r.setPadding(0, Ui.s(Ui.SP_M), 0, Ui.s(Ui.SP_M));
+        parent.addView(r, Ui.lp(Ui.MATCH, Ui.WRAP));
     }
 
     /** Budilnik: vreme (−/+ 15 min), izvor (tap: kiša → stanice), radni dani, uključen/isključen. */
@@ -385,7 +396,8 @@ public class SettingsScreen extends LinearLayout {
             @Override
             public void onClick(View v) {
                 int src = AlarmClock.source(c);
-                if (AlarmClock.isTone(src)) ta.previewTone(AlarmClock.toneIdx(src));
+                if (AlarmClock.isTone(src) && !ta.previewTone(AlarmClock.toneIdx(src)))
+                    android.widget.Toast.makeText(c, "Jačina zvuka je na nuli — pojačaj klizačem dole desno", android.widget.Toast.LENGTH_LONG).show();
             }
         });
         LinearLayout r2 = Ui.row(c);
@@ -397,7 +409,8 @@ public class SettingsScreen extends LinearLayout {
         r2.addView(days, Ui.lpm(Ui.s(104), Ui.s(40), Ui.s(Ui.SP_S), 0, 0, 0));
         r2.addView(test, Ui.lpm(Ui.s(104), Ui.s(40), Ui.s(Ui.SP_S), 0, 0, 0));
         box.addView(r2, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(Ui.SP_M), 0, 0));
-        parent.addView(box, Ui.lpw(Ui.MATCH, 0, 2f));
+        box.setPadding(0, Ui.s(Ui.SP_M), 0, Ui.s(Ui.SP_M));
+        parent.addView(box, Ui.lp(Ui.MATCH, Ui.WRAP));
         refresh.run();
     }
 
@@ -417,7 +430,8 @@ public class SettingsScreen extends LinearLayout {
             }
         });
         r.addView(tv, Ui.lpm(Ui.s(p.bento ? 44 : 54), Ui.s(p.bento ? 24 : 30), Ui.s(16), 0, 0, 0)); // Bento: manji, mirniji
-        parent.addView(r, Ui.lpw(Ui.MATCH, 0, 1f));
+        r.setPadding(0, Ui.s(Ui.SP_M), 0, Ui.s(Ui.SP_M));
+        parent.addView(r, Ui.lp(Ui.MATCH, Ui.WRAP));
     }
 
     /** Ručica prekidača: bela u svetlim temama (kao iOS), inače boja teksta. */

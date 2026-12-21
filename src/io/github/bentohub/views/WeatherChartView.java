@@ -157,7 +157,7 @@ public class WeatherChartView extends View {
             c.drawText(detail[sel], x, text.getTextSize(), text);
         } else {
             text.setColor(dim);
-            c.drawText("24 h · prevuci prstom", pad, text.getTextSize(), text);
+            c.drawText("24 h", pad, text.getTextSize(), text);
         }
     }
 }

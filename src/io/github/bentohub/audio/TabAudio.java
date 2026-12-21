@@ -339,7 +339,7 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
                 playing = preparing = false;
                 release();
                 src = SRC_NONE;
-                raise(android.media.AudioManager.STREAM_ALARM);
+                raise(android.media.AudioManager.STREAM_MUSIC);
                 tone.master = fade;
                 tone.start(0, 0);
                 notifyL();
@@ -463,9 +463,9 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
     // ------------------------------------------------------------ budilnik
     private boolean alarm;
     private long alarmStart;
-    private static final long ALARM_RAMP_MS = 120000, ALARM_MAX_MS = 60 * 60000L;
+    private static final long ALARM_RAMP_MS = 90000, ALARM_MAX_MS = 60 * 60000L;
 
-    /** Postepeno pojačavanje 8 % → 100 % za 2 min (jedan Runnable na 3 s, bez alokacija). */
+    /** Postepeno pojačavanje 25 % → 100 % za 90 s (v0.8.1; 8 % se na tabletu nije čulo) (jedan Runnable na 3 s, bez alokacija). */
     private final Runnable alarmTick = new Runnable() {
         @Override
         public void run() {
@@ -476,7 +476,7 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
                 dismissAlarm();
                 return;
             }
-            float f = Math.min(1f, 0.08f + 0.92f * t / ALARM_RAMP_MS);
+            float f = Math.min(1f, 0.25f + 0.75f * t / ALARM_RAMP_MS);
             setFade(f);
             h.postDelayed(this, f < 1f ? 3000 : 60000);
         }
@@ -504,10 +504,11 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
         ambient.stop();
         raiseOk = raiseVolume;
         alarm = true;
-        alarmStart = System.currentTimeMillis();
-        setFade(0.08f);
+        // test (raiseVolume = false): odmah puna jačina aplikacije, sistemsku jačinu ne dira
+        alarmStart = System.currentTimeMillis() - (raiseVolume ? 0 : ALARM_RAMP_MS);
+        setFade(raiseVolume ? 0.25f : 1f);
         if (io.github.bentohub.sys.AlarmClock.isTone(station)) {
-            raise(android.media.AudioManager.STREAM_ALARM);
+            raise(android.media.AudioManager.STREAM_MUSIC);
             tone.start(io.github.bentohub.sys.AlarmClock.toneIdx(station), 0);
         } else if (station >= 0 && station < stations.size()) {
             raise(android.media.AudioManager.STREAM_MUSIC);
@@ -543,11 +544,17 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
         io.github.bentohub.sys.AlarmClock.snooze(app);
     }
 
-    /** Proba tona iz Podešavanja (4 s, jačina alarma sistema; ne menja jačinu). */
-    public void previewTone(int idx) {
-        if (alarm) return;
-        tone.master = 0.8f;
+    /** Proba tona iz Podešavanja (4 s, trenutna jačina muzike; ne menja jačinu). Vraća false ako je jačina 0. */
+    public boolean previewTone(int idx) {
+        if (alarm) return true;
+        tone.master = 1f;
         tone.start(idx, 4000);
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+            return am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) > 0;
+        } catch (RuntimeException e) {
+            return true;
+        }
     }
 
     public void stopAlarm() {
@@ -624,7 +631,9 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
         if (src == SRC_RADIO && radioIdx >= 0) return "Radio · " + stations.get(radioIdx).genre;
         if (src == SRC_LOCAL) return "Tablet · " + (idx + 1) + " / " + tracks.size() + (shuffle ? " · nasumično" : "");
         if (ambient.isRunning()) return "Kiša / braon šum / vetar";
-        return tracks.size() + " pesama na tabletu · " + stations.size() + " radio stanica";
+        // prazno stanje: bez „0 pesama" — ponudi ono što zaista postoji
+        if (tracks.isEmpty()) return stations.size() + " radio stanica · pritisni ▶";
+        return tracks.size() + " pesama · " + stations.size() + " radio stanica";
     }
 
     // ------------------------------------------------------------ lockovi (samo dok svira)

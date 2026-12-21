@@ -133,7 +133,7 @@ public final class Ui {
     public static TextView text(Context c, CharSequence t, float size, int color, Typeface tf) {
         TextView tv = new TextView(c);
         tv.setText(t);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, s(size));
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, s(Math.max(13f, size))); // v0.8.1: ništa sitnije od 13 (čita se sa 1–4 m)
         tv.setTextColor(color);
         tv.setTypeface(tf);
         tv.setIncludeFontPadding(false);
