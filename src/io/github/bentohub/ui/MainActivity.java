@@ -42,6 +42,7 @@ import io.github.bentohub.sys.ConnectivityMonitor;
 import io.github.bentohub.sys.IdleWatcher;
 import io.github.bentohub.sys.NightController;
 import io.github.bentohub.sys.PixelShifter;
+import io.github.bentohub.sys.SystemBar;
 import io.github.bentohub.views.BackgroundView;
 
 public class MainActivity extends Activity implements TopBar.Listener, HubScreen.Actions, FocusScreen.Listener,
@@ -351,6 +352,10 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     protected void onResume() {
         super.onResume();
         resumed = true;
+        if (prefs.get(Prefs.HIDE_BAR) && !barHiddenOnce) { // posle restarta tableta traka se vraća: sakrij ponovo
+            barHiddenOnce = true;
+            applySystemBar(true, false);
+        }
         battery.register(this);
         conn.register(this);
         bridge.start();
@@ -609,6 +614,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     // ---------------------------------------------------------------- noć
 
     private FrameLayout uiRoot;
+    private boolean barHiddenOnce;
 
     /** Čuvar ekrana se pravi ponovo kad se promeni stil (ćilibar noću / tema danju); deli bitmap-e pozadine. */
     private void makeNightClock() {
@@ -766,6 +772,23 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         if (Prefs.PIXEL_SHIFT.equals(key)) shifter.setEnabled(value);
         else if (Prefs.KEEP_ON.equals(key)) applyKeepOn();
         else if (Prefs.KIOSK.equals(key)) setKiosk(value);
+        else if (Prefs.HIDE_BAR.equals(key)) applySystemBar(value, true);
+    }
+
+    /** Pun ekran: sakrij/vrati Android sistemsku traku (root). Bez root-a vrati prekidač i objasni. */
+    private void applySystemBar(final boolean hide, final boolean userAction) {
+        SystemBar.Result r = new SystemBar.Result() {
+            @Override
+            public void done(boolean ok, String message) {
+                if (!ok && hide) {
+                    prefs.set(Prefs.HIDE_BAR, false);
+                    if (userAction && current == SETTINGS) onAppearanceChanged();
+                }
+                if (userAction) android.widget.Toast.makeText(MainActivity.this, message, android.widget.Toast.LENGTH_LONG).show();
+            }
+        };
+        if (hide) SystemBar.hide(r);
+        else SystemBar.show(r);
     }
 
     @Override

@@ -1,6 +1,6 @@
 # Bento Hub 16: izveštaj o stanju
 
-*Stanje: 21. decembar 2026. · verzija **v0.6.2** · repo: https://github.com/lukanikolic-git/bento-hub-16*
+*Stanje: 21. decembar 2026. · verzija **v0.6.3** · repo: https://github.com/lukanikolic-git/bento-hub-16*
 *Tehnički detalji: [specifikacija (srpski)](BentoHub16_Tehnicka_Specifikacija_SR.md) · [English](BentoHub16_Technical_Specification_EN.md)*
 
 ## 1. Rezime
@@ -13,7 +13,7 @@
 | **v0.5.4**: plejer na posebnoj niti, ikonice i FOKUS uspravno | 🟡 ide u sledeći test zajedno sa v0.6.0 |
 | Faza 6 (v0.6.0): Liquid Glass (Light + Dark + Night Amber, Rustic ostaje) | ✅ test prošao (0 rušenja, 13,6 MB PSS) |
 | v0.6.1: Apple boje, Inter / Manrope / JetBrains Mono NFM, čuvar ekrana u stilu teme | ✅ test prošao (14,2 MB PSS; Wi-Fi ADB pukao usred testa) |
-| **v0.6.2**: tabovi sa ikonicama i bojama, čuvar ekrana u Podešavanjima, noć po zalasku sunca | 🟡 čeka `Faza6_Test.bat` |
+| **v0.6.2–0.6.3**: tabovi sa ikonicama i bojama, čuvar ekrana u Podešavanjima, noć po zalasku sunca, pun ekran (root), manje interneta | 🟡 čeka `Faza6_Test.bat` |
 
 ## 2. Izmereno (v0.5.2, tablet CMX Aquila)
 | Stavka | Vrednost |
@@ -59,5 +59,16 @@
 3. Noću je sat uvek ćilibarni na crnom (ekran 8 % svetline, bez plave i bele svetlosti). Danju je u stilu teme: Liquid fluid pozadina + staklena kapsula sa vremenom i „Sledeće", Rustic drvo; svetlina 35 %.
 4. Sadržaj se pomera par piksela svakog minuta (zaštita ekrana). Dodir bilo gde ga gasi.
 
-## 7. Bezbednost
+## 7. Internet saobraćaj (PC preko Wi-Fi-ja)
+| Šta | Koliko često | Procena po danu |
+|---|---|---|
+| Vreme (Open-Meteo, običan HTTP) | 20 min | ~0,4 MB |
+| Gmail (IMAP, ako je podešen) | 10 min | ~1–3 MB |
+| Google Kalendar (ICS, gzip + 304) | 30 min | ~0,1–2 MB (0 kad se ne menja) |
+| Tablet ↔ PC (status, komande) | 2 s | samo kućna mreža, ne ide na internet |
+| Radio na tabletu | dok svira | ~58 MB po satu (128 kbps), troši ruter, ne laptop |
+
+`bridge.log` na svakih 10 min upisuje „internet danas X KB" (vreme + kalendar).
+
+## 8. Bezbednost
 `config.json` (Gmail lozinka, kalendar link) je samo na tvom PC-u, nije u git-u i ne loguje se. Bridge prima samo zahteve iz kućne mreže. Ključ za potpisivanje se ne menja, pa `adb install -r` čuva podatke aplikacije.

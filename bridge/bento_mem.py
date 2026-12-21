@@ -4,6 +4,18 @@ import os
 import platform
 
 
+# Internet saobraćaj bridge-a (bajtovi preuzeti sa interneta danas); loguje se u bridge.log.
+NET = {"day": "", "bytes": 0}
+
+
+def net_add(n):
+    import datetime as _dt
+    d = _dt.date.today().isoformat()
+    if NET["day"] != d:
+        NET["day"], NET["bytes"] = d, 0
+    NET["bytes"] += int(n)
+
+
 def usage_mb():
     """(private_mb, working_set_mb) za ovaj proces. Task Manager 'Memory' ≈ private working set."""
     if platform.system() != "Windows":

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | BH16-TS-001-EN |
 | Document version | 1.3 |
-| Software version | 0.6.2 (versionCode 15) |
+| Software version | 0.6.3 (versionCode 16) |
 | Date | 21 December 2026 |
 | Status | Current; v0.5.1 awaiting on-device confirmation |
 | Author | developer (developer): all code, build, tests and documentation |
@@ -71,7 +71,9 @@ the data and executes the commands.
 | C-03 | 2× Cortex-A9, Mali-400 | No blur, `clipPath` or `BlurMaskFilter`; HWUI 4.1 has `canvas.scale` bugs |
 | C-04 | No Bluetooth | Audio goes through the PC; BT support only in the separate `bt` flavor |
 | C-05 | Old TLS on 4.1 | Plain HTTP where possible; TLS 1.2 fallback only for weather |
-| C-06 | No `SYSTEM_UI_FLAG_IMMERSIVE` | `Theme.NoTitleBar.Fullscreen` + `FLAG_FULLSCREEN` + `SYSTEM_UI_FLAG_LOW_PROFILE` |
+| C-06 | No `SYSTEM_UI_FLAG_IMMERSIVE` | `Theme.NoTitleBar.Fullscreen` + `FLAG_FULLSCREEN` + `SYSTEM_UI_FLAG_LOW_PROFILE`; the tablet bar can only be hidden with root (`SystemBar`) |
+| C-07 | No light sensor | Night mode "Auto: sunset" or manual; screensaver by sunset |
+| C-08 | PC internet traffic must stay low | Sparse intervals, gzip, conditional GET, byte counter |
 
 ### 2.2 Organisational constraints
 - Every phase requires explicit approval ("DA").
@@ -356,6 +358,7 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.6.0 | Liquid Glass: Light + Dark + Night Amber, Rustic kept; frost `BitmapShader`, droplet tab, Control Center sliders, Theme/Appearance |
 | 0.6.1 | Apple colours, fonts Inter / Manrope / JetBrains Mono NFM, theme-matched screensaver |
 | 0.6.2 | Tabs with icons and Apple colours, tinted droplet, screensaver row in Settings, night by sunset (no light sensor) |
+| 0.6.3 | Fullscreen with root (SystemUI), less bridge internet traffic (20/10/30 min, gzip, 304, byte counter) |
 
 ## Appendix B: Document history
 

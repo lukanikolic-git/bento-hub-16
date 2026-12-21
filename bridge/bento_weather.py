@@ -12,7 +12,7 @@ URL = ("https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
        "&hourly=temperature_2m,precipitation_probability,precipitation,weather_code"
        "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset"
        "&timezone={tz}&forecast_days=3&forecast_hours=24&wind_speed_unit=kmh")
-PERIOD = 10 * 60
+PERIOD = 20 * 60  # Open-Meteo osvežava modele na ~1 h; 20 min je dovoljno (~0,4 MB/dan)
 
 
 def normalize(j, place):
@@ -61,6 +61,8 @@ class Weather(threading.Thread):
                 if not b:
                     break
                 buf += b
+        import bento_mem
+        bento_mem.net_add(len(buf))
         head, _, body = bytes(buf).partition(b"\r\n\r\n")
         if b" 200 " not in head.split(b"\r\n", 1)[0]:
             raise IOError(head.split(b"\r\n", 1)[0].decode("latin-1"))

@@ -515,7 +515,8 @@ def mem_log():
     while True:
         priv, ws = bento_mem.usage_mb()
         peak = max(peak, priv)
-        log.info("RAM: privatno %.1f MB, working set %.1f MB (vrh %.1f MB)", priv, ws, peak)
+        log.info("RAM: privatno %.1f MB, working set %.1f MB (vrh %.1f MB) | internet danas %.0f KB",
+                 priv, ws, peak, bento_mem.NET["bytes"] / 1024.0)
         n += 1
         time.sleep(60 if n < 5 else 600)
 

@@ -11,7 +11,7 @@ import threading
 import time
 
 log = logging.getLogger("bento")
-PERIOD = 15 * 60
+PERIOD = 30 * 60  # + gzip i uslovni GET (304 = bez preuzimanja), da kalendar ne troši internet
 WINDOW_DAYS = 7
 DAYS_SR = ["pon", "uto", "sre", "čet", "pet", "sub", "ned"]
 WD = {"MO": 0, "TU": 1, "WE": 2, "TH": 3, "FR": 4, "SA": 5, "SU": 6}
@@ -97,6 +97,8 @@ class Calendar(threading.Thread):
         self.lock = threading.Lock()
         self.events = []
         self.status = "nije podešen" if not self.url else "čeka"
+        self.etag = None
+        self.modified = None
 
     def configured(self):
         return bool(self.url)
@@ -115,10 +117,30 @@ class Calendar(threading.Thread):
         lo, hi = now - dt.timedelta(hours=12), now + dt.timedelta(days=WINDOW_DAYS)
         found, masters, overrides = [], [], {}
         try:
-            req = urllib.request.Request(self.url.replace("webcal://", "https://"), headers={"User-Agent": "BentoBridge"})
-            with urllib.request.urlopen(req, timeout=20) as r:
+            import gzip
+            import urllib.error
+            import bento_mem
+            h = {"User-Agent": "BentoBridge", "Accept-Encoding": "gzip"}
+            if self.etag:
+                h["If-None-Match"] = self.etag
+            if self.modified:
+                h["If-Modified-Since"] = self.modified
+            req = urllib.request.Request(self.url.replace("webcal://", "https://"), headers=h)
+            try:
+                r = urllib.request.urlopen(req, timeout=20)
+            except urllib.error.HTTPError as he:
+                if he.code == 304:  # nije se menjao: zadrži postojeće događaje, ~0 KB
+                    with self.lock:
+                        self.status = "ok"
+                    return
+                raise
+            with r:
+                self.etag = r.headers.get("ETag")
+                self.modified = r.headers.get("Last-Modified")
+                cl = r.headers.get("Content-Length")
+                src = gzip.GzipFile(fileobj=r) if (r.headers.get("Content-Encoding") or "").lower() == "gzip" else r
                 ev, prev = None, None
-                for raw in r:
+                for raw in src:
                     line = raw.decode("utf-8", "replace").rstrip("\r\n")
                     if line[:1] in (" ", "\t") and prev is not None:
                         prev[1] += line[1:]
@@ -134,6 +156,7 @@ class Calendar(threading.Thread):
                     elif ev is not None and ":" in line:
                         k, v = line.split(":", 1)
                         prev = [k, v]
+            bento_mem.net_add(int(cl) if cl and cl.isdigit() else 0)
             for m in masters:
                 skip = m["ex"] | overrides.get(m.get("uid"), set())
                 for c in _occurrences(m["start"], m["rule"], lo, hi):

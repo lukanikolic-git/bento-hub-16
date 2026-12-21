@@ -4,7 +4,7 @@
 |---|---|
 | Oznaka dokumenta | BH16-TS-001-SR |
 | Verzija dokumenta | 1.3 |
-| Verzija softvera | 0.6.2 (versionCode 15) |
+| Verzija softvera | 0.6.3 (versionCode 16) |
 | Datum | 21. decembar 2026. |
 | Status | Važeći; v0.5.1 čeka potvrdu na uređaju |
 | korisnik | lukanikolic-git |
@@ -72,7 +72,9 @@ upravljač za muziku na PC-u. Pomoćni program BentoBridge na Windows PC-u daje 
 | C-03 | 2× Cortex-A9, Mali-400 | Bez blur-a, `clipPath`-a i `BlurMaskFilter`-a; HWUI 4.1 ima greške sa `canvas.scale` |
 | C-04 | Nema Bluetooth-a | Zvuk ide preko PC-a; BT podrška samo u posebnoj `bt` varijanti |
 | C-05 | Stari TLS na 4.1 | HTTP gde je moguće; TLS 1.2 rezerva samo za vreme |
-| C-06 | Bez `SYSTEM_UI_FLAG_IMMERSIVE` | `Theme.NoTitleBar.Fullscreen` + `FLAG_FULLSCREEN` + `SYSTEM_UI_FLAG_LOW_PROFILE` |
+| C-06 | Bez `SYSTEM_UI_FLAG_IMMERSIVE` | `Theme.NoTitleBar.Fullscreen` + `FLAG_FULLSCREEN` + `SYSTEM_UI_FLAG_LOW_PROFILE`; tablet traka se sakriva samo uz root (`SystemBar`) |
+| C-07 | Nema senzora svetla | Noćni režim „Auto: zalazak" ili ručno; čuvar ekrana po zalasku sunca |
+| C-08 | Internet saobraćaj PC-a mora biti mali | Retki intervali, gzip, uslovni GET, brojač bajtova |
 
 ### 2.2 Organizaciona ograničenja
 - korisnik ne piše kod; sve mora da se pokreće dvoklikom na Windows-u.
@@ -358,6 +360,7 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.6.0 | Liquid Glass: Light + Dark + Night Amber, Rustic ostaje; frost `BitmapShader`, „kap" tab, Control Center klizači, Tema/Izgled |
 | 0.6.1 | Apple boje, fontovi Inter / Manrope / JetBrains Mono NFM, čuvar ekrana u stilu teme |
 | 0.6.2 | Tabovi sa ikonicama i Apple bojama, obojena „kap", čuvar ekrana u Podešavanjima, noć po zalasku sunca (nema senzora svetla) |
+| 0.6.3 | Pun ekran uz root (SystemUI), manje internet saobraćaja bridge-a (20/10/30 min, gzip, 304, brojač bajtova) |
 
 ## Dodatak B: Istorija dokumenta
 

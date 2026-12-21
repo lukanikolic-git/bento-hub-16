@@ -17,6 +17,7 @@ import io.github.bentohub.audio.TabAudio;
 import io.github.bentohub.data.Prefs;
 import io.github.bentohub.sync.PcBridge;
 import io.github.bentohub.sys.AlarmClock;
+import io.github.bentohub.sys.SystemBar;
 import io.github.bentohub.sys.BatteryMonitor;
 import io.github.bentohub.sys.ConnectivityMonitor;
 import io.github.bentohub.sys.NightController;
@@ -100,6 +101,8 @@ public class SettingsScreen extends LinearLayout {
         addToggle(c, left, prefs, l, Prefs.AUTO_RETURN, "Auto-povratak u HUB", "Posle 90 s neaktivnosti (ne tokom FOKUS-a)");
         addToggle(c, left, prefs, l, Prefs.KEEP_ON, "Ekran uvek uključen", "FLAG_KEEP_SCREEN_ON dok je aplikacija otvorena");
         addToggle(c, left, prefs, l, Prefs.KIOSK, "Kiosk / početni ekran", "Posle uključivanja pritisni Home i izaberi Bento Hub");
+        addToggle(c, left, prefs, l, Prefs.HIDE_BAR, "Pun ekran (sakrij Android traku)",
+                SystemBar.hasRoot() ? "Bez trake: Nazad/Home se vraćaju ovim prekidačem" : "Potreban root; ovaj tablet ga trenutno nema");
         if (BuildConfig.HAS_BLUETOOTH) {
             addToggle(c, left, prefs, l, Prefs.BT_RESUME, "Nastavi muziku kad se zvučnik spoji", "Bluetooth A2DP (TAB plejer)");
             addToggle(c, left, prefs, l, Prefs.BT_PAUSE, "Pauziraj kad se zvučnik odspoji", "Bluetooth A2DP (TAB plejer)");

@@ -7,7 +7,7 @@ import threading
 import time
 
 log = logging.getLogger("bento")
-PERIOD = 3 * 60
+PERIOD = 10 * 60  # manje internet saobraćaja (IMAP + TLS rukovanje svaki put)
 MAX = 15
 
 

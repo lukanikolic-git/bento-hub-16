@@ -12,6 +12,8 @@ public final class Prefs {
     public static final String BT_RESUME = "bt_resume";
     public static final String BT_PAUSE = "bt_pause";
     public static final String NIGHT_MODE = "night_mode";
+    /** v0.6.3: pun ekran (sakrij Android sistemsku traku; radi samo uz root). */
+    public static final String HIDE_BAR = "hide_systembar";
     /** v0.6.0: "liquid" (podrazumevano) | "rustic". */
     public static final String THEME = "theme";
     /** v0.6.0: "auto" (senzor/zalazak) | "light" | "dark". */
