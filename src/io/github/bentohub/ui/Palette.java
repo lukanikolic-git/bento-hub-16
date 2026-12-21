@@ -108,31 +108,35 @@ public final class Palette {
 
     /** Liquid Light: tamno mastilo na kristalno belom staklu iznad živog plavog fluida. */
     public static Palette liquidLight() {
+        // Apple sistemske boje (svetlo): label #000 ~85 %, secondary #3C3C43 ~60 %, plava #007AFF, zelena #34C759,
+        // crvena #FF3B30; staklo je bistrije (manje „mleka"), rub je beli dvostruki odsjaj (bez plavog tona).
         Lq q = new Lq(MODE_LIGHT,
-                new int[]{0x8EFFFFFF, 0x5CFFFFFF, 0x4CF0F6FF, 0x78E4EFFD},
-                new int[]{0xAAFFFFFF, 0x96FFFFFF, 0x90F4F8FF, 0xA6EAF2FD},
-                new int[]{0xA6FFFFFF, 0x78FFFFFF, 0x6AF4F8FF, 0x8CE8F1FD},
-                new int[]{0xF2FFFFFF, 0x48FFFFFF, 0x28FFFFFF, 0x888ECBFF},
-                new int[]{0x50FFFFFF, 0x00FFFFFF},
-                0x220A2044, 0xF8FFFFFF, 0x1F0A2044, 0xFF0066DD, 0xD00B1A2E,
-                0x220B1A2E, 0xF5FFFFFF, 0xFF0B1A2E, 0xFF007AFF, 0x33007AFF, 0x30061A3D);
-        return new Palette(false, 0xFF0B1A2E, 0xFF3D526D, 0xFF5A6F89, 0xFF007AFF, 0xFF0A8FA8, 0xFFFFFFFF,
-                0x8EFFFFFF, 0x48FFFFFF, 0x48FFFFFF, 0x38FFFFFF, 0xFFD92D20, 0xFF1F9D55,
+                new int[]{0x7AFFFFFF, 0x4EFFFFFF, 0x46FFFFFF, 0x60FFFFFF},
+                new int[]{0xA2FFFFFF, 0x8AFFFFFF, 0x84FFFFFF, 0x96FFFFFF},
+                new int[]{0x96FFFFFF, 0x6CFFFFFF, 0x62FFFFFF, 0x80FFFFFF},
+                new int[]{0xFFFFFFFF, 0x66FFFFFF, 0x2EFFFFFF, 0xB3FFFFFF},
+                new int[]{0x66FFFFFF, 0x00FFFFFF},
+                0x1C000000, 0xFFFFFFFF, 0x1A000000, 0xFF1C1C1E, 0xFF3C3C43,
+                0x24787880, 0xFFFFFFFF, 0xFF1C1C1E, 0xFF007AFF, 0x2E007AFF, 0x22001030);
+        return new Palette(false, 0xFF1C1C1E, 0xFF4A4A50, 0xFF6C6C72, 0xFF007AFF, 0xFF34C759, 0xFFFFFFFF,
+                0x7AFFFFFF, 0x66FFFFFF, 0x1F767680, 0x14747480, 0xFFFF3B30, 0xFF34C759,
                 q.z1[0], q.z1[1], q.z1[3], 0, 0, 0, 0, q);
     }
 
     /** Liquid Dark: belo mastilo na dimljenom škriljac-staklu iznad dubokog kobalt fluida. */
     public static Palette liquidDark(boolean nightCtx) {
+        // Apple sistemske boje (tamno): label #FFF, secondary #EBEBF5 ~60 %, plava #0A84FF, zelena #30D158,
+        // crvena #FF453A; staklo je neutralno dimljeno sivo (ne plavo), rub beli.
         Lq q = new Lq(MODE_DARK,
-                new int[]{0x7A2A3A52, 0x680C172B, 0x5C0B1628, 0x80091221},
-                new int[]{0x8E2A3A52, 0x7C0C172B, 0x700B1628, 0x94091221},
-                new int[]{0x8A33445E, 0x700E1A30, 0x660D192C, 0x880A1424},
-                new int[]{0xC8FFFFFF, 0x22FFFFFF, 0x16FFFFFF, 0x689CD8FF},
-                new int[]{0x28FFFFFF, 0x00FFFFFF},
-                0x28000000, 0xF0FFFFFF, 0x30000000, 0xFF07172B, 0xE6FFFFFF,
-                0x30000000, 0xEBFFFFFF, 0xFF07172B, 0xFF6AD8FF, 0x336AD8FF, 0x70000814);
-        return new Palette(nightCtx, 0xF7FFFFFF, 0xFFC7D6EA, 0xFF8DA4C2, 0xFF0A84FF, 0xFF38BDF8, 0xFFFFFFFF,
-                0x680C172B, 0x22FFFFFF, 0x20FFFFFF, 0x18FFFFFF, 0xFFFB7185, 0xFF4ADE80,
+                new int[]{0x6E3A3A3E, 0x5A1C1C1E, 0x521C1C1E, 0x6A141416},
+                new int[]{0x823A3A3E, 0x701C1C1E, 0x6A1C1C1E, 0x7E141416},
+                new int[]{0x7A48484C, 0x6622222A, 0x5E202026, 0x76161618},
+                new int[]{0xB3FFFFFF, 0x2EFFFFFF, 0x14FFFFFF, 0x5CFFFFFF},
+                new int[]{0x2EFFFFFF, 0x00FFFFFF},
+                0x33000000, 0xF2FFFFFF, 0x33000000, 0xFF1C1C1E, 0xEBFFFFFF,
+                0x3D767680, 0xF2FFFFFF, 0xFF1C1C1E, 0xFF64D2FF, 0x2E64D2FF, 0x66000000);
+        return new Palette(nightCtx, 0xFFFFFFFF, 0xFFAEAEB2, 0xFF8E8E93, 0xFF0A84FF, 0xFF30D158, 0xFFFFFFFF,
+                0x5A1C1C1E, 0x2EFFFFFF, 0x2E767680, 0x24767680, 0xFFFF453A, 0xFF30D158,
                 q.z1[0], q.z1[1], q.z1[3], 0, 0, 0, 0, q);
     }
 
@@ -176,16 +180,18 @@ public final class Palette {
             return;
         }
         if (lq.mode == MODE_LIGHT) {
-            out[0] = 0xFFB8D6F5; out[1] = 0xFF5D9BE6;
-            out[2] = 0xFF3D8BFD; out[3] = 0xFF7FD3F7; out[4] = 0xFF9AA8F5; out[5] = 0xFF57C7D9; out[6] = 0xFF2F6FE0;
+            // Tahoe svetla pozadina: nebo-plava sa belim, cijan i lavanda talasima
+            out[0] = 0xFFDCEBFA; out[1] = 0xFF8DB7EE;
+            out[2] = 0xFF4F9DFF; out[3] = 0xFF8FDDF5; out[4] = 0xFFBBAEF7; out[5] = 0xFF6ACFE0; out[6] = 0xFF3D7FEB;
             if (time == 0) { out[4] = 0xFFF5B8A8; out[6] = 0xFFE9A0B8; }
             else if (time == 2) { out[4] = 0xFFC4A8F0; out[6] = 0xFFF0A08C; }
             if (weather >= 2) { out[0] = 0xFF9FB8CF; out[1] = 0xFF4A7593; out[3] = 0xFF6FA8B4; out[5] = 0xFF5F8FA8; }
             else if (weather == 1) { out[0] = 0xFFADC8E6; out[3] = 0xFF8FC4DE; }
             return;
         }
-        out[0] = 0xFF0B1A33; out[1] = 0xFF16325C;
-        out[2] = 0xFF1E4FA8; out[3] = 0xFF0F6E80; out[4] = 0xFF3B2F7A; out[5] = 0xFF14508F; out[6] = 0xFF0A2E5C;
+        // Tahoe tamna pozadina: duboka teget-ljubičasta sa plavim talasima
+        out[0] = 0xFF070B1C; out[1] = 0xFF161B46;
+        out[2] = 0xFF2A4FD6; out[3] = 0xFF1E7FBF; out[4] = 0xFF5B3FA8; out[5] = 0xFF1D3C8F; out[6] = 0xFF0F5A8A;
         if (time == 0) out[4] = 0xFF6B2E4F;
         else if (time == 2) { out[4] = 0xFF5A3A6E; out[6] = 0xFF6B4A2A; }
         if (weather == 3) { out[0] = 0xFF081226; out[2] = 0xFF1A3560; out[3] = 0xFF1F3A4F; }

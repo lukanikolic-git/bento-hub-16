@@ -6,7 +6,7 @@ FOKUS tajmer, a tablet je i daljinski za muziku na PC-u (Spotify, YouTube, lokal
 > Ciljni uređaj: **CMX Aquila 080-0508**, Android 4.1.1 (API 16), 1024×768, 512 MB RAM, **bez Bluetooth-a**.
 > Ceo projekat (kod, build, testovi na uređaju) radi developer; korisnik ne piše kod.
 
-![status](https://img.shields.io/badge/faza%201-zavr%C5%A1ena-brightgreen) ![v060](https://img.shields.io/badge/v0.6.0-Liquid%20Glass%20%C2%B7%20test%20na%20ure%C4%91aju-orange) ![api](https://img.shields.io/badge/minSdk-16-blue) ![ram](https://img.shields.io/badge/RAM-~11.5%20MB%20PSS-brightgreen)
+![status](https://img.shields.io/badge/faza%201-zavr%C5%A1ena-brightgreen) ![v061](https://img.shields.io/badge/v0.6.1-Liquid%20Glass%20%C2%B7%20Inter%20%C2%B7%20test-orange) ![api](https://img.shields.io/badge/minSdk-16-blue) ![ram](https://img.shields.io/badge/RAM-~11.5%20MB%20PSS-brightgreen)
 
 ---
 
@@ -148,6 +148,7 @@ Ključ `bento.jks` **nije u repou** — bez istog ključa `adb install -r` ne mo
 
 ## Dnevnik promena
 - **docs** — Tehnička specifikacija po arc42 šablonu (ISO/IEC/IEEE 42010): [srpski](docs/BentoHub16_Tehnicka_Specifikacija_SR.md) · [English](docs/BentoHub16_Technical_Specification_EN.md).
+- **0.6.1** — Apple izgled: sistemske boje iOS/macOS 26 (label, secondary, #007AFF / #0A84FF, zelena, crvena), bistrije staklo i beli dvostruki rub, neutralno sivo tamno staklo, Tahoe pozadine (svetlo nebo-plava sa lavandom; tamno teget-ljubičasta). **Fontovi** (Podešavanja → Font): **Inter** (podrazumevano, najbliži Apple SF Pro; Inter Display za sat i velike brojeve), Manrope, **JetBrains Mono NFM**; svi smanjeni na srpsku latinicu, cifre iste širine, OFL licence u `assets/fonts`. **Čuvar ekrana** u stilu teme (Liquid fluid + staklena kapsula, Rustic drvo, ćilibar noću) i izbor Noću / Uvek / Isključen. Ikonice tanje (SF Symbols „regular"). `preview_font` za snimke. Test v0.6.0: 0 rušenja, 13,6 MB PSS, 3 % CPU.
 - **0.6.0** — Liquid Glass (Light + Dark + Night Amber, Rustic ostaje): `GlassBackdrop` (sharp 256×192 + frost 64×64 ≈ 104 KB, bez ručnog `recycle()`), `LiquidGlassDrawable` (senka, frost `BitmapShader` sa lupom 1,08×, telo + meniskus u jednom gradijentu, rub 1 px na centrima piksela, kosina; prekidač `USE_SHADER_FROST`), „kap" tab sa odvojenim ivicama (240 ms), kapsule-trake u istoj visini kao v0.5, Control Center klizači, `TightText` sat u SemiBold-u, Tema/Izgled u Podešavanjima, `preview_mode` za snimke (bez upisa), novi ključevi `theme`/`appearance`/`night_amber_clock`, uklonjen `PlaceholderScreen`, `Faza6_Test.bat`. Rollback: lokalna oznaka `pre-v0.6.0-v0.5.1` (= v0.5.4).
 - **0.5.4** — Test v0.5.3 na uređaju: budilnik, dnevna beleška, rokovi, FOKUS statistika i vault rade; tablet 12,8 MB PSS, bridge 23,4 MB (cilj ≤ 30). Ispravke: plejer na posebnoj niti (Amlogic `AmSuperPlayer` ume da blokira 20+ s pa UI nikad ne čeka), trouglovi u donjoj traci uspravno (softverski sloj), FOKUS kartica uspravno staje cela; test daje 17 s po stanici.
 - **bezbednost** — Prvi commit je greškom imao email `<wrong-email>`, pa je GitHub prikazivao tuđi nalog među Contributors (bez ikakvog pristupa). Istorija je ispravljena (svi commit-i na `lukanikolic-git`), a hook-ovi u `tools/git-hooks` od sada blokiraju commit/push sa bilo kojim drugim emailom.

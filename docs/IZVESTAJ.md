@@ -1,6 +1,6 @@
 # Bento Hub 16: izveštaj o stanju
 
-*Stanje: 21. decembar 2026. · verzija **v0.6.0** · repo: https://github.com/lukanikolic-git/bento-hub-16*
+*Stanje: 21. decembar 2026. · verzija **v0.6.1** · repo: https://github.com/lukanikolic-git/bento-hub-16*
 *Tehnički detalji: [specifikacija (srpski)](BentoHub16_Tehnicka_Specifikacija_SR.md) · [English](BentoHub16_Technical_Specification_EN.md)*
 
 ## 1. Rezime
@@ -11,7 +11,8 @@
 | v0.5.0–0.5.2: Rustic Glass, rotacija, 32 radio stanice, baterija u traci | ✅ test prošao |
 | v0.5.3: budilnik, dnevna beleška jednim dodirom, Google Kalendar, rokovi, FOKUS nedelja | ✅ test prošao (kalendar čeka tvoj ICS link) |
 | **v0.5.4**: plejer na posebnoj niti, ikonice i FOKUS uspravno | 🟡 ide u sledeći test zajedno sa v0.6.0 |
-| **Faza 6 (v0.6.0): Liquid Glass** (Light + Dark + Night Amber, Rustic ostaje) | 🟡 napisano, build OK, čeka `Faza6_Test.bat` |
+| Faza 6 (v0.6.0): Liquid Glass (Light + Dark + Night Amber, Rustic ostaje) | ✅ test prošao (0 rušenja, 13,6 MB PSS) |
+| **v0.6.1**: Apple boje, Inter / Manrope / JetBrains Mono NFM, čuvar ekrana u stilu teme | 🟡 čeka `Faza6_Test.bat` |
 
 ## 2. Izmereno (v0.5.2, tablet CMX Aquila)
 | Stavka | Vrednost |
@@ -51,5 +52,11 @@
 | Izbor | Podešavanja → Tema (Liquid / Rustic) i Izgled (Auto / Svetli / Tamni); Auto: dan svetlo, noć tamno, spavanje (22–06) ćilibar |
 | Bezbednost podataka | `install -r`, isti ključ, stari ključevi u prefs netaknuti; novi: `theme`, `appearance`, `night_amber_clock` |
 
-## 6. Bezbednost
+## 6. Čuvar ekrana (screensaver): kako radi
+1. Kad tablet 90 s niko ne dira, aplikacija se sama vrati na HUB.
+2. Ako je u Podešavanjima „Čuvar: Noću" (podrazumevano) i noć je (senzor svetla, zalazak ili ručni noćni režim), preko ekrana se pali veliki sat. „Uvek" ga pali i danju, „Isključen" nikad.
+3. Noću je sat ćilibarni na crnom (ekran 8 % svetline, bez plave i bele svetlosti). Danju je u stilu teme: Liquid fluid pozadina + staklena kapsula sa vremenom i „Sledeće", Rustic drvo; svetlina 35 %.
+4. Sadržaj se pomera par piksela svakog minuta (zaštita ekrana). Dodir bilo gde ga gasi.
+
+## 7. Bezbednost
 `config.json` (Gmail lozinka, kalendar link) je samo na tvom PC-u, nije u git-u i ne loguje se. Bridge prima samo zahteve iz kućne mreže. Ključ za potpisivanje se ne menja, pa `adb install -r` čuva podatke aplikacije.

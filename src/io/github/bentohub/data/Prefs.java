@@ -18,6 +18,10 @@ public final class Prefs {
     public static final String APPEARANCE = "appearance";
     /** v0.6.0: noću u vreme spavanja ćilibarni noćni prikaz (podrazumevano uključeno). */
     public static final String NIGHT_AMBER_CLOCK = "night_amber_clock";
+    /** v0.6.1: "inter" (SF stil, podrazumevano) | "manrope" | "jetbrains". */
+    public static final String FONT = "font";
+    /** v0.6.1: čuvar ekrana posle 90 s: "night" (podrazumevano, kao do sada) | "always" | "off". */
+    public static final String SCREENSAVER = "screensaver";
 
     private final SharedPreferences sp;
 
@@ -56,6 +60,14 @@ public final class Prefs {
 
     public void setString(String key, String v) {
         sp.edit().putString(key, v).apply();
+    }
+
+    public String font() {
+        return sp.getString(FONT, "inter");
+    }
+
+    public String screensaver() {
+        return sp.getString(SCREENSAVER, "night");
     }
 
     public boolean amberClock() {

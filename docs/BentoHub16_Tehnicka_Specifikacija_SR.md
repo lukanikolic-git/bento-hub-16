@@ -3,8 +3,8 @@
 | Polje | Vrednost |
 |---|---|
 | Oznaka dokumenta | BH16-TS-001-SR |
-| Verzija dokumenta | 1.2 |
-| Verzija softvera | 0.6.0 (versionCode 13) |
+| Verzija dokumenta | 1.3 |
+| Verzija softvera | 0.6.1 (versionCode 14) |
 | Datum | 21. decembar 2026. |
 | Status | Važeći; v0.5.1 čeka potvrdu na uređaju |
 | korisnik | lukanikolic-git |
@@ -241,7 +241,9 @@ Faktor se računa iz stvarne veličine korena prikaza.
 - **Teksture (`GlassBackdrop`, ~104 KB):** `sharp` 256×192 (uspravno 192×256) RGB_565: vertikalna osnova + 5 orbova (t = 1 − d²/r²), Bayer 4×4 dither; `frost` 64×64: prosek blokova, 2× box blur, vibrancy 1,32. Prave se samo pri promeni (tema/izgled, orijentacija, doba dana, vreme iz keša); pikseli se prepisuju u isti bitmap, bez `recycle()`.
 - **Kartica (`LiquidGlassDrawable`):** 1) senka nadole (samo glavne kartice i Z2 trake), 2) frost `BitmapShader` mapiran na položaj kartice + lupa 1,08×, 3) telo + meniskus u jednom 4-stop gradijentu (Z1 / gusta lista / Z2), 4) rub 1 px na centrima piksela sa dijagonalnim dvostrukim odsjajem; kosina 1 px na glavnim karticama. Prekidač `USE_SHADER_FROST`.
 - **Trake i kontrole:** kapsule unutar iste visine kao v0.5; „kap" ispod aktivnog taba (odvojene ivice, 240 ms, odmah na mesto posle rotacije); klizači kao kapsule (bez `clipPath`); pritisak = spuštanje 1 px.
-- **Pregled bez upisa:** `preview_mode light|dark|night|rustic|off` za snimke ekrana.
+- **Pregled bez upisa:** `preview_mode light|dark|night|rustic|off` i `preview_font` za snimke ekrana.
+- **v0.6.1 boje i fontovi:** Apple sistemske boje (svetlo: label `#1C1C1E`, plava `#007AFF`, zelena `#34C759`, crvena `#FF3B30`; tamno: label `#FFFFFF`, secondary `#AEAEB2`, plava `#0A84FF`, zelena `#30D158`), neutralno staklo, Tahoe pozadine. Fontovi: Inter (najbliži SF Pro; Inter Display za brojeve), Manrope, JetBrains Mono NFM — subset Latin + Latin Ext-A, tabularne cifre, OFL.
+- **Čuvar ekrana:** posle 90 s; `screensaver` = night | always | off; ćilibar na crnom noću, inače u stilu teme (deli bitmap-e pozadine).
 
 ### 8.3 Performanse crtanja
 Nula alokacija u `onDraw`; putanje ikonica se grade u `onSizeChanged` u pikselima; bez `canvas.scale`
@@ -354,6 +356,7 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.5.3 | Budilnik, dnevna beleška jednim dodirom, Google Kalendar, rokovi, FOKUS statistika; ispravke ikonica uspravno |
 | 0.5.4 | Plejer na posebnoj niti (Amlogic AmSuperPlayer blokira), ikonice donje trake i FOKUS uspravno |
 | 0.6.0 | Liquid Glass: Light + Dark + Night Amber, Rustic ostaje; frost `BitmapShader`, „kap" tab, Control Center klizači, Tema/Izgled |
+| 0.6.1 | Apple boje, fontovi Inter / Manrope / JetBrains Mono NFM, čuvar ekrana u stilu teme |
 
 ## Dodatak B: Istorija dokumenta
 
@@ -362,3 +365,4 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 1.0 | 2026-12-21 | Prva verzija po arc42 šablonu (zamenjuje `KAKO_JE_NAPRAVLJENO.md`) |
 | 1.1 | 2026-12-21 | v0.5.3: FR-11–FR-14, kalendar, budilnik, RAM cilj bridge-a 30 MB |
 | 1.2 | 2026-12-21 | v0.6.0: Liquid Glass (8.2a), ADR-10, uklonjen `PlaceholderScreen` |
+| 1.3 | 2026-12-21 | v0.6.1: Apple boje, fontovi, čuvar ekrana |

@@ -1,5 +1,5 @@
 @echo off
-rem Bento Hub 16 v0.6.0 - BRZ vizuelni test Liquid Glass (Light + Dark + Night Amber + Rustic), oko 2-3 minuta.
+rem Bento Hub 16 v0.6.1 - BRZ vizuelni test Liquid Glass (Light + Dark + Night Amber + Rustic), oko 2-3 minuta.
 rem Ne dira BentoBridge i ne testira radio. Ne upisuje nista u podesavanja aplikacije (preview_mode).
 rem Na kraju vraca rotaciju tableta kako je bila. Rezultati: folder out6.
 if /i not "%~1"=="run" (
@@ -17,7 +17,7 @@ set "PKG=io.github.bentohub"
 set "ACT=io.github.bentohub/.ui.MainActivity"
 echo [Faza6] %date% %time% > "%LOG%"
 echo.
-echo  Bento Hub 16 v0.6.0 - Liquid Glass test (~3 min). Ne diraj tablet.
+echo  Bento Hub 16 v0.6.1 - Liquid Glass test (~4 min). Ne diraj tablet.
 echo.
 
 echo [1/7] adb + Wi-Fi ADB...
@@ -149,7 +149,25 @@ call :shot R_rustic_hub
 call :am --es preview_mode light --ez briefing true
 call :wait 4
 call :shot B_brifing
-call :am --ez briefing false --es preview_mode off --es screen hub --ez heap true
+echo     cuvar ekrana (svetli, tamni) i fontovi (Manrope, JetBrains Mono NFM)...
+call :am --ez briefing false --es preview_mode light --ez nightclock true
+call :wait 5
+call :shot S_cuvar_svetli
+call :am --ez nightclock false --es preview_mode dark
+call :wait 4
+call :am --ez nightclock true
+call :wait 5
+call :shot S_cuvar_tamni
+call :am --ez nightclock false --es preview_font manrope --es preview_mode light --es screen hub
+call :wait 6
+call :shot F_manrope_hub
+call :am --es preview_font jetbrains --es preview_mode light --es screen hub
+call :wait 6
+call :shot F_jetbrains_hub
+call :am --es preview_font off --es preview_mode light --es screen settings
+call :wait 5
+call :shot F_inter_podesavanja
+call :am --ez briefing false --es preview_font off --es preview_mode off --es screen hub --ez heap true
 call :wait 4
 "%ADB%" !SEL! shell dumpsys meminfo %PKG% > "%OUT%\meminfo_end.txt" 2>&1
 "%ADB%" !SEL! shell dumpsys gfxinfo %PKG% > "%OUT%\gfxinfo.txt" 2>&1

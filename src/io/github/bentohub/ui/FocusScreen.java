@@ -58,7 +58,7 @@ public class FocusScreen extends LinearLayout {
         TextView lbl = Ui.text(c, "FOKUS", 13, p.textFaint, Ui.BOLD);
         lbl.setGravity(Gravity.CENTER);
         center.addView(lbl, Ui.lp(Ui.MATCH, Ui.WRAP));
-        time = new TightText(c, Ui.s(92), p.text, p.liquid ? Ui.MEDIUM : Ui.LIGHT);
+        time = new TightText(c, Ui.s(92), p.text, p.liquid ? Ui.DISPLAY : Ui.LIGHT);
         time.setGravity(Gravity.CENTER_HORIZONTAL);
         center.addView(time, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(14), 0, Ui.s(14)));
         status = Ui.text(c, "", 15, p.textDim, Ui.MEDIUM);

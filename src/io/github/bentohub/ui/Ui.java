@@ -26,6 +26,9 @@ public final class Ui {
     public static float density = 1f;
     public static boolean portrait;
     public static Typeface LIGHT, REGULAR, MEDIUM, BOLD;
+    /** Veliki brojevi (sat, temperatura, FOKUS): Inter Display = najbliže SF Pro Display. */
+    public static Typeface DISPLAY;
+    private static String family;
 
     private Ui() { }
 
@@ -49,12 +52,40 @@ public final class Ui {
         density = dm.density;
         densityDpi = dm.densityDpi;
         setSize(p.x, p.y);
-        if (LIGHT == null) {
+        if (LIGHT == null) setFont(a, "inter");
+    }
+
+    /**
+     * Porodica fonta: "inter" (SF stil, podrazumevano), "manrope", "jetbrains" (JetBrains Mono NFM).
+     * Učitava se samo izabrana porodica (~165 KB u memoriji), stari Typeface oslobađa GC.
+     */
+    public static void setFont(Context a, String f) {
+        if (f == null) f = "inter";
+        if (f.equals(family) && LIGHT != null) return;
+        family = f;
+        if ("manrope".equals(f)) {
             LIGHT = load(a, "Manrope-Light.ttf", "sans-serif-light");
             REGULAR = load(a, "Manrope-Regular.ttf", "sans-serif");
             MEDIUM = load(a, "Manrope-SemiBold.ttf", "sans-serif");
             BOLD = load(a, "Manrope-Bold.ttf", "sans-serif");
+            DISPLAY = MEDIUM;
+        } else if ("jetbrains".equals(f)) {
+            LIGHT = load(a, "JetBrainsMonoNFM-Light.ttf", "monospace");
+            REGULAR = load(a, "JetBrainsMonoNFM-Regular.ttf", "monospace");
+            MEDIUM = load(a, "JetBrainsMonoNFM-SemiBold.ttf", "monospace");
+            BOLD = load(a, "JetBrainsMonoNFM-Bold.ttf", "monospace");
+            DISPLAY = MEDIUM;
+        } else {
+            LIGHT = load(a, "Inter-Light.ttf", "sans-serif-light");
+            REGULAR = load(a, "Inter-Regular.ttf", "sans-serif");
+            MEDIUM = load(a, "Inter-SemiBold.ttf", "sans-serif");
+            BOLD = load(a, "Inter-Bold.ttf", "sans-serif");
+            DISPLAY = load(a, "InterDisplay-SemiBold.ttf", "sans-serif");
         }
+    }
+
+    public static String fontLabel(String f) {
+        return "manrope".equals(f) ? "Manrope" : ("jetbrains".equals(f) ? "JetBrains Mono NFM" : "Inter (SF stil)");
     }
 
     private static Typeface load(Context c, String file, String fallback) {

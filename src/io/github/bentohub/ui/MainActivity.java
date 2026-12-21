@@ -174,14 +174,25 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         return Palette.select(prefs.theme(), prefs.appearance(), n, prefs.amberClock(), hour);
     }
 
+    /** Ćilibar na crnom (spavaća soba) noću; inače čuvar ekrana u stilu teme. */
+    private boolean amberSaver() {
+        if ("night".equals(previewMode)) return true;
+        if (previewMode != null) return false;
+        return pal != null && pal.night && (!pal.liquid || prefs.amberClock());
+    }
+
     /** Tema ili izgled su promenjeni u Podešavanjima: nova paleta, isti podaci. */
     public void onAppearanceChanged() {
         buildUi();
         show(SETTINGS);
     }
 
+    /** Samo za snimke: font bez upisa u prefs (inter | manrope | jetbrains). */
+    private String previewFont;
+
     private void buildUi() {
         pal = choosePalette();
+        Ui.setFont(this, previewFont != null ? previewFont : prefs.font());
         if (notes != null) notes.hideKeyboard();
         FrameLayout root = new FrameLayout(this) {
             @Override
@@ -262,7 +273,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         shell.addView(audioBar, Ui.lpm(Ui.MATCH, Ui.s(72), Ui.s(16), 0, Ui.s(16), Ui.s(14)));
         root.addView(shell, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
 
-        nightClock = new NightClockView(this);
+        nightClock = new NightClockView(this, pal, amberSaver());
         nightClock.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -372,6 +383,11 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     /** Test/automatizacija (adb am start ... --es/--ez). */
     private void handleIntent(Intent i) {
         if (i == null) return;
+        if (i.hasExtra("preview_font")) { // snimci ekrana: font bez upisa u SharedPreferences
+            String pf = i.getStringExtra("preview_font");
+            previewFont = pf == null || pf.length() == 0 || "off".equals(pf) ? null : pf;
+            if (!i.hasExtra("preview_mode")) buildUi();
+        }
         if (i.hasExtra("preview_mode")) { // snimci ekrana: bez upisa u SharedPreferences
             String pm = i.getStringExtra("preview_mode");
             previewMode = pm == null || pm.length() == 0 || "off".equals(pm) ? null : pm;
@@ -643,7 +659,8 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
 
     private void applyBrightness() {
         WindowManager.LayoutParams lp = getWindow().getAttributes();
-        lp.screenBrightness = clockShown ? 0.08f : (pal != null && pal.night ? 0.2f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE);
+        lp.screenBrightness = clockShown ? (amberSaver() ? 0.08f : 0.35f)
+                : (pal != null && pal.night ? 0.2f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE);
         getWindow().setAttributes(lp);
     }
 
@@ -833,6 +850,8 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     public void onIdleReturn() {
         Log.i(TAG, "idle 90s -> HUB");
         if (current != HUB) show(HUB);
-        if (night.mode() != NightController.MANUAL && night.isNight()) showNightClock();
+        String ss = prefs.screensaver();
+        boolean isNight = (night.mode() != NightController.MANUAL && night.isNight()) || prefs.night();
+        if ("always".equals(ss) || ("night".equals(ss) && isNight)) showNightClock();
     }
 }

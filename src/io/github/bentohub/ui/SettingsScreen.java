@@ -210,7 +210,35 @@ public class SettingsScreen extends LinearLayout {
         LinearLayout.LayoutParams lp = Ui.lpw(0, Ui.s(40), 1f);
         lp.leftMargin = Ui.s(10);
         r.addView(look, lp);
-        parent.addView(r, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(14)));
+        parent.addView(r, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(8)));
+
+        // Font (Inter = najbliže Apple SF Pro; Manrope; JetBrains Mono NFM) i čuvar ekrana (Noću / Uvek / Isključen)
+        LinearLayout r2 = Ui.row(c);
+        String f = prefs.font();
+        final String nf = "inter".equals(f) ? "manrope" : ("manrope".equals(f) ? "jetbrains" : "inter");
+        TextView font = chip(c, "Font: " + Ui.fontLabel(f));
+        font.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                prefs.setString(Prefs.FONT, nf);
+                ((MainActivity) getContext()).onAppearanceChanged();
+            }
+        });
+        r2.addView(font, Ui.lpw(0, Ui.s(40), 1.25f));
+        String ss = prefs.screensaver();
+        final String nss = "night".equals(ss) ? "always" : ("always".equals(ss) ? "off" : "night");
+        final TextView saver = chip(c, "Čuvar: " + ("always".equals(ss) ? "Uvek" : ("off".equals(ss) ? "Isključen" : "Noću")));
+        saver.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                prefs.setString(Prefs.SCREENSAVER, nss);
+                ((MainActivity) getContext()).onAppearanceChanged();
+            }
+        });
+        LinearLayout.LayoutParams lp2 = Ui.lpw(0, Ui.s(40), 1f);
+        lp2.leftMargin = Ui.s(10);
+        r2.addView(saver, lp2);
+        parent.addView(r2, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(14)));
     }
 
     private TextView chip(Context c, String text) {

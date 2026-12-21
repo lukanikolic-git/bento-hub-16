@@ -58,7 +58,7 @@ public class HubScreen extends LinearLayout {
         head.addView(Ui.text(c, "CET", 12.5f, p.textFaint, Ui.BOLD));
         clock.addView(head, Ui.lp(Ui.MATCH, Ui.WRAP));
         Ui.flexV(clock);
-        time = new TightText(c, Ui.s(140), p.text, p.liquid ? Ui.MEDIUM : Ui.LIGHT); // Liquid: SF Pro Display utisak
+        time = new TightText(c, Ui.s(140), p.text, p.liquid ? Ui.DISPLAY : Ui.LIGHT); // Liquid: SF Pro Display utisak
         clock.addView(time, Ui.lp(Ui.MATCH, Ui.WRAP));
         date = Ui.text(c, "", 24, p.textDim, Ui.MEDIUM);
         clock.addView(date, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(4), Ui.s(16), 0, 0));
@@ -86,7 +86,7 @@ public class HubScreen extends LinearLayout {
         weather.addView(wh, Ui.lp(Ui.MATCH, Ui.WRAP));
         Ui.flexV(weather);
         LinearLayout tw = Ui.row(c);
-        temp = new TightText(c, Ui.s(96), p.text, p.liquid ? Ui.MEDIUM : Ui.LIGHT);
+        temp = new TightText(c, Ui.s(96), p.text, p.liquid ? Ui.DISPLAY : Ui.LIGHT);
         tw.addView(temp, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(18), 0));
         LinearLayout tc = Ui.col(c);
         cond = Ui.text(c, "", 18, p.textDim, Ui.MEDIUM);

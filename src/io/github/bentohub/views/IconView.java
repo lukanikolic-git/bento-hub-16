@@ -83,7 +83,7 @@ public class IconView extends View {
         k = u / 24f;
         ox = pl + (aw - u) / 2f;
         oy = pt + (ah - u) / 2f;
-        st.setStrokeWidth(Math.max(1.3f, 1.8f * k));
+        st.setStrokeWidth(Math.max(1.3f, 1.7f * k)); // SF Symbols „regular" debljina
         rebuild();
     }
 

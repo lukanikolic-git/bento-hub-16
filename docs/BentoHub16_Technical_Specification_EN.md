@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Document ID | BH16-TS-001-EN |
-| Document version | 1.2 |
-| Software version | 0.6.0 (versionCode 13) |
+| Document version | 1.3 |
+| Software version | 0.6.1 (versionCode 14) |
 | Date | 21 December 2026 |
 | Status | Current; v0.5.1 awaiting on-device confirmation |
 | Author | developer (developer): all code, build, tests and documentation |
@@ -239,7 +239,9 @@ The factor comes from the real size of the root view.
 - **Textures (`GlassBackdrop`, ~104 KB):** `sharp` 256×192 (portrait 192×256) RGB_565: vertical base + 5 orbs (t = 1 − d²/r²), Bayer 4×4 dither; `frost` 64×64: block average, 2× box blur, vibrancy 1.32. Rebuilt only on change; pixels rewritten into the same bitmap, no `recycle()`.
 - **Card (`LiquidGlassDrawable`):** 1) downward shadow (hero cards and Z2 bars only), 2) frost `BitmapShader` mapped to the card position + 1.08× lens, 3) body + meniscus in one 4-stop gradient, 4) 1 px rim on pixel centres with a diagonal dual specular; 1 px bevel on hero cards. Switch `USE_SHADER_FROST`.
 - **Bars and controls:** capsules within the v0.5 height; "droplet" under the active tab (independent edges, 240 ms, snaps on rotation); capsule sliders (no `clipPath`); press = 1 px settle.
-- **Read-only preview:** `preview_mode light|dark|night|rustic|off` for screenshots.
+- **Read-only preview:** `preview_mode light|dark|night|rustic|off` and `preview_font` for screenshots.
+- **v0.6.1 colours and fonts:** Apple system colours (light: label `#1C1C1E`, blue `#007AFF`, green `#34C759`, red `#FF3B30`; dark: label `#FFFFFF`, secondary `#AEAEB2`, blue `#0A84FF`, green `#30D158`), neutral glass, Tahoe wallpapers. Fonts: Inter (closest to SF Pro; Inter Display for numerals), Manrope, JetBrains Mono NFM — Latin + Latin Ext-A subset, tabular digits, OFL.
+- **Screensaver:** after 90 s; `screensaver` = night | always | off; amber on black at night, otherwise theme-matched (shares the backdrop bitmaps).
 
 ### 8.3 Drawing performance
 Zero allocations in `onDraw`; icon paths are built in `onSizeChanged` in pixel space; no `canvas.scale`
@@ -352,6 +354,7 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.5.3 | Alarm, one-tap daily note, Google Calendar, deadlines, FOCUS statistics; portrait icon fixes |
 | 0.5.4 | Player on a worker thread (Amlogic AmSuperPlayer blocks), bottom-bar icons and FOCUS in portrait |
 | 0.6.0 | Liquid Glass: Light + Dark + Night Amber, Rustic kept; frost `BitmapShader`, droplet tab, Control Center sliders, Theme/Appearance |
+| 0.6.1 | Apple colours, fonts Inter / Manrope / JetBrains Mono NFM, theme-matched screensaver |
 
 ## Appendix B: Document history
 
@@ -360,3 +363,4 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 1.0 | 2026-12-21 | First version using the arc42 template (replaces `KAKO_JE_NAPRAVLJENO.md`) |
 | 1.1 | 2026-12-21 | v0.5.3: FR-11–FR-14, calendar, alarm, bridge RAM target 30 MB |
 | 1.2 | 2026-12-21 | v0.6.0: Liquid Glass (8.2a), ADR-10, `PlaceholderScreen` removed |
+| 1.3 | 2026-12-21 | v0.6.1: Apple colours, fonts, screensaver |
