@@ -1,6 +1,6 @@
 # Bento Hub 16: izveštaj o stanju
 
-*Stanje: 21. decembar 2026. · verzija **v0.7.1** · repo: https://github.com/lukanikolic-git/bento-hub-16*
+*Stanje: 21. decembar 2026. · verzija **v0.8.0** · repo: https://github.com/lukanikolic-git/bento-hub-16*
 *Tehnički detalji: [specifikacija (srpski)](BentoHub16_Tehnicka_Specifikacija_SR.md) · [English](BentoHub16_Technical_Specification_EN.md)*
 
 ## 1. Rezime
@@ -17,7 +17,8 @@
 | Pun ekran (sakrivanje Android trake) | ❌ nije moguće: tablet nema root; traka ostaje zatamnjena |
 | v0.6.4: tanji klizači, plava ispuna u svetlom izgledu | ✅ u v0.7.0 |
 | v0.7.0: Bento Glass (Alabaster + Graphite, 3 nivoa površina, mirna navigacija, preuređena Podešavanja) | ✅ testirano; primedbe: tačkasta pozadina, razmaci, drvo |
-| **v0.7.1**: glatka 32-bitna pozadina, jedna skala razmaka (16/20), Mocha umesto drveta | 🟡 čeka `Faza6_Test.bat` |
+| v0.7.1: glatka 32-bitna pozadina, jedna skala razmaka (16/20), Mocha umesto drveta | ✅ testirano (17 MB, 2 % CPU, 0 padova) |
+| **v0.8.0**: Tokyo Night (i3/Wayland, živa pozadina, Hyprland prelaz) + budilnik sa 4 ugrađena tona, Odloži/Ugasi | 🟡 čeka `Faza6_Test.bat` |
 
 ## 2. Izmereno (v0.5.2, tablet CMX Aquila)
 | Stavka | Vrednost |

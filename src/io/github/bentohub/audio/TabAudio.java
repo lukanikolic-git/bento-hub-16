@@ -57,6 +57,7 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
     private final SharedPreferences sp;
     private final Handler h = new Handler(Looper.getMainLooper());
     private final AmbientSynth ambient = new AmbientSynth();
+    private AlarmTone tone;
     private final List<Station> stations = new ArrayList<Station>();
     private final Random rnd = new Random();
     private List<File> tracks = new ArrayList<File>();
@@ -106,6 +107,7 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
         t.start();
         mpH = new Handler(t.getLooper());
         app = c;
+        tone = new AlarmTone(c);
         sp = c.getSharedPreferences("bento", Context.MODE_PRIVATE);
         shuffle = sp.getBoolean("tab_shuffle", false);
         loadStations();
@@ -332,12 +334,15 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
             st.dead = true;
             st.alt = 0;
             Log.w(TAG, "radio dead " + st.name);
-            if (alarm) { // budilnik ne sme da ćuti: rezerva je kiša
-                Log.i(TAG, "budilnik: stanica ne radi, palim kišu");
+            if (alarm) { // budilnik ne sme da ćuti: rezerva je ugrađeni ton (radi bez interneta i PC-a)
+                Log.i(TAG, "budilnik: stanica ne radi, palim ton");
                 playing = preparing = false;
                 release();
                 src = SRC_NONE;
-                setAmbient(0.6f, 0.15f, 0f);
+                raise(android.media.AudioManager.STREAM_ALARM);
+                tone.master = fade;
+                tone.start(0, 0);
+                notifyL();
                 return true;
             }
         }
@@ -349,6 +354,10 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
     }
 
     public void toggle() {
+        if (tone.isRunning()) { // plej/pauza dok zvoni ton = ugasi budilnik
+            dismissAlarm();
+            return;
+        }
         if (mp == null) {
             if (src == SRC_RADIO && radioIdx >= 0) playRadio(radioIdx);
             else if (!tracks.isEmpty()) playLocal(Math.max(idx, 0));
@@ -399,6 +408,7 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
     }
 
     public void stopAll() {
+        tone.stop(); // pre stopAlarm(): inače bi setFade(1) na trenutak pojačao ton
         stopAlarm();
         release();
         src = SRC_NONE;
@@ -463,9 +473,7 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
             long t = System.currentTimeMillis() - alarmStart;
             if (t >= ALARM_MAX_MS) {
                 Log.i(TAG, "budilnik: automatski stop posle 60 min");
-                stopAlarm();
-                stopAll();
-                ambientOff();
+                dismissAlarm();
                 return;
             }
             float f = Math.min(1f, 0.08f + 0.92f * t / ALARM_RAMP_MS);
@@ -474,26 +482,72 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
         }
     };
 
-    /** station ≥ 0 = radio stanica, -1 = kiša (ambijent). Jačina sistema se podiže na bar 60 %. */
+    private boolean raiseOk = true;
+
+    /** Jačina toka (muzika ili alarm) na bar 60 % — samo za pravo buđenje, test je ne dira. */
+    private void raise(int stream) {
+        if (!raiseOk) return;
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+            int want = (int) Math.ceil(am.getStreamMaxVolume(stream) * 0.6f);
+            if (am.getStreamVolume(stream) < want) am.setStreamVolume(stream, want, 0);
+        } catch (Exception ignored) {
+        }
+    }
+
+    /**
+     * station ≥ 0 = radio stanica, -1 = kiša (ambijent), ≤ -10 = ugrađeni ton (AlarmClock.TONE_BASE).
+     * Jačina sistema se podiže na bar 60 %; zvuk raste 8 % → 100 % za 2 min.
+     */
     public void startAlarm(int station, boolean raiseVolume) {
         stopAll();
         ambient.stop();
-        if (raiseVolume) try {
-            android.media.AudioManager am = (android.media.AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
-            int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
-            int want = (int) Math.ceil(max * 0.6f);
-            if (am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) < want)
-                am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, want, 0);
-        } catch (Exception ignored) {
-        }
+        raiseOk = raiseVolume;
         alarm = true;
         alarmStart = System.currentTimeMillis();
         setFade(0.08f);
-        if (station >= 0 && station < stations.size()) playRadio(station);
-        else setAmbient(0.6f, 0.15f, 0f);
+        if (io.github.bentohub.sys.AlarmClock.isTone(station)) {
+            raise(android.media.AudioManager.STREAM_ALARM);
+            tone.start(io.github.bentohub.sys.AlarmClock.toneIdx(station), 0);
+        } else if (station >= 0 && station < stations.size()) {
+            raise(android.media.AudioManager.STREAM_MUSIC);
+            playRadio(station);
+        } else {
+            raise(android.media.AudioManager.STREAM_MUSIC);
+            setAmbient(0.6f, 0.15f, 0f);
+        }
         h.removeCallbacks(alarmTick);
         h.post(alarmTick);
-        Log.i(TAG, "budilnik: start " + (station >= 0 && station < stations.size() ? stations.get(station).name : "kiša"));
+        Log.i(TAG, "budilnik: start " + (io.github.bentohub.sys.AlarmClock.isTone(station)
+                ? AlarmTone.IDS[io.github.bentohub.sys.AlarmClock.toneIdx(station)]
+                : (station >= 0 && station < stations.size() ? stations.get(station).name : "kiša")));
+    }
+
+    /** Da li budilnik trenutno zvoni (bilo kojim izvorom). */
+    public boolean ringing() {
+        return alarm || tone.isRunning();
+    }
+
+    /** Ugasi budilnik: tišina (ton, radio i kiša). */
+    public void dismissAlarm() {
+        boolean was = ringing();
+        stopAll();
+        ambientOff();
+        if (was) Log.i(TAG, "budilnik ugašen");
+        notifyL();
+    }
+
+    /** Odloži 9 min: tišina sada, novo buđenje preko AlarmManager-a. */
+    public void snoozeAlarm() {
+        dismissAlarm();
+        io.github.bentohub.sys.AlarmClock.snooze(app);
+    }
+
+    /** Proba tona iz Podešavanja (4 s, jačina alarma sistema; ne menja jačinu). */
+    public void previewTone(int idx) {
+        if (alarm) return;
+        tone.master = 0.8f;
+        tone.start(idx, 4000);
     }
 
     public void stopAlarm() {
@@ -529,6 +583,7 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
             }
         }
         ambient.master = f;
+        if (tone != null) tone.master = f;
     }
 
     // ------------------------------------------------------------ stanje za UI

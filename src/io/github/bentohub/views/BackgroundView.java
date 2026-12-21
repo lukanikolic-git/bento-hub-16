@@ -85,8 +85,63 @@ public class BackgroundView extends View {
             Bitmap sh = GlassBackdrop.sharp;
             if (sh != null) c.drawBitmap(sh, null, dst, bmp);
         }
+        if (pal != null && pal.tiling) drawAurora(c, w, h);
         c.drawRect(0, 0, w, h, glow);
         c.drawRect(0, 0, w, h, vig);
+    }
+
+    // ================================================================ Tokyo Night „aurora" (v0.8.0)
+    /**
+     * Tri meke mrlje (plava, ljubičasta, cijan) polako plove po tamnoj pozadini, kao animirani wallpaper na
+     * Hyprland/Sway rice-u. Mrlje su gotove 128×128 slike (jednom, ≈ 192 KB); u onDraw se samo pomeraju
+     * (sin putanje, bez alokacija), ~10 fps. Staje kad aplikacija nije u prvom planu ili radi čuvar ekrana.
+     */
+    private static Bitmap[] sBlobs;
+    private static final int[] BLOB = {0x7AA2F7, 0xBB9AF7, 0x7DCFFF};
+    private static final int[] BLOB_A = {0x66, 0x52, 0x40};
+    private static final float[] SX = {0.061f, 0.047f, 0.083f}, SY = {0.053f, 0.071f, 0.039f}, PH = {0.0f, 2.1f, 4.2f};
+    private final android.graphics.RectF blobR = new android.graphics.RectF();
+    private boolean animating;
+
+    public void setAnimating(boolean on) {
+        boolean a = on && pal != null && pal.tiling;
+        if (a == animating) return;
+        animating = a;
+        if (a) invalidate();
+    }
+
+    private static Bitmap[] blobs() {
+        if (sBlobs != null) return sBlobs;
+        int n = 128;
+        Bitmap[] out = new Bitmap[BLOB.length];
+        int[] px = new int[n * n];
+        for (int k = 0; k < BLOB.length; k++) {
+            for (int y = 0; y < n; y++) {
+                for (int x = 0; x < n; x++) {
+                    float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                    float t = 1f - (dx * dx + dy * dy);
+                    if (t < 0f) t = 0f;
+                    t = t * t * t;
+                    px[y * n + x] = ((int) (BLOB_A[k] * t) << 24) | BLOB[k];
+                }
+            }
+            out[k] = Bitmap.createBitmap(px, n, n, Bitmap.Config.ARGB_8888);
+        }
+        sBlobs = out;
+        return out;
+    }
+
+    private void drawAurora(Canvas c, int w, int h) {
+        Bitmap[] b = blobs();
+        float t = android.os.SystemClock.uptimeMillis() / 1000f;
+        float size = Math.max(w, h) * 0.8f;
+        for (int k = 0; k < b.length; k++) {
+            float cx = w * (0.5f + 0.40f * (float) Math.sin(t * SX[k] + PH[k]));
+            float cy = h * (0.5f + 0.36f * (float) Math.sin(t * SY[k] + PH[k] * 1.7f));
+            blobR.set(cx - size / 2f, cy - size / 2f, cx + size / 2f, cy + size / 2f);
+            c.drawBitmap(b[k], null, blobR, bmp);
+        }
+        if (animating) postInvalidateDelayed(100);
     }
 
     // ================================================================ Liquid fluid (v0.6.0)

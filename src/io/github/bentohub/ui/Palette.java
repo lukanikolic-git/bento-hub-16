@@ -21,6 +21,8 @@ public final class Palette {
     public final boolean bento;
     /** Tamni UI (Liquid Dark, Bento Graphite, Night Amber). */
     public final boolean darkUi;
+    /** Tokyo Night (v0.8.0): i3/Wayland stil — oštri prozori, razmaci 8, fokus okvir, živa pozadina. */
+    public final boolean tiling;
 
     // Svetlo kroz prozor po satu (sjaj gore levo): jutro toplo, podne neutralno, veče ćilibar, noć skoro ništa.
     private static final int[] KH = {0, 5, 7, 10, 14, 18, 20, 24};
@@ -34,6 +36,7 @@ public final class Palette {
         this.liquid = lq != null;
         this.bento = lq != null && lq.mode >= MODE_BENTO_LIGHT;
         this.darkUi = lq != null && lq.mode != MODE_LIGHT && lq.mode != MODE_BENTO_LIGHT;
+        this.tiling = lq != null && lq.mode == MODE_TOKYO;
         this.night = night;
         this.text = text;
         this.textDim = textDim;
@@ -57,7 +60,7 @@ public final class Palette {
     }
 
     // ================================================================ Liquid Glass (v0.6.0)
-    public static final int MODE_LIGHT = 0, MODE_DARK = 1, MODE_AMBER = 2, MODE_BENTO_LIGHT = 3, MODE_BENTO_DARK = 4, MODE_MOCHA = 5;
+    public static final int MODE_LIGHT = 0, MODE_DARK = 1, MODE_AMBER = 2, MODE_BENTO_LIGHT = 3, MODE_BENTO_DARK = 4, MODE_MOCHA = 5, MODE_TOKYO = 6;
 
     /** Bento Alabaster: topli kamen i mastilo (svetlo), akcent duboka žalfija, bez plave i ljubičaste. */
     public static Palette bentoAlabaster() {
@@ -101,6 +104,24 @@ public final class Palette {
                 0x22FFE8D0, 0xFFD08A5C, 0xFF1A120D, 0xFFD08A5C, 0x22D08A5C, 0x48000000);
         return new Palette(nightCtx, 0xFFF3E9DC, 0xFFC2B2A1, 0xFF8C7B6B, 0xFFD08A5C, 0xFF9DB48A, 0xFF1A120D,
                 0x12FFE8D0, 0x18FFE8D0, 0x12FFE8D0, 0x0CFFE8D0, 0xFFE07A5F, 0xFF9DB48A,
+                q.z1[0], q.z1[1], q.z1[3], 0, 0, 0, 0, q);
+    }
+
+    /**
+     * Tokyo Night (v0.8.0, folke/tokyonight „night"): bg #1A1B26, fg #C0CAF5, plava #7AA2F7, ljubičasta #BB9AF7,
+     * cijan #7DCFFF, zelena #9ECE6A, narandžasta #FF9E64, crvena #F7768E. Prozori kao u i3/Sway (bez stakla).
+     */
+    public static Palette tokyoNight(boolean nightCtx) {
+        Lq q = new Lq(MODE_TOKYO,
+                new int[]{0xEB1A1B26, 0xEB1A1B26, 0xEB1A1B26, 0xEB1A1B26},
+                new int[]{0xF01A1B26, 0xF01A1B26, 0xF01A1B26, 0xF01A1B26},
+                new int[]{0xEB16161E, 0xEB16161E, 0xEB16161E, 0xEB16161E},
+                new int[]{0xFF3B4261, 0xFF3B4261, 0xFF3B4261, 0xFF3B4261},
+                new int[]{0x00000000, 0x00000000},
+                0x00000000, 0xFF7AA2F7, 0x00000000, 0xFFC0CAF5, 0xFF565F89,
+                0xFF292E42, 0xFF7AA2F7, 0xFF1A1B26, 0xFF7DCFFF, 0x267DCFFF, 0x50000000);
+        return new Palette(nightCtx, 0xFFC0CAF5, 0xFFA9B1D6, 0xFF737AA2, 0xFF7AA2F7, 0xFF9ECE6A, 0xFF1A1B26,
+                0xE61A1B26, 0xFF292E42, 0xE61F2335, 0xFF24283B, 0xFFFF9E64, 0xFF9ECE6A,
                 q.z1[0], q.z1[1], q.z1[3], 0, 0, 0, 0, q);
     }
 
@@ -191,6 +212,10 @@ public final class Palette {
      * Auto: dan = Light; noć (senzor/zalazak) = Dark; noć + spavanje (22–06) + night_amber_clock = Night Amber.
      */
     public static Palette select(String theme, String appearance, boolean night, boolean amberClock, int hour) {
+        if ("tokyo".equals(theme)) { // uvek tamna; u vreme spavanja (ako je uključen) ćilibarni sat
+            boolean bed = hour >= 22 || hour < 6;
+            return night && amberClock && bed ? nightAmber() : tokyoNight(night);
+        }
         if ("rustic".equals(theme)) { // vrednost "rustic" u prefs ostaje; od v0.7.1 to je Mocha (bez drveta)
             boolean bed = hour >= 22 || hour < 6;
             return night && amberClock && bed ? nightAmber() : mocha(night);
@@ -218,6 +243,11 @@ public final class Palette {
         if (lq.mode == MODE_BENTO_LIGHT) { // topli kamen → lan/pesak → hladni alabaster, bez neona
             out[0] = 0xFFEFECE6; out[1] = 0xFFD8D3C9;
             out[2] = 0xFFF7F3EA; out[3] = 0xFFE4DFD5; out[4] = 0xFFEAE4D8; out[5] = 0xFFDDD8CF; out[6] = 0xFFF2EEE6;
+            return;
+        }
+        if (lq.mode == MODE_TOKYO) { // mirna tamna osnova; „aurora" mrlje crta BackgroundView animirano
+            out[0] = 0xFF1A1B26; out[1] = 0xFF13141C;
+            out[2] = 0xFF1F2335; out[3] = 0xFF16161E; out[4] = 0xFF1D1F2E; out[5] = 0xFF15161E; out[6] = 0xFF1B1C28;
             return;
         }
         if (lq.mode == MODE_MOCHA) { // espresso → tamni kakao, jedva primetno toplo svetlo
@@ -257,7 +287,7 @@ public final class Palette {
     public void background(int hour, int minute, int[] out) {
         if (lq != null) {
             out[0] = lq.mode == MODE_LIGHT ? 0x34FFFFFF : (lq.mode == MODE_DARK ? 0x14B8DCFF
-                    : (lq.mode == MODE_BENTO_LIGHT ? 0x26FFF6E6 : (lq.mode == MODE_BENTO_DARK ? 0x0EFFE2B0 : (lq.mode == MODE_MOCHA ? 0x12FFC890 : 0x0CF59E0B))));
+                    : (lq.mode == MODE_BENTO_LIGHT ? 0x26FFF6E6 : (lq.mode == MODE_BENTO_DARK ? 0x0EFFE2B0 : (lq.mode == MODE_MOCHA ? 0x12FFC890 : (lq.mode == MODE_TOKYO ? 0x00000000 : 0x0CF59E0B)))));
             out[1] = lq.vignette;
             return;
         }

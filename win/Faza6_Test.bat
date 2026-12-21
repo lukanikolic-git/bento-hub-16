@@ -1,5 +1,5 @@
 @echo off
-rem Bento Hub 16 v0.7.1 - BRZ vizuelni test Bento Glass (Alabaster + Graphite) + Mocha + Liquid + Night, oko 2-3 minuta.
+rem Bento Hub 16 v0.8.0 - BRZ vizuelni test Bento + Mocha + Liquid + Tokyo Night + budilnik, oko 2-3 minuta.
 rem Ne dira BentoBridge i ne testira radio. Ne upisuje nista u podesavanja aplikacije (preview_mode).
 rem Na kraju vraca rotaciju tableta kako je bila. Rezultati: folder out6.
 if /i not "%~1"=="run" (
@@ -17,7 +17,7 @@ set "PKG=io.github.bentohub"
 set "ACT=io.github.bentohub/.ui.MainActivity"
 echo [Faza6] %date% %time% > "%LOG%"
 echo.
-echo  Bento Hub 16 v0.7.1 - Bento/Mocha test (~4 min). Ne diraj tablet.
+echo  Bento Hub 16 v0.8.0 - test tema i budilnika (~4 min). Ne diraj tablet.
 echo.
 
 echo [1/7] adb + Wi-Fi ADB (ako Wi-Fi pukne, ukljuci USB kabl)...
@@ -137,7 +137,7 @@ call :am --es screen settings
 call :wait 3
 call :shot PG_podesavanja
 
-echo [5/7] Night Amber, Mocha, Liquid i brifing...
+echo [5/7] Night Amber, Mocha, Liquid, Tokyo Night, budilnik i brifing...
 echo STEP 5 >> "%LOG%"
 call :rot 0 1
 call :wait 5
@@ -150,6 +150,28 @@ call :shot M_mocha_hub
 call :am --es preview_mode light --es screen hub
 call :wait 5
 call :shot Q_liquid_hub
+echo     Tokyo Night (i3/Wayland stil, ziva pozadina) + CPU dok se animira...
+call :am --es preview_mode tokyo --es screen hub
+call :wait 6
+call :shot T_tokyo_hub
+"%ADB%" !SEL! shell top -n 1 -m 8 > "%OUT%\top_tokyo.txt" 2>&1
+call :am --es screen audio
+call :wait 3
+call :shot T_tokyo_audio
+call :am --es screen tasks
+call :wait 3
+call :shot T_tokyo_zadaci
+call :am --es screen settings
+call :wait 3
+call :shot T_tokyo_podesavanja
+echo     budilnik: ugradjeni ton (Digitalni bip) BEZ menjanja jacine, pa Ugasi...
+call :am --es screen hub --ez alarm true --ez alarmTest true --ei alarm_src -11
+call :wait 5
+call :shot A_budilnik_zvoni
+call :am --ez alarm_stop true
+call :wait 2
+call :am --ei tone_preview 0
+call :wait 5
 call :am --es preview_mode light --ez briefing true
 call :wait 4
 call :shot B_brifing
@@ -184,7 +206,7 @@ call :rot !AROT! 1
 echo [7/7] logcat + BentoBridge status (samo citanje)...
 echo STEP 7 >> "%LOG%"
 "%ADB%" !SEL! logcat -d -v time > "%OUT%\logcat_full.txt" 2>&1
-findstr /i /c:"BentoHub" /c:"FATAL" /c:"AndroidRuntime" /c:"recycled bitmap" /c:"OutOfMemory" /c:"OpenGLRenderer" "%OUT%\logcat_full.txt" > "%OUT%\logcat_app.txt"
+findstr /i /c:"BentoHub" /c:"FATAL" /c:"AndroidRuntime" /c:"recycled bitmap" /c:"OutOfMemory" /c:"OpenGLRenderer" /c:"alarm" "%OUT%\logcat_full.txt" > "%OUT%\logcat_app.txt"
 findstr /i /c:"FATAL" /c:"recycled bitmap" /c:"OutOfMemory" "%OUT%\logcat_full.txt" > "%OUT%\greske.txt"
 curl -s -m 3 http://127.0.0.1:47017/api/status > "%OUT%\bridge_status.txt" 2>&1
 echo DONE >> "%LOG%"

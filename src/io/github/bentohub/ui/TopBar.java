@@ -51,13 +51,14 @@ public class TopBar extends LinearLayout {
             int ih = Ui.s(62) - Ui.s(6) - Ui.s(2);
             setBackground(new android.graphics.drawable.InsetDrawable(Ui.glassBar(p, ih / 2), Ui.s(8), Ui.s(6), Ui.s(8), Ui.s(2)));
         }
-        setPadding(Ui.s(p.bento ? 16 : 20), Ui.s(8), Ui.s(p.bento ? 16 : 20), Ui.s(4)); // Bento: poravnato sa ivicom kartica
+        int hpad = Ui.s(p.tiling ? Ui.SP_S : (p.bento ? 16 : 20));
+        setPadding(hpad, Ui.s(8), hpad, Ui.s(4)); // Bento: poravnato sa ivicom kartica
 
         // Brend
         View dot = new View(c);
         dot.setBackground(Ui.round(p.accent, 0, 4));
         addView(dot, Ui.lpm(Ui.s(10), Ui.s(10), 0, 0, Ui.s(8), 0));
-        addView(Ui.text(c, "bento", 18, p.text, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(16), 0));
+        addView(Ui.text(c, p.tiling ? "[bento]" : "bento", 18, p.text, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(16), 0));
 
         // Tabovi u "pill" grupi
         group = new TabGroup(c);
@@ -78,7 +79,9 @@ public class TopBar extends LinearLayout {
                 tv.setPadding(Ui.s(12), Ui.s(8), Ui.s(12), Ui.s(8));
                 IconView ic = new IconView(c, TAB_ICONS[i], tabColor(i));
                 tv.addView(ic, Ui.lp(Ui.s(18), Ui.s(18)));
-                TextView t = Ui.text(c, TABS_LQ[i], 14, p.lq.inkInactive, Ui.MEDIUM);
+                // Tokyo Night: radni prostori kao u i3bar/waybar („1:hub")
+                TextView t = Ui.text(c, p.tiling ? (i + 1) + ":" + TABS_LQ[i].toLowerCase(java.util.Locale.ROOT) : TABS_LQ[i],
+                        14, p.lq.inkInactive, Ui.MEDIUM);
                 tv.addView(t, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(8), 0, 0, 0));
                 tv.setOnClickListener(click);
                 Ui.pressFx(tv);
@@ -148,7 +151,10 @@ public class TopBar extends LinearLayout {
             if (p.liquid) {
                 // aktivni: naziv i ikonica u boji taba na „kapi"; neaktivni: prigušena ikonica u boji + sivo mastilo
                 int col = tabColor(i);
-                if (p.bento) { // mirna navigacija: mastilo + podvlaka u akcentu, bez obojenih ikonica
+                if (p.tiling) { // i3bar: aktivni radni prostor = puna plava pozadina, tamno mastilo
+                    tabs[i].setTextColor(a ? p.onAccent : p.textFaint);
+                    tabIcons[i].setColor(a ? p.onAccent : p.textFaint);
+                } else if (p.bento) { // mirna navigacija: mastilo + podvlaka u akcentu, bez obojenih ikonica
                     tabs[i].setTextColor(a ? p.text : p.textFaint);
                     tabIcons[i].setColor(a ? p.accent : p.textFaint);
                 } else {
@@ -303,6 +309,11 @@ public class TopBar extends LinearLayout {
         protected void onDraw(Canvas c) {
             super.onDraw(c);
             if (!p.liquid || target < 0 || pr <= pl) return;
+            if (p.tiling) { // i3bar fokus: oštar pravougaonik koji klizi (Hyprland kriva)
+                rf.set(pl, getPaddingTop(), pr, getHeight() - getPaddingBottom());
+                c.drawRect(rf, pill);
+                return;
+            }
             if (p.bento) { // podvlaka 2 px ispod aktivnog taba (bez balona)
                 float inset = Ui.s(10);
                 rf.set(pl + inset, getHeight() - getPaddingBottom() - 3, pr - inset, getHeight() - getPaddingBottom() - 1);

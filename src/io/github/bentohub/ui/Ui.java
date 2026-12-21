@@ -154,7 +154,7 @@ public final class Ui {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.RECTANGLE);
         g.setColor(fill);
-        g.setCornerRadius(s(radius));
+        g.setCornerRadius(tiling ? 0 : s(radius));
         if (strokeColor != 0) g.setStroke(stroke(), strokeColor);
         return g;
     }
@@ -171,13 +171,24 @@ public final class Ui {
      * nivo 3 = bez okvira (tekst + linija od 1 px). Liquid/Rustic: hero je isto što i kartica.
      */
     public static Drawable hero(Palette p) {
+        if (p.tiling) return window(p, true);
         if (p.bento) return new io.github.bentohub.views.LiquidGlassDrawable(p, io.github.bentohub.views.LiquidGlassDrawable.Z1, s(18), true);
         return card(p);
     }
 
     /** Nivo 2 (Bento): ravna površina bez ruba i senke. */
     public static Drawable flat(Palette p) {
+        if (p.tiling) return window(p, false);
         return round(p.inner, 0, 16);
+    }
+
+    /** i3/Sway prozor: neprozirna površina, oštri uglovi; glavna zona ima fokus okvir 2 px u akcentu. */
+    public static Drawable window(Palette p, boolean focused) {
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.RECTANGLE);
+        g.setColor(focused ? p.lq.z1[0] : p.inner);
+        g.setStroke(focused ? Math.max(2, stroke() * 2) : stroke(), focused ? p.accent : p.lq.rim[0]);
+        return g;
     }
 
     /** Linija od 1 px (Bento razdelnik umesto kutija). */
@@ -225,6 +236,7 @@ public final class Ui {
     /** Z2 plutajuća traka (gornja/donja traka, brifing): kapsula iznad sadržaja; null u Rustic temi. */
     public static Drawable glassBar(Palette p, int radiusPx) {
         if (!p.liquid) return null;
+        if (p.tiling) return window(p, false);
         if (p.bento) return round(p.inner, p.cardStroke, 14); // mirna ravna traka sa linijom od 1 px
         return new io.github.bentohub.views.LiquidGlassDrawable(p, io.github.bentohub.views.LiquidGlassDrawable.Z2, radiusPx, true);
     }
@@ -271,21 +283,26 @@ public final class Ui {
      * Pravila: margina ekrana = razmak između kartica = 16; unutrašnji razmak svake kartice = 20;
      * naslov → sadržaj 12; redovi liste 8; ikonica → tekst 8 (mala) ili 12 (naslovna); nova sekcija 24.
      */
+    /** Tokyo Night / tiling: oštri uglovi (i3), razmaci 8 (i3-gaps). Postavlja MainActivity pre izgradnje UI-a. */
+    public static boolean tiling;
+
     public static final int SP_XS = 4, SP_S = 8, SP_M = 12, SP_L = 16, SP_CARD = 20, SP_XL = 24, SP_XXL = 32;
 
     /** Razmak između kartica/kolona (isti kao margina ekrana). */
     public static int gutter() {
-        return s(SP_L);
+        return s(tiling ? SP_S : SP_L);
     }
 
     /** Koren ekrana: margina 16 levo/desno/dole, 8 ispod gornje trake. */
     public static void padScreen(View v) {
-        v.setPadding(s(SP_L), s(SP_S), s(SP_L), s(SP_L));
+        int m = s(tiling ? SP_S : SP_L);
+        v.setPadding(m, s(SP_S), m, m);
     }
 
     /** Unutrašnji razmak kartice (svi nivoi, sve teme). */
     public static void padCard(View v) {
-        v.setPadding(s(SP_CARD), s(SP_CARD), s(SP_CARD), s(SP_CARD));
+        int c = s(tiling ? SP_L : SP_CARD);
+        v.setPadding(c, c, c, c);
     }
 
     public static LinearLayout.LayoutParams lp(int w, int h) {

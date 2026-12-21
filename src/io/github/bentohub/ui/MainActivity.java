@@ -174,6 +174,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         if ("rustic".equals(previewMode) || "mocha".equals(previewMode)) return Palette.mocha(false);
         if ("alabaster".equals(previewMode)) return Palette.bentoAlabaster();
         if ("graphite".equals(previewMode)) return Palette.bentoGraphite(false);
+        if ("tokyo".equals(previewMode)) return Palette.tokyoNight(false);
         return Palette.select(prefs.theme(), prefs.appearance(), n, prefs.amberClock(), hour);
     }
 
@@ -219,6 +220,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     private void buildUi() {
         pal = choosePalette();
         Ui.setFont(this, previewFont != null ? previewFont : prefs.font());
+        Ui.tiling = pal.tiling;
         if (notes != null) notes.hideKeyboard();
         FrameLayout root = new FrameLayout(this) {
             @Override
@@ -237,6 +239,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         };
         bg = new BackgroundView(this);
         bg.setPalette(pal);
+        bg.setAnimating(resumed && !clockShown);
         root.addView(bg, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
 
         shell = Ui.col(this);
@@ -277,6 +280,12 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
             public void run() {
                 dismissBriefing();
             }
+        }, new Runnable() {
+            @Override
+            public void run() {
+                tab.snoozeAlarm();
+                dismissBriefing();
+            }
         });
         briefing.setVisibility(briefingShown ? View.VISIBLE : View.GONE);
         content.addView(briefing, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
@@ -297,7 +306,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
             }
         });
         // Bento: tanji dok (60 + margine ≤ visina iz v0.5.1)
-        shell.addView(audioBar, Ui.lpm(Ui.MATCH, Ui.s(pal.bento ? 56 : 72), Ui.s(16), 0, Ui.s(16), Ui.s(16)));
+        shell.addView(audioBar, Ui.lpm(Ui.MATCH, Ui.s(pal.bento ? 56 : 72), Ui.gutter(), 0, Ui.gutter(), Ui.gutter()));
         root.addView(shell, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
 
         uiRoot = root;
@@ -328,11 +337,21 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         }
     }
 
+    private static final android.view.animation.DecelerateInterpolator DECEL = new android.view.animation.DecelerateInterpolator(1.6f);
+
     public void show(int s) {
         if (s < 0 || s >= screens.length) s = HUB;
         if (current == TASKS && s != TASKS) tasks.onHide();
+        int prev = current;
         current = s;
         for (int i = 0; i < screens.length; i++) screens[i].setVisibility(i == s ? View.VISIBLE : View.GONE);
+        if (pal.tiling && prev != s && prev >= 0 && prev < screens.length) { // Hyprland: radni prostor klizne + pojavi se
+            View v = screens[s];
+            v.animate().cancel();
+            v.setAlpha(0f);
+            v.setTranslationX((s > prev ? 1 : -1) * Ui.s(48));
+            v.animate().alpha(1f).translationX(0f).setDuration(220).setInterpolator(DECEL).withLayer().start();
+        }
         top.setActive(s);
         if (s == SETTINGS) settings.refresh(battery, conn);
         else settings.hideKeyboard();
@@ -375,6 +394,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         applySystemUi();
         ensureTicking();
         maybeBriefing();
+        bg.setAnimating(!clockShown);
         h.removeCallbacks(heapLog);
         h.postDelayed(heapLog, 5 * 60 * 1000L);
     }
@@ -383,6 +403,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     protected void onPause() {
         super.onPause();
         resumed = false;
+        bg.setAnimating(false);
         battery.unregister(this);
         conn.unregister(this);
         bridge.stop();
@@ -451,13 +472,20 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         }
         if (i.getBooleanExtra("alarm", false)) { // radio budilnik (AlarmReceiver ili test)
             hideNightClock(false);
-            tab.startAlarm(AlarmClock.source(this), !i.getBooleanExtra("alarmTest", false)); // test ne dira jačinu
+            int src = i.hasExtra("alarm_src") ? i.getIntExtra("alarm_src", AlarmClock.TONE_BASE) : AlarmClock.source(this);
+            tab.startAlarm(src, !i.getBooleanExtra("alarmTest", false)); // test ne dira jačinu; alarm_src samo za test
             audioBar.setMode(true);
             briefingShown = true;
             briefing.update();
             show(HUB);
             ensureTicking();
         }
+        if (i.getBooleanExtra("alarm_stop", false)) { // test: ugasi budilnik kao dugme „Ugasi"
+            tab.dismissAlarm(); // bez upisa u prefs (dismissBriefing bi upisao brief_date)
+            briefingShown = false;
+            briefing.setVisibility(View.GONE);
+        }
+        if (i.hasExtra("tone_preview")) tab.previewTone(i.getIntExtra("tone_preview", 0)); // test: proba tona
         if (i.hasExtra("briefing")) {
             if (i.getBooleanExtra("briefing", false)) {
                 briefingShown = true;
@@ -610,6 +638,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     }
 
     private void dismissBriefing() {
+        if (tab.ringing()) tab.dismissAlarm(); // „Ugasi budilnik"
         briefingShown = false;
         briefing.setVisibility(View.GONE);
         getSharedPreferences("bento", MODE_PRIVATE).edit().putString("brief_date", TimeFmt.isoDate(TimeFmt.now())).apply();
@@ -640,6 +669,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         if (clockShown) return;
         makeNightClock();
         clockShown = true;
+        bg.setAnimating(false); // čuvar ekrana: pozadina miruje
         nightClock.update();
         nightClock.setAlpha(0f);
         nightClock.setVisibility(View.VISIBLE);
@@ -654,6 +684,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     private void hideNightClock(boolean peek) {
         if (!clockShown) return;
         clockShown = false;
+        bg.setAnimating(resumed);
         ObjectAnimator a = ObjectAnimator.ofFloat(nightClock, "alpha", 1f, 0f);
         a.setDuration(peek ? 300 : 900);
         a.addListener(new AnimatorListenerAdapter() {

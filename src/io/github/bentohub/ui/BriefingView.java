@@ -18,10 +18,10 @@ import io.github.bentohub.weather.WeatherStore;
 
 /** Jutarnji brifing (06–11 h, prvi pogled u danu): vreme + savet, sledeće, zadaci, mejlovi. Sve iz keša, radi offline. */
 public class BriefingView extends FrameLayout {
-    private final TextView title, weather, next, counts;
+    private final TextView title, weather, next, counts, ok, snooze;
     private final Palette p;
 
-    public BriefingView(Context c, Palette pal, final Runnable onDismiss) {
+    public BriefingView(Context c, Palette pal, final Runnable onDismiss, final Runnable onSnooze) {
         super(c);
         p = pal;
         setBackgroundColor(0x99000000);
@@ -40,7 +40,7 @@ public class BriefingView extends FrameLayout {
         card.addView(next, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(16), 0, 0));
         counts = Ui.text(c, "", 18, p.textDim, Ui.MEDIUM);
         card.addView(counts, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
-        TextView ok = Ui.text(c, "U redu", 17, p.onAccent, Ui.BOLD);
+        ok = Ui.text(c, "U redu", 17, p.onAccent, Ui.BOLD);
         ok.setGravity(Gravity.CENTER);
         ok.setBackground(Ui.pill(p.accent, Ui.alpha(p.accent, 0xB0), 0, 16));
         ok.setOnClickListener(new OnClickListener() {
@@ -49,12 +49,28 @@ public class BriefingView extends FrameLayout {
                 onDismiss.run();
             }
         });
-        card.addView(ok, Ui.lpm(Ui.s(200), Ui.s(48), 0, Ui.s(24), 0, 0));
+        // dok budilnik zvoni: „Odloži 9 min" + „Ugasi" (veliki ciljevi za dodir, i u polusnu)
+        LinearLayout btns = Ui.row(c);
+        snooze = Ui.text(c, "Odloži " + io.github.bentohub.sys.AlarmClock.SNOOZE_MIN + " min", 17, p.text, Ui.BOLD);
+        snooze.setGravity(Gravity.CENTER);
+        snooze.setBackground(Ui.pill(p.chip, Ui.alpha(p.accent, 0x40), p.cardStroke, 16));
+        snooze.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                onSnooze.run();
+            }
+        });
+        btns.addView(snooze, Ui.lpm(Ui.s(200), Ui.s(56), 0, 0, Ui.s(Ui.SP_M), 0));
+        btns.addView(ok, Ui.lp(Ui.s(200), Ui.s(56)));
+        card.addView(btns, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(Ui.SP_XL), 0, 0));
         addView(card, new LayoutParams(Ui.s(620), Ui.WRAP, Gravity.CENTER));
         update();
     }
 
     public void update() {
+        boolean ring = io.github.bentohub.audio.TabAudio.get(getContext()).ringing();
+        ok.setText(ring ? "Ugasi budilnik" : "U redu");
+        snooze.setVisibility(ring ? VISIBLE : GONE);
         int hr = TimeFmt.now().get(Calendar.HOUR_OF_DAY);
         title.setText(hr < 11 ? "Dobro jutro" : "Pregled dana");
         Forecast f = WeatherStore.current();

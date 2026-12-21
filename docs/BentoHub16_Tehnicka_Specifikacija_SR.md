@@ -3,8 +3,8 @@
 | Polje | Vrednost |
 |---|---|
 | Oznaka dokumenta | BH16-TS-001-SR |
-| Verzija dokumenta | 1.5 |
-| Verzija softvera | 0.7.1 (versionCode 19) |
+| Verzija dokumenta | 1.6 |
+| Verzija softvera | 0.8.0 (versionCode 20) |
 | Datum | 21. decembar 2026. |
 | Status | Važeći; v0.5.1 čeka potvrdu na uređaju |
 | korisnik | lukanikolic-git |
@@ -258,6 +258,10 @@ Faktor se računa iz stvarne veličine korena prikaza.
 - **Razmaci (4-pt mreža):** 4 · 8 · 12 · 16 · 20 · 24 · 32. Margina ekrana = razmak kartica = 16; unutrašnji razmak kartice 20; naslov → sadržaj 12; redovi 8; ikonica → tekst 8/12. Helperi `Ui.padScreen`, `Ui.padCard`, `Ui.gutter`.
 - **Mocha** zamenjuje Rustic (drvo): `#2B211B`→`#15100D`, tekst `#F3E9DC`/`#C2B2A1`, akcent bakar `#D08A5C`, žalfija `#9DB48A`; Bento nivoi.
 
+### 8.2d v0.8.0: Tokyo Night i budilnik
+- **Tokyo Night** (`MODE_TOKYO`, `p.tiling`): boje folke/tokyonight „night" (`#1A1B26`, `#C0CAF5`, `#7AA2F7`, `#BB9AF7`, `#7DCFFF`, `#9ECE6A`, `#FF9E64`, `#F7768E`). Prozori bez stakla, uglovi 0, razmak 8; fokus okvir 2 px; traka kao i3bar (`1:hub`). Animacije samo u ovoj temi: prelaz radnog prostora (220 ms, `withLayer`) i „aurora" pozadina (3 × 128×128 ARGB mrlje, sin putanje, ~10 fps, bez alokacija u onDraw; pauza u onPause i čuvaru ekrana).
+- **Budilnik:** izvori ton (4 ugrađena, PCM 22 050 Hz mono, ukupno ≈ 0,6 MB), radio, kiša. Ton ide kroz `AudioTrack` na STREAM_ALARM; jačina 8 → 100 % za 2 min; radio greška/timeout → ton. Odloži 9 min (drugi PendingIntent), Ugasi (tišina svih izvora).
+
 ### 8.3 Performanse crtanja
 Nula alokacija u `onDraw`; putanje ikonica se grade u `onSizeChanged` u pikselima; bez `canvas.scale`
 (HWUI 4.1), bez blur-a i `clipPath`-a.
@@ -373,6 +377,7 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.6.2 | Tabovi sa ikonicama i Apple bojama, obojena „kap", čuvar ekrana u Podešavanjima, noć po zalasku sunca (nema senzora svetla) |
 | 0.6.3 | Pun ekran uz root (SystemUI), manje internet saobraćaja bridge-a (20/10/30 min, gzip, 304, brojač bajtova) |
 | 0.6.4 | Test: tablet nema root (traka ostaje); klizači ≤ 24 jedinice, plava ispuna u svetlom izgledu |
+| 0.8.0 | Tokyo Night (i3/Wayland, živa pozadina) + budilnik sa ugrađenim tonovima, Odloži/Ugasi |
 | 0.7.1 | Glatka pozadina (ARGB_8888), jedna skala razmaka, Mocha umesto drveta |
 | 0.7.0 | Bento Glass (Alabaster + Graphite), 3 nivoa površina, mirna navigacija i dok, preuređena Podešavanja |
 
@@ -384,5 +389,6 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 1.1 | 2026-12-21 | v0.5.3: FR-11–FR-14, kalendar, budilnik, RAM cilj bridge-a 30 MB |
 | 1.2 | 2026-12-21 | v0.6.0: Liquid Glass (8.2a), ADR-10, uklonjen `PlaceholderScreen` |
 | 1.3 | 2026-12-21 | v0.6.1: Apple boje, fontovi, čuvar ekrana |
+| 1.6 | 2026-12-21 | v0.8.0 (8.2d) |
 | 1.5 | 2026-12-21 | v0.7.1 (8.2c) |
 | 1.4 | 2026-12-21 | v0.7.0: Bento Glass (8.2b) |

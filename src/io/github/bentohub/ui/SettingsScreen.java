@@ -193,10 +193,11 @@ public class SettingsScreen extends LinearLayout {
     private void addThemeRow(final Context c, LinearLayout parent, final Prefs prefs) {
         LinearLayout r = Ui.row(c);
         final String th = prefs.theme();
-        final boolean liquid = !"rustic".equals(th); // izgled (svetlo/tamno) važi za Bento i Liquid; Mocha je uvek tamna
-        // Bento Glass (Alabaster svetlo / Graphite tamno) → Liquid Glass → Mocha → …
-        final String nextTheme = "bento".equals(th) ? "liquid" : ("liquid".equals(th) ? "rustic" : "bento");
-        TextView theme = chip(c, "Tema: " + ("bento".equals(th) ? "Bento Glass" : ("liquid".equals(th) ? "Liquid Glass" : "Mocha")));
+        final boolean liquid = !"rustic".equals(th) && !"tokyo".equals(th); // izgled važi za Bento i Liquid; Mocha i Tokyo su uvek tamne
+        // Bento Glass (Alabaster svetlo / Graphite tamno) → Liquid Glass → Mocha → Tokyo Night → …
+        final String nextTheme = "bento".equals(th) ? "liquid" : ("liquid".equals(th) ? "rustic" : ("rustic".equals(th) ? "tokyo" : "bento"));
+        TextView theme = chip(c, "Tema: " + ("bento".equals(th) ? "Bento Glass" : ("liquid".equals(th) ? "Liquid Glass"
+                : ("tokyo".equals(th) ? "Tokyo Night" : "Mocha"))));
         theme.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -283,43 +284,40 @@ public class SettingsScreen extends LinearLayout {
     }
 
     /** Budilnik: vreme (−/+ 15 min), izvor (tap: kiša → stanice), radni dani, uključen/isključen. */
+    /**
+     * Budilnik (v0.8.0): vreme –/+, prekidač; ispod izbor zvuka (4 ugrađena tona, radio stanica, kiša), dani i „Probaj".
+     * Tonovi rade bez interneta i PC-a; ako radio ne proradi, budilnik sam prelazi na ton.
+     */
     private void addAlarm(final Context c, LinearLayout parent) {
         final android.content.SharedPreferences sp = AlarmClock.sp(c);
+        final TabAudio ta = TabAudio.get(c);
         parent.addView(Ui.divider(c, p.cardStroke), Ui.lp(Ui.MATCH, Ui.stroke()));
+        LinearLayout box = Ui.col(c);
+        box.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout r = Ui.row(c);
         LinearLayout t = Ui.col(c);
         t.addView(Ui.text(c, "Budilnik", 17, p.text, Ui.MEDIUM));
-        final TextView sub = Ui.text(c, "", 13, p.accent2, Ui.MEDIUM);
-        sub.setPadding(0, Ui.s(4), Ui.s(8), Ui.s(4));
-        t.addView(sub);
+        final TextView sub = Ui.text(c, "", 13, p.textDim, Ui.REGULAR);
+        t.addView(sub, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(Ui.SP_XS), 0, 0));
         r.addView(t, Ui.lpw(0, Ui.WRAP, 1f));
         final TextView time = Ui.text(c, AlarmClock.label(c), 20, p.text, Ui.MEDIUM);
+        final TextView sound = chip(c, ""), station = chip(c, ""), days = chip(c, ""), test = chip(c, "▶ Probaj");
         final Runnable refresh = new Runnable() {
             @Override
             public void run() {
                 int src = AlarmClock.source(c);
-                java.util.List<TabAudio.Station> st = TabAudio.get(c).stations();
-                String name = src >= 0 && src < st.size() ? st.get(src).name : "Kiša";
-                sub.setText(name + " · " + (AlarmClock.weekdays(c) ? "pon–pet" : "svaki dan") + "  (tapni)");
+                java.util.List<TabAudio.Station> st = ta.stations();
+                boolean tone = AlarmClock.isTone(src), radio = src >= 0 && src < st.size();
+                sound.setText("Zvuk: " + (tone ? io.github.bentohub.audio.AlarmTone.NAMES[AlarmClock.toneIdx(src)] : (radio ? "Radio" : "Kiša")));
+                station.setText(radio ? "Stanica: " + st.get(src).name : "");
+                station.setVisibility(radio ? VISIBLE : GONE);
+                days.setText(AlarmClock.weekdays(c) ? "Pon–pet" : "Svaki dan");
+                test.setVisibility(tone ? VISIBLE : GONE); // proba samo za ugrađene tonove
+                sub.setText(AlarmClock.on(c) ? "Zvoni u " + AlarmClock.label(c) + (radio ? " · bez interneta: ton" : "") : "Isključen");
                 time.setText(AlarmClock.label(c));
                 AlarmClock.schedule(c);
             }
         };
-        sub.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // izvor: kiša (-1) → stanice redom; posle poslednje stanice menja pon–pet / svaki dan
-                int n = TabAudio.get(c).stations().size();
-                int src = AlarmClock.source(c) + 1;
-                android.content.SharedPreferences.Editor e = sp.edit();
-                if (src >= n) {
-                    src = -1;
-                    e.putBoolean(AlarmClock.K_WD, !AlarmClock.weekdays(c));
-                }
-                e.putInt(AlarmClock.K_SRC, src).apply();
-                refresh.run();
-            }
-        });
         for (int k = 0; k < 2; k++) {
             final int d = k == 0 ? -15 : 15;
             TextView b = Ui.text(c, k == 0 ? "–" : "+", 20, p.text, Ui.MEDIUM);
@@ -335,9 +333,9 @@ public class SettingsScreen extends LinearLayout {
             });
             if (k == 1) {
                 time.setGravity(Gravity.CENTER);
-                r.addView(time, Ui.lp(Ui.s(70), Ui.WRAP));
+                r.addView(time, Ui.lp(Ui.s(72), Ui.WRAP));
             }
-            r.addView(b, Ui.lp(Ui.s(38), Ui.s(34)));
+            r.addView(b, Ui.lp(Ui.s(40), Ui.s(36)));
         }
         ToggleView tv = new ToggleView(c, AlarmClock.on(c), p.accent, Ui.alpha(p.text, 0x26), knob());
         tv.setListener(new ToggleView.Listener() {
@@ -347,8 +345,59 @@ public class SettingsScreen extends LinearLayout {
                 refresh.run();
             }
         });
-        r.addView(tv, Ui.lpm(Ui.s(p.bento ? 44 : 54), Ui.s(p.bento ? 24 : 30), Ui.s(12), 0, 0, 0));
-        parent.addView(r, Ui.lpw(Ui.MATCH, 0, 1f));
+        r.addView(tv, Ui.lpm(Ui.s(p.bento ? 44 : 56), Ui.s(p.bento ? 24 : 32), Ui.s(Ui.SP_M), 0, 0, 0));
+        box.addView(r);
+
+        // Zvuk: Marimba → Digitalni bip → Klasično zvono → Svitanje → Radio → Kiša → …
+        sound.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int src = AlarmClock.source(c), n = io.github.bentohub.audio.AlarmTone.IDS.length;
+                int ns;
+                if (AlarmClock.isTone(src)) {
+                    int i = AlarmClock.toneIdx(src) + 1;
+                    ns = i < n ? AlarmClock.TONE_BASE - i : Math.max(0, Math.min(sp.getInt(AlarmClock.K_ST, 0), ta.stations().size() - 1));
+                    if (i >= n && ta.stations().isEmpty()) ns = -1;
+                } else if (src >= 0) ns = -1;
+                else ns = AlarmClock.TONE_BASE;
+                sp.edit().putInt(AlarmClock.K_SRC, ns).apply();
+                refresh.run();
+            }
+        });
+        station.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int n = ta.stations().size();
+                if (n == 0) return;
+                int ns = (AlarmClock.source(c) + 1) % n;
+                sp.edit().putInt(AlarmClock.K_SRC, ns).putInt(AlarmClock.K_ST, ns).apply();
+                refresh.run();
+            }
+        });
+        days.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                sp.edit().putBoolean(AlarmClock.K_WD, !AlarmClock.weekdays(c)).apply();
+                refresh.run();
+            }
+        });
+        test.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int src = AlarmClock.source(c);
+                if (AlarmClock.isTone(src)) ta.previewTone(AlarmClock.toneIdx(src));
+            }
+        });
+        LinearLayout r2 = Ui.row(c);
+        // jedan red (stane i u horizontalnom rasporedu): Zvuk · [Stanica ako je radio] · Dani · [Probaj ako je ton]
+        LinearLayout.LayoutParams slp = Ui.lpw(0, Ui.s(40), 1.2f);
+        slp.leftMargin = Ui.s(Ui.SP_S);
+        r2.addView(sound, Ui.lpw(0, Ui.s(40), 1f));
+        r2.addView(station, slp);
+        r2.addView(days, Ui.lpm(Ui.s(104), Ui.s(40), Ui.s(Ui.SP_S), 0, 0, 0));
+        r2.addView(test, Ui.lpm(Ui.s(104), Ui.s(40), Ui.s(Ui.SP_S), 0, 0, 0));
+        box.addView(r2, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(Ui.SP_M), 0, 0));
+        parent.addView(box, Ui.lpw(Ui.MATCH, 0, 2f));
         refresh.run();
     }
 
