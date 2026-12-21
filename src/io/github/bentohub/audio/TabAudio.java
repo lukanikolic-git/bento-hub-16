@@ -7,6 +7,7 @@ import android.media.MediaPlayer;
 import android.net.wifi.WifiManager;
 import android.os.Environment;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.util.Log;
@@ -93,7 +94,17 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
         return inst;
     }
 
+    /**
+     * Amlogic tablet (AmSuperPlayer) ume da blokira setDataSource/release i po 20+ s na nekim stanicama.
+     * Zato ti pozivi idu na posebnu nit; glavna (UI) nit nikad ne čeka plejer. Povratni pozivi stižu na
+     * glavnu nit (MediaPlayer se pravi na njoj), a zastareli plejeri se prepoznaju poređenjem sa {@code mp}.
+     */
+    private final Handler mpH;
+
     private TabAudio(Context c) {
+        HandlerThread t = new HandlerThread("bento-mp");
+        t.start();
+        mpH = new Handler(t.getLooper());
         app = c;
         sp = c.getSharedPreferences("bento", Context.MODE_PRIVATE);
         shuffle = sp.getBoolean("tab_shuffle", false);
@@ -246,29 +257,44 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
     private void start(String dataSource) {
         release();
         error = null;
-        mp = new MediaPlayer();
-        mp.setAudioStreamType(AudioManager.STREAM_MUSIC);
-        mp.setOnPreparedListener(this);
-        mp.setOnCompletionListener(this);
-        mp.setOnErrorListener(this);
-        try {
-            mp.setDataSource(dataSource);
-            preparing = true;
-            mp.prepareAsync();
-            h.removeCallbacks(prepTimeout);
-            h.postDelayed(prepTimeout, 15000);
-            acquire();
-            Log.i(TAG, "tab play src=" + src + " " + (src == SRC_RADIO ? stations.get(radioIdx).name : tracks.get(idx).getName()));
-        } catch (Exception e) {
-            error = "Ne mogu da otvorim izvor";
-            Log.w(TAG, "tab play: " + e);
-            release();
-        }
+        final MediaPlayer n = new MediaPlayer();
+        n.setAudioStreamType(AudioManager.STREAM_MUSIC);
+        n.setOnPreparedListener(this);
+        n.setOnCompletionListener(this);
+        n.setOnErrorListener(this);
+        mp = n;
+        preparing = true;
+        h.removeCallbacks(prepTimeout);
+        h.postDelayed(prepTimeout, 15000);
+        acquire();
+        Log.i(TAG, "tab play src=" + src + " " + (src == SRC_RADIO ? stations.get(radioIdx).name : tracks.get(idx).getName()));
+        final String ds = dataSource;
+        mpH.post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    n.setDataSource(ds);
+                    n.prepareAsync();
+                } catch (final Exception e) {
+                    h.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (mp != n) return;
+                            error = "Ne mogu da otvorim izvor";
+                            Log.w(TAG, "tab play: " + e);
+                            release();
+                            notifyL();
+                        }
+                    });
+                }
+            }
+        });
         notifyL();
     }
 
     @Override
     public void onPrepared(MediaPlayer m) {
+        if (m != mp) return; // zastareo plejer (korisnik je u međuvremenu promenio stanicu)
         preparing = false;
         h.removeCallbacks(prepTimeout);
         if (src == SRC_RADIO && radioIdx >= 0) Log.i(TAG, "radio ok " + stations.get(radioIdx).name + " alt=" + stations.get(radioIdx).alt);
@@ -281,6 +307,7 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
 
     @Override
     public void onCompletion(MediaPlayer m) {
+        if (m != mp) return;
         if (src == SRC_LOCAL) next();
         else {
             playing = false;
@@ -291,6 +318,7 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
 
     @Override
     public boolean onError(MediaPlayer m, int what, int extra) {
+        if (m != mp) return true;
         Log.w(TAG, "MediaPlayer greška " + what + "/" + extra);
         h.removeCallbacks(prepTimeout);
         if (src == SRC_RADIO && radioIdx >= 0) {
@@ -380,11 +408,17 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
 
     private void release() {
         if (mp != null) {
-            try {
-                mp.release();
-            } catch (RuntimeException ignored) {
-            }
+            final MediaPlayer old = mp;
             mp = null;
+            mpH.post(new Runnable() { // može da traje (Amlogic), zato ne na UI niti
+                @Override
+                public void run() {
+                    try {
+                        old.release();
+                    } catch (RuntimeException ignored) {
+                    }
+                }
+            });
         }
         playing = preparing = false;
         releaseLocks();

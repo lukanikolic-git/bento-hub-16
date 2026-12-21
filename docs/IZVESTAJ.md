@@ -1,6 +1,6 @@
 # Bento Hub 16: izveštaj o stanju
 
-*Stanje: 21. decembar 2026. · verzija **v0.5.3** · repo: https://github.com/lukanikolic-git/bento-hub-16*
+*Stanje: 21. decembar 2026. · verzija **v0.5.4** · repo: https://github.com/lukanikolic-git/bento-hub-16*
 *Tehnički detalji: [specifikacija (srpski)](BentoHub16_Tehnicka_Specifikacija_SR.md) · [English](BentoHub16_Technical_Specification_EN.md)*
 
 ## 1. Rezime
@@ -9,18 +9,19 @@
 | Faza 1: UI, sistemske funkcije, PC audio daljinski | ✅ proveren na tabletu |
 | Faze 2–4 (v0.4.0): vreme, Obsidian, Gmail, TAB zvuk, noćni režim, swipe, FOKUS | ✅ test prošao |
 | v0.5.0–0.5.2: Rustic Glass, rotacija, 32 radio stanice, baterija u traci | ✅ test prošao |
-| **v0.5.3**: budilnik, dnevna beleška jednim dodirom, Google Kalendar, rokovi, FOKUS nedelja | 🟡 napisano i testirano lokalno, čeka test na tabletu |
+| v0.5.3: budilnik, dnevna beleška jednim dodirom, Google Kalendar, rokovi, FOKUS nedelja | ✅ test prošao (kalendar čeka tvoj ICS link) |
+| **v0.5.4**: plejer na posebnoj niti, ikonice i FOKUS uspravno | 🟡 ide u sledeći test zajedno sa v0.6.0 |
 | Faza 6 (v0.6.0): Liquid Glass tema | ⏸ čeka tvoju potvrdu |
 
 ## 2. Izmereno (v0.5.2, tablet CMX Aquila)
 | Stavka | Vrednost |
 |---|---|
-| RAM aplikacije | 12,9 MB PSS (cilj < 30 MB, heap ≤ 25 MB) |
+| RAM aplikacije | 12,8 MB PSS, 8 % CPU (cilj < 30 MB, heap ≤ 25 MB) |
 | CPU | ~3 % u miru, ~10 % dok svira radio |
 | Rotacija | uspravno 768×976, horizontalno 1024×720; bez rušenja |
 | Obsidian | vault povezan (`D:\Notes\Notes`) |
-| Radio | 56/56 adresa odgovara sa PC-a; 7 stanica potvrđeno na tabletu |
-| BentoBridge RAM | 18,9 MB na startu, ~23 MB u radu (**novi cilj ≤ 30 MB**, max 50) |
+| Radio | 56/56 adresa odgovara sa PC-a; 7 stanica potvrđeno na tabletu; Banker, Karolina, TDI, Play, Hit FM, Cool, Super FM: Amlogic plejer spor, ispravka u v0.5.4 |
+| BentoBridge RAM | 20,5 MB na startu, 23,4 MB u radu (cilj ≤ 30 MB, max 50) ✅ |
 
 ## 3. Novo u v0.5.3
 | Funkcija | Kako radi |

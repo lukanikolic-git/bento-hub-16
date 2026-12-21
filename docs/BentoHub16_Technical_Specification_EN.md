@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | BH16-TS-001-EN |
 | Document version | 1.1 |
-| Software version | 0.5.3 (versionCode 11) |
+| Software version | 0.5.4 (versionCode 12) |
 | Date | 21 December 2026 |
 | Status | Current; v0.5.1 awaiting on-device confirmation |
 | Author | developer (developer): all code, build, tests and documentation |
@@ -342,6 +342,7 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.5.1 | Real height in portrait, smoked glass, 32 stations, bridge weather without `ssl` |
 | 0.5.2 | Top bar: battery level instead of temperature (temperature only as a ≥ 40 °C warning) |
 | 0.5.3 | Alarm, one-tap daily note, Google Calendar, deadlines, FOCUS statistics; portrait icon fixes |
+| 0.5.4 | Player on a worker thread (Amlogic AmSuperPlayer blocks), bottom-bar icons and FOCUS in portrait |
 
 ## Appendix B: Document history
 

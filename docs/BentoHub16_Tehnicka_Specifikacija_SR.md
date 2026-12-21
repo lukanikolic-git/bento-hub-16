@@ -4,7 +4,7 @@
 |---|---|
 | Oznaka dokumenta | BH16-TS-001-SR |
 | Verzija dokumenta | 1.1 |
-| Verzija softvera | 0.5.3 (versionCode 11) |
+| Verzija softvera | 0.5.4 (versionCode 12) |
 | Datum | 21. decembar 2026. |
 | Status | Važeći; v0.5.1 čeka potvrdu na uređaju |
 | korisnik | lukanikolic-git |
@@ -344,6 +344,7 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.5.1 | Stvarna visina uspravno, dimljeno staklo, 32 stanice, bridge vreme bez `ssl`-a |
 | 0.5.2 | Gornja traka: nivo baterije umesto temperature (temperatura samo kao upozorenje ≥ 40 °C) |
 | 0.5.3 | Budilnik, dnevna beleška jednim dodirom, Google Kalendar, rokovi, FOKUS statistika; ispravke ikonica uspravno |
+| 0.5.4 | Plejer na posebnoj niti (Amlogic AmSuperPlayer blokira), ikonice donje trake i FOKUS uspravno |
 
 ## Dodatak B: Istorija dokumenta
 

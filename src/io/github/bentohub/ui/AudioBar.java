@@ -109,6 +109,9 @@ public class AudioBar extends LinearLayout {
 
     private View control(Context c, int type, boolean primary, final int k) {
         IconView v = new IconView(c, type, primary ? p.onAccent : p.textDim);
+        // Na ovom tabletu (Mali-400, HWUI 4.1) uspravno ispune trouglova u donjoj traci ne stižu na ekran.
+        // Softverski sloj (3 ikonice, ~7 KB svaka) zaobilazi GPU keš putanja; crta se samo kad se ikonica promeni.
+        v.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         if (primary) {
             v.setBackground(Ui.pressable(Ui.oval(p.accent), Ui.oval(Ui.alpha(p.accent, 0xB0))));
             int pad = Ui.s(15);

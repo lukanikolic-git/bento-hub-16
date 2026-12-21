@@ -65,7 +65,8 @@ public class FocusScreen extends LinearLayout {
         status.setGravity(Gravity.CENTER);
         center.addView(status, Ui.lp(Ui.MATCH, Ui.WRAP));
         left.addView(center, new FrameLayout.LayoutParams(Ui.s(300), Ui.WRAP, Gravity.CENTER));
-        addView(left, Ui.lpw(0, Ui.MATCH, 1.25f));
+        // uspravno prsten dobija manje visine, da kartica sa dugmadima Start/Reset stane cela
+        addView(left, Ui.lpw(0, Ui.MATCH, Ui.portrait ? 0.72f : 1.25f));
 
         LinearLayout right = Ui.col(c);
         right.setBackground(Ui.card(p));
