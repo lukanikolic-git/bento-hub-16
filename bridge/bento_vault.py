@@ -23,7 +23,7 @@ def _find_vault(preferred):
     """Traži folder sa .obsidian: prvo zadata putanja, pa podrazumevana, pa jedan nivo ispod uobičajenih mesta."""
     cands = [preferred, DEFAULT_VAULT]
     home = os.path.expanduser("~")
-    for base in (r"D:\Notes", r"D:\\", os.path.join(home, "Documents"), home,
+    for base in (r"D:\Notes", "D:\\", os.path.join(home, "Documents"), home,
                  os.path.join(home, "OneDrive", "Documents")):
         try:
             for n in sorted(os.listdir(base), key=lambda x: ("vault" not in x.lower(), x.lower())):
