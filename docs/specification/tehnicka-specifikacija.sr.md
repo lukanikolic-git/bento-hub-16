@@ -4,14 +4,14 @@
 |---|---|
 | Oznaka dokumenta | BH16-TS-001-SR |
 | Verzija dokumenta | 1.9 |
-| Verzija softvera | 0.9.1 (versionCode 24) |
+| Verzija softvera | 0.9.2 (versionCode 25) |
 | Datum | 21. decembar 2026. |
 | Status | Važeći; v0.5.1 čeka potvrdu na uređaju |
 | korisnik | lukanikolic-git |
 | Autor | developer (developer): ceo kod, build, testovi i dokumentacija |
 | Šablon | arc42 (opis arhitekture softvera), usklađen sa ISO/IEC/IEEE 42010 |
 | Repozitorijum | `github.com/lukanikolic-git/bento-hub-16` |
-| Engleska verzija | `BentoHub16_Technical_Specification_EN.md` |
+| Engleska verzija | `specification/technical-specification.en.md` |
 
 ---
 
@@ -158,7 +158,7 @@ Tablet direktno: Open-Meteo (rezerva), HTTP radio stanice.
 | `sync` | PcBridge, BridgeConfigReceiver | Pronalaženje, HTTP klijent, Outbox, keševi |
 | `sys` | NightController, PixelShifter, IdleWatcher, BatteryMonitor, ConnectivityMonitor, AlarmClock, AlarmReceiver | Senzori, sistemski događaji, budilnik |
 | `data` | Prefs, FocusTimer, DailyNote | Podešavanja i stanje |
-| `src-nobt` / `src-bt` | AudioDeviceHooks | Bez BT-a (no-op) / klasični A2DP |
+| `android/src/nobt/java` / `android/src/bt/java` | AudioDeviceHooks | Bez BT-a (no-op) / klasični A2DP |
 
 ### 5.3 Nivo 2: BentoBridge
 
@@ -278,7 +278,7 @@ Outbox sa UUID-om za sve izmene; bridge je idempotentan.
 - Debloat je samo spisak, bez automatskog gašenja.
 
 ### 8.6 Varijante bez Gradle-a
-`build.sh nobt|bt|all` spaja `src/` sa `src-nobt/` ili `src-bt/`, ubacuje BT dozvolu u manifest samo za `bt`
+`build.sh nobt|bt|all` spaja `android/src/main/java/` sa `android/src/nobt/java/` ili `android/src/bt/java/`, ubacuje BT dozvolu u manifest samo za `bt`
 i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 
 ### 8.7 Build lanac
@@ -286,7 +286,7 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 → `dalvik-exchange` → `zipalign` → `apksigner` (v1 + v2).
 
 ### 8.8 Testiranje
-`Faza5_Test.bat` (jedan dvoklik, ~9 min):
+`test-radio-alarm.bat` (jedan dvoklik, ~9 min):
 - instalira bridge i povezuje ADB;
 - testira radio sa PC-a i instalira APK;
 - snima svih 6 ekrana horizontalno i uspravno;

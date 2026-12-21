@@ -1,0 +1,11 @@
+# Windows skripte moraju imati CRLF (inače cmd.exe pogrešno čita linije)
+*.bat text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf
+*.java text eol=lf
+*.md text eol=lf
+*.pcm binary
+*.ttf binary
+*.otf binary
+*.png binary
+*.jks binary

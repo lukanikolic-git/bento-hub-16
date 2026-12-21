@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generiše zvuke budilnika (originalna sinteza, bez licenci) u assets/alarm/*.pcm.
+"""Generiše zvuke budilnika (originalna sinteza, bez licenci) u android/assets/alarm/*.pcm.
 
 Format: sirovi PCM, 16-bit little-endian, mono, 22050 Hz. Svaki fajl je petlja (počinje i završava se tišinom,
 pa se ponavlja bez pucketanja). AlarmTone.java ih čita jednom i pušta kroz AudioTrack (STREAM_ALARM).
@@ -9,7 +9,7 @@ import os
 import numpy as np
 
 SR = 22050
-OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'alarm')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'android', 'assets', 'alarm')
 
 
 def env(n, attack, tau):

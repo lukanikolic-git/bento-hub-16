@@ -20,22 +20,23 @@ uputstvu bez pomoći, a repo je uredan (jasan README, CHANGELOG, licenca, izdanj
 - [ ] **Zamrzavanje funkcija:** posle v0.9.0 samo ispravke grešaka, tekstovi i dokumentacija.
 
 ## v0.9.1 — Stvarna upotreba (testovi koji traju)
-- [ ] **Dugi test (24 h):** `win/Dugi_Test.bat` beleži memoriju i CPU svakih 30 min; cilj: PSS < 30 MB, bez rasta.
+- [ ] **Dugi test (24 h):** `scripts/windows/dev/test-long.bat` beleži memoriju i CPU svakih 30 min; cilj: PSS < 30 MB, bez rasta.
 - [ ] **Pravi budilnik:** jutarnje buđenje zakazano iz Podešavanja (ton i radio), uključujući Odloži.
 - [ ] **Gmail + Kalendar:** korisnik upisuje app-lozinku i ICS link u `config.json` na PC-u; proveravamo HUB/Zadatke.
 - [ ] Bridge: RAM ≤ 30 MB tokom 24 h; internet saobraćaj po danu (log „internet danas").
 
 ## v0.9.2 — Dokumentacija za korisnika
-- [ ] README za v1.0: šta je, slike ekrana (izbor iz `out6` u `docs/img/`), instalacija tablet + PC korak po korak,
+- [ ] README za v1.0: šta je, slike ekrana (izbor iz `out6` u `docs/images/`), instalacija tablet + PC korak po korak,
       teme, budilnik, rešavanje problema, FAQ (srpski + kratak engleski rezime).
 - [ ] `CHANGELOG.md` (istorija izdvojena iz README-a; README ostaje kratak).
 - [ ] Specifikacije (SR/EN) → verzija dokumenta 2.0, stanje v1.0.
-- [ ] Licence trećih strana: fontovi (OFL, već u `assets/fonts`), radio = samo linkovi.
+- [ ] Licence trećih strana: fontovi (OFL, već u `android/assets/fonts`), radio = samo linkovi.
 
 ## v0.9.3 — Sređivanje git-a
-- [ ] `bridge/applied_ops.json` (stanje bridge-a u radu) skinuti iz praćenja i dodati u `.gitignore`.
-- [ ] Stare test skripte (`Faza1`, `Faza4_Test`, `Test.bat`) premestiti u `win/stari/` ili obrisati; `Faza6_Test.bat`
-      postaje `Test_Tablet.bat`.
+- [x] `bridge/applied_ops.json` (stanje bridge-a u radu) skinut iz praćenja i dodat u `.gitignore`.
+- [x] Standardna struktura (v0.9.2): `android/` (src/main|nobt|bt), `scripts/windows/` (+ `dev/`), `docs/` (kebab-case),
+      `CHANGELOG.md`, `.gitattributes` (CRLF za .bat); stare test skripte (Faza1/4/Test) uklonjene (ostaju u istoriji gita).
+- [x] Skripte za korisnike bez tvrdo upisane IP adrese; nova `install-app.bat`.
 - [ ] Obrisati lokalnu oznaku `pre-v0.6.0-v0.5.1` (postoji samo lokalno).
 - [ ] Opis i teme repoa na GitHub-u (javna izmena — tek posle „DA").
 - [ ] Istorija se NE prepisuje (nema potrebe; identitet je već ispravan u svim commit-ima).

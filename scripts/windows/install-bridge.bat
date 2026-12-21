@@ -1,9 +1,18 @@
 @echo off
-rem Premesta BentoBridge iz Downloads u stalnu lokaciju %LOCALAPPDATA%\BentoBridge,
-rem pravi Python okruzenje, podesava autostart (bez prozora) i pokrece ga.
-rem Kljuc bento-signing.jks se NE dira. Stari folder Downloads\BentoHub16\bridge ostaje kao rezerva.
+rem Bento Hub 16 - instalira BentoBridge (PC strana) u %LOCALAPPDATA%\BentoBridge:
+rem kopira fajlove, pravi Python okruzenje, ukljucuje autostart (bez prozora) i pokrece ga.
+rem Izvor se trazi automatski: repo (..\..\bridge), paket (bridge\ pored skripte) ili sam bridge folder.
+rem Postojeci config.json u %LOCALAPPDATA%\BentoBridge se nikad ne prepisuje.
 setlocal EnableExtensions
-set "SRC=%~dp0bridge"
+set "SRC="
+if exist "%~dp0..\..\bridge\bento_bridge.py" set "SRC=%~dp0..\..\bridge"
+if not defined SRC if exist "%~dp0bridge\bento_bridge.py" set "SRC=%~dp0bridge"
+if not defined SRC if exist "%~dp0..\bridge\bento_bridge.py" set "SRC=%~dp0..\bridge"
+if not defined SRC if exist "%~dp0bento_bridge.py" set "SRC=%~dp0."
+if not defined SRC (
+  echo GRESKA: bento_bridge.py nije pronadjen pored ove skripte.
+  goto :end
+)
 set "DST=%LOCALAPPDATA%\BentoBridge"
 set "PY=%DST%\.venv\Scripts\python.exe"
 set "PYW=%DST%\.venv\Scripts\pythonw.exe"
@@ -18,7 +27,6 @@ copy /y "%SRC%\*.py" "%DST%\" >nul
 copy /y "%SRC%\requirements.txt" "%DST%\" >nul
 copy /y "%SRC%\config.example.json" "%DST%\" >nul
 if exist "%SRC%\config.json" if not exist "%DST%\config.json" copy /y "%SRC%\config.json" "%DST%\" >nul
-if exist "%SRC%\applied_ops.json" if not exist "%DST%\applied_ops.json" copy /y "%SRC%\applied_ops.json" "%DST%\" >nul
 
 echo [3/5] Python okruzenje...
 if not exist "%PY%" py -3.12 -m venv "%DST%\.venv"

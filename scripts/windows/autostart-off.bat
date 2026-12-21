@@ -1,5 +1,5 @@
 @echo off
-rem Iskljucuje automatsko pokretanje i gasi BentoBridge koji radi u pozadini.
+rem Bento Hub 16 - iskljucuje automatsko pokretanje i gasi BentoBridge koji radi u pozadini.
 setlocal EnableExtensions
 set "LNK=%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\BentoBridge.lnk"
 if exist "%LNK%" del "%LNK%"

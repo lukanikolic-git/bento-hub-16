@@ -8,3 +8,8 @@ bridge/pip_log.txt
 __pycache__/
 out/
 bridge/config.json
+bridge/applied_ops.json
+local/
+scripts/windows/tablet_ip.txt
+scripts/windows/dev/test-tablet*/
+scripts/windows/dev/test-radio-alarm*/

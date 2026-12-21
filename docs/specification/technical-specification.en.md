@@ -4,13 +4,13 @@
 |---|---|
 | Document ID | BH16-TS-001-EN |
 | Document version | 1.9 |
-| Software version | 0.9.1 (versionCode 24) |
+| Software version | 0.9.2 (versionCode 25) |
 | Date | 21 December 2026 |
 | Status | Current; v0.5.1 awaiting on-device confirmation |
 | Author | developer (developer): all code, build, tests and documentation |
 | Template | arc42 (software architecture description), aligned with ISO/IEC/IEEE 42010 |
 | Repository | `github.com/lukanikolic-git/bento-hub-16` |
-| Serbian version | `BentoHub16_Tehnicka_Specifikacija_SR.md` |
+| Serbian version | `specification/tehnicka-specifikacija.sr.md` |
 
 ---
 
@@ -156,7 +156,7 @@ Tablet directly: Open-Meteo (fallback), HTTP radio stations.
 | `sync` | PcBridge, BridgeConfigReceiver | Discovery, HTTP client, Outbox, caches |
 | `sys` | NightController, PixelShifter, IdleWatcher, BatteryMonitor, ConnectivityMonitor, AlarmClock, AlarmReceiver | Sensors, system events, alarm |
 | `data` | Prefs, FocusTimer, DailyNote | Settings and state |
-| `src-nobt` / `src-bt` | AudioDeviceHooks | No BT (no-op) / classic A2DP |
+| `android/src/nobt/java` / `android/src/bt/java` | AudioDeviceHooks | No BT (no-op) / classic A2DP |
 
 ### 5.3 Level 2: BentoBridge
 
@@ -276,7 +276,7 @@ Every change goes through the UUID Outbox, and the bridge applies operations ide
 - Debloat is a list only; nothing is disabled automatically.
 
 ### 8.6 Flavors without Gradle
-`build.sh nobt|bt|all` merges `src/` with `src-nobt/` or `src-bt/`, adds the BT permission to the manifest only
+`build.sh nobt|bt|all` merges `android/src/main/java/` with `android/src/nobt/java/` or `android/src/bt/java/`, adds the BT permission to the manifest only
 for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 
 ### 8.7 Build chain
@@ -284,7 +284,7 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 → `dalvik-exchange` → `zipalign` → `apksigner` (v1 + v2).
 
 ### 8.8 Testing
-`Faza5_Test.bat` (one double-click, ~9 min):
+`test-radio-alarm.bat` (one double-click, ~9 min):
 - installs the bridge and connects ADB;
 - tests the radio streams from the PC and installs the APK;
 - screenshots all 6 screens in landscape and portrait;

@@ -1,5 +1,5 @@
 @echo off
-rem ADB preko Wi-Fi-ja (port 5555): buduce instalacije bez USB kabla.
+rem Bento Hub 16 - ADB preko Wi-Fi-ja (port 5555): instalacije i testovi bez USB kabla.
 rem Ako tablet vec slusa na 5555, samo se poveze. USB je potreban samo prvi put i posle restarta tableta.
 rem Izlaz: tablet_ip.txt (samo ispravna IPv4 adresa).
 setlocal EnableExtensions EnableDelayedExpansion
@@ -13,7 +13,7 @@ set "TMPF=%TEMP%\bento_adb.txt"
 set "IP="
 if exist "%IPF%" set /p IP=<"%IPF%"
 call :valid
-if "!OK!"=="0" set "IP=<lan-ip>"
+if "!OK!"=="0" goto :usb
 
 rem 1) probaj direktno Wi-Fi
 "%ADB%" connect !IP!:5555 > "%TMPF%" 2>&1
@@ -23,6 +23,7 @@ set /p ST=<"%TMPF%"
 if /i "!ST!"=="device" goto :ok
 
 rem 2) preko USB-a: procitaj IP i ukljuci tcpip
+:usb
 "%ADB%" kill-server >nul 2>&1
 "%ADB%" start-server >nul 2>&1
 "%ADB%" -d get-state > "%TMPF%" 2>&1
@@ -35,7 +36,12 @@ if /i not "!ST!"=="device" (
 "%ADB%" -d shell getprop dhcp.wlan0.ipaddress > "%TMPF%" 2>&1
 for /f "usebackq delims=" %%I in (`powershell -NoProfile -Command "(Get-Content '%TMPF%' -Raw).Trim()"`) do set "IP=%%I"
 call :valid
-if "!OK!"=="0" set "IP=<lan-ip>"
+if "!OK!"=="0" set /p IP=Unesi IP adresu tableta (Podesavanja, Wi-Fi, napredno): 
+call :valid
+if "!OK!"=="0" (
+  echo Neispravna IP adresa.
+  goto :end
+)
 "%ADB%" -d tcpip 5555 >nul 2>&1
 ping -n 6 127.0.0.1 >nul
 "%ADB%" connect !IP!:5555 >nul 2>&1

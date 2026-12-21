@@ -1,19 +1,22 @@
 @echo off
-rem BentoBridge: PC strana za Bento Hub 16 (Spotify / YouTube / lokalna muzika daljinski sa tableta).
+rem Bento Hub 16 - BentoBridge u prozoru (za razvoj i proveru). Za svakodnevno koriscenje: install-bridge.bat.
 rem Prvo pokretanje pravi Python okruzenje u bridge\.venv i instalira pakete (~1 min).
 if /i not "%~1"=="run" (
   start "BentoBridge" cmd /k ""%~f0" run"
   exit /b 0
 )
 setlocal EnableExtensions
-cd /d "%~dp0bridge"
-set "VPY=%~dp0bridge\.venv\Scripts\python.exe"
+set "BR=%~dp0..\..\bridge"
+if not exist "%BR%\bento_bridge.py" set "BR=%~dp0bridge"
+if not exist "%BR%\bento_bridge.py" set "BR=%~dp0..\bridge"
+cd /d "%BR%"
+set "VPY=%BR%\.venv\Scripts\python.exe"
 if exist "%VPY%" goto :deps
 echo Pravim Python okruzenje (jednom)...
 py -3.12 -m venv .venv
 if not exist "%VPY%" python -m venv .venv
 if not exist "%VPY%" (
-  echo Python venv nije napravljen. Javi developer-u.
+  echo Python venv nije napravljen. Instaliraj Python 3 sa python.org i pokreni ponovo.
   goto :eof
 )
 :deps
