@@ -9,12 +9,8 @@ public final class Palette {
     public final int text, textDim, textFaint;
     public final int accent, accent2, onAccent;
     public final int cardFill, cardStroke, inner, chip;
-    /** Staklo: gornji odsjaj, sredina, dno (vertikalni gradijent kartice). */
-    public final int glassTop, glassMid, glassBot;
-    /** Drvo: tamna žila, srednji ton, svetla žila, fuga između dasaka. */
-    public final int woodDark, woodMid, woodLight, woodSeam;
     public final int warn, ok;
-    /** Liquid Glass tokeni (null = Rustic Glass, koji ostaje netaknut). */
+    /** Liquid Glass tokeni (svaka paleta ih ima; liquid je uvek true od uklanjanja drveta). */
     public final Lq lq;
     public final boolean liquid;
     /** Bento Glass (Alabaster / Graphite): manje kartica, ravne površine, bez pilula; koristi isti stakleni motor. */
@@ -24,14 +20,8 @@ public final class Palette {
     /** Tokyo Night (v0.8.0): i3/Wayland stil — oštri prozori, razmaci 8, fokus okvir, živa pozadina. */
     public final boolean tiling;
 
-    // Svetlo kroz prozor po satu (sjaj gore levo): jutro toplo, podne neutralno, veče ćilibar, noć skoro ništa.
-    private static final int[] KH = {0, 5, 7, 10, 14, 18, 20, 24};
-    private static final int[] KG = {0x10A08A70, 0x18B09070, 0x38FFC890, 0x30F2E6D8, 0x2CEDE6DE, 0x3CFFB070, 0x20C08060, 0x10A08A70};
-    private static final int[] KV = {0xB0000000, 0xA8000000, 0x80000000, 0x70000000, 0x70000000, 0x88000000, 0xA0000000, 0xB0000000};
-
     private Palette(boolean night, int text, int textDim, int textFaint, int accent, int accent2, int onAccent,
-                    int cardFill, int cardStroke, int inner, int chip, int warn, int ok,
-                    int gTop, int gMid, int gBot, int wDark, int wMid, int wLight, int wSeam, Lq lq) {
+                    int cardFill, int cardStroke, int inner, int chip, int warn, int ok, Lq lq) {
         this.lq = lq;
         this.liquid = lq != null;
         this.bento = lq != null && lq.mode >= MODE_BENTO_LIGHT;
@@ -50,13 +40,6 @@ public final class Palette {
         this.chip = chip;
         this.warn = warn;
         this.ok = ok;
-        glassTop = gTop;
-        glassMid = gMid;
-        glassBot = gBot;
-        woodDark = wDark;
-        woodMid = wMid;
-        woodLight = wLight;
-        woodSeam = wSeam;
     }
 
     // ================================================================ Liquid Glass (v0.6.0)
@@ -74,7 +57,7 @@ public final class Palette {
                 0x261F1C18, 0xFF2D6A4F, 0xFFFFFFFF, 0xFF2D6A4F, 0x222D6A4F, 0x14201A10);
         return new Palette(false, 0xFF1C1B19, 0xFF57534E, 0xFF6B655F, 0xFF2D6A4F, 0xFF3B7A57, 0xFFFFFFFF,
                 0x181F1C18, 0x1F1C1B19, 0x181F1C18, 0x101F1C18, 0xFFB45309, 0xFF2D6A4F,
-                q.z1[0], q.z1[1], q.z1[3], 0, 0, 0, 0, q);
+                q);
     }
 
     /** Bento Graphite: dimljeni grafit i mesing (tamno), kao Braun/Leica stoni uređaj. */
@@ -89,7 +72,7 @@ public final class Palette {
                 0x1FFFFFFF, 0xFFD4A359, 0xFF111210, 0xFFD4A359, 0x22D4A359, 0x40000000);
         return new Palette(nightCtx, 0xFFF2EFE9, 0xFFA8A29E, 0xFF8C857F, 0xFFD4A359, 0xFF6FA68A, 0xFF111210,
                 0x12FFFFFF, 0x14FFFFFF, 0x12FFFFFF, 0x0CFFFFFF, 0xFFD97757, 0xFF6FA68A,
-                q.z1[0], q.z1[1], q.z1[3], 0, 0, 0, 0, q);
+                q);
     }
 
     /** Mocha (v0.7.1, zamenjuje drvo): tamna kafa/kakao, glatki prelaz bez teksture, krem mastilo, bakarni akcenat. */
@@ -104,7 +87,7 @@ public final class Palette {
                 0x22FFE8D0, 0xFFD08A5C, 0xFF1A120D, 0xFFD08A5C, 0x22D08A5C, 0x48000000);
         return new Palette(nightCtx, 0xFFF3E9DC, 0xFFC2B2A1, 0xFF8C7B6B, 0xFFD08A5C, 0xFF9DB48A, 0xFF1A120D,
                 0x12FFE8D0, 0x18FFE8D0, 0x12FFE8D0, 0x0CFFE8D0, 0xFFE07A5F, 0xFF9DB48A,
-                q.z1[0], q.z1[1], q.z1[3], 0, 0, 0, 0, q);
+                q);
     }
 
     /**
@@ -122,7 +105,7 @@ public final class Palette {
                 0xFF292E42, 0xFF7AA2F7, 0xFF1A1B26, 0xFF7DCFFF, 0x267DCFFF, 0x50000000);
         return new Palette(nightCtx, 0xFFC0CAF5, 0xFFA9B1D6, 0xFF8A92BE, 0xFF7AA2F7, 0xFF9ECE6A, 0xFF1A1B26,
                 0xE61A1B26, 0xFF292E42, 0xE61F2335, 0xFF24283B, 0xFFFF9E64, 0xFF9ECE6A,
-                q.z1[0], q.z1[1], q.z1[3], 0, 0, 0, 0, q);
+                q);
     }
 
     /** Tokeni za Liquid Glass (iPadOS 26 / macOS Tahoe): staklo u 4 prolaza, ivice, trake, slajderi. */
@@ -172,7 +155,7 @@ public final class Palette {
                 0x33787880, 0xFF007AFF, 0xFFFFFFFF, 0xFF007AFF, 0x2E007AFF, 0x22001030);
         return new Palette(false, 0xFF1C1C1E, 0xFF4A4A50, 0xFF6C6C72, 0xFF007AFF, 0xFF34C759, 0xFFFFFFFF,
                 0x7AFFFFFF, 0x66FFFFFF, 0x1F767680, 0x14747480, 0xFFFF3B30, 0xFF34C759,
-                q.z1[0], q.z1[1], q.z1[3], 0, 0, 0, 0, q);
+                q);
     }
 
     /** Liquid Dark: belo mastilo na dimljenom škriljac-staklu iznad dubokog kobalt fluida. */
@@ -189,7 +172,7 @@ public final class Palette {
                 0x3D767680, 0xF2FFFFFF, 0xFF1C1C1E, 0xFF64D2FF, 0x2E64D2FF, 0x66000000);
         return new Palette(nightCtx, 0xFFFFFFFF, 0xFFAEAEB2, 0xFF8E8E93, 0xFF0A84FF, 0xFF30D158, 0xFFFFFFFF,
                 0x5A1C1C1E, 0x2EFFFFFF, 0x2E767680, 0x24767680, 0xFFFF453A, 0xFF30D158,
-                q.z1[0], q.z1[1], q.z1[3], 0, 0, 0, 0, q);
+                q);
     }
 
     /** Night Amber (spavaća soba): skoro crno + prigušen ćilibar, bez plave i bele. */
@@ -204,7 +187,7 @@ public final class Palette {
                 0x30000000, 0x66F59E0B, 0xFF120C07, 0xFFF59E0B, 0x22F59E0B, 0x90000000);
         return new Palette(true, 0xFFF59E0B, 0xFFB45309, 0xFF78350F, 0xFFF59E0B, 0xFFB45309, 0xFF120C07,
                 0xA80D0906, 0x1CF59E0B, 0x14F59E0B, 0x10F59E0B, 0xFFF97316, 0xFFB45309,
-                q.z1[0], q.z1[1], q.z1[3], 0, 0, 0, 0, q);
+                q);
     }
 
     /**
@@ -239,7 +222,6 @@ public final class Palette {
      * time: 0 zora, 1 dan, 2 sumrak, 3 noć; weather: 0 vedro, 1 oblačno, 2 kiša, 3 oluja.
      */
     public void liquidBackdrop(int time, int weather, int[] out) {
-        if (lq == null) return;
         if (lq.mode == MODE_BENTO_LIGHT) { // topli kamen → lan/pesak → hladni alabaster, bez neona
             out[0] = 0xFFEFECE6; out[1] = 0xFFD8D3C9;
             out[2] = 0xFFF7F3EA; out[3] = 0xFFE4DFD5; out[4] = 0xFFEAE4D8; out[5] = 0xFFDDD8CF; out[6] = 0xFFF2EEE6;
@@ -283,33 +265,10 @@ public final class Palette {
         if (weather == 3) { out[0] = 0xFF081226; out[2] = 0xFF1A3560; out[3] = 0xFF1F3A4F; }
     }
 
-    /** out[0]=sjaj svetla (gore levo), out[1]=vinjeta (ivice). */
-    public void background(int hour, int minute, int[] out) {
-        if (lq != null) {
-            out[0] = lq.mode == MODE_LIGHT ? 0x34FFFFFF : (lq.mode == MODE_DARK ? 0x14B8DCFF
-                    : (lq.mode == MODE_BENTO_LIGHT ? 0x26FFF6E6 : (lq.mode == MODE_BENTO_DARK ? 0x0EFFE2B0 : (lq.mode == MODE_MOCHA ? 0x12FFC890 : (lq.mode == MODE_TOKYO ? 0x00000000 : 0x0CF59E0B)))));
-            out[1] = lq.vignette;
-            return;
-        }
-        if (night) {
-            out[0] = 0x1C8A5A30;
-            out[1] = 0xC0000000;
-            return;
-        }
-        float t = hour + minute / 60f;
-        int i = 0;
-        while (i < KH.length - 2 && t >= KH[i + 1]) i++;
-        float f = (t - KH[i]) / (float) (KH[i + 1] - KH[i]);
-        out[0] = lerp(KG[i], KG[i + 1], f);
-        out[1] = lerp(KV[i], KV[i + 1], f);
-    }
-
-    static int lerp(int a, int b, float f) {
-        if (f < 0) f = 0;
-        if (f > 1) f = 1;
-        int aa = (a >>> 24), ar = (a >> 16) & 0xFF, ag = (a >> 8) & 0xFF, ab = a & 0xFF;
-        int ba = (b >>> 24), br = (b >> 16) & 0xFF, bg = (b >> 8) & 0xFF, bb = b & 0xFF;
-        return (Math.round(aa + (ba - aa) * f) << 24) | (Math.round(ar + (br - ar) * f) << 16)
-                | (Math.round(ag + (bg - ag) * f) << 8) | Math.round(ab + (bb - ab) * f);
+    /** out[0]=sjaj svetla (gore levo), out[1]=vinjeta (ivice); ne zavisi od vremena (staro drvo jeste). */
+    public void background(int[] out) {
+        out[0] = lq.mode == MODE_LIGHT ? 0x34FFFFFF : (lq.mode == MODE_DARK ? 0x14B8DCFF
+                : (lq.mode == MODE_BENTO_LIGHT ? 0x26FFF6E6 : (lq.mode == MODE_BENTO_DARK ? 0x0EFFE2B0 : (lq.mode == MODE_MOCHA ? 0x12FFC890 : (lq.mode == MODE_TOKYO ? 0x00000000 : 0x0CF59E0B)))));
+        out[1] = lq.vignette;
     }
 }

@@ -28,7 +28,7 @@ public class BriefingView extends FrameLayout {
         setBackgroundColor(0x99000000);
         setClickable(true);
         card = Ui.col(c);
-        card.setBackground(p.liquid ? Ui.glassBar(p, Ui.s(24)) : Ui.round(p.night ? 0xFF1A130E : 0xFF141C2B, Ui.alpha(p.accent, 0x70), 22));
+        card.setBackground(Ui.glassBar(p, Ui.s(24)));
         card.setPadding(Ui.s(32), Ui.s(24), Ui.s(32), Ui.s(24));
         LinearLayout hd = Ui.row(c);
         hd.addView(new IconView(c, IconView.SUN, p.accent), Ui.lpm(Ui.s(30), Ui.s(30), 0, 0, Ui.s(12), 0));
@@ -53,13 +53,16 @@ public class BriefingView extends FrameLayout {
         // v0.8.1: dok budilnik zvoni — ceo ekran: „Budilnik", veliko vreme, ogromno „Ugasi", „Odloži" odvojeno ispod
         ringBox = Ui.col(c);
         ringBox.setGravity(Gravity.CENTER_HORIZONTAL);
-        ringBox.addView(Ui.text(c, "Budilnik", 22, p.textDim, Ui.MEDIUM));
+        TextView lbl = Ui.text(c, "Budilnik", 22, p.textDim, Ui.MEDIUM);
+        lbl.setGravity(Gravity.CENTER);
+        ringBox.addView(lbl, Ui.lp(Ui.MATCH, Ui.WRAP));
         ringTime = new TextView(c);
         ringTime.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.s(150));
-        ringTime.setTypeface(p.liquid ? Ui.DISPLAY : Ui.LIGHT);
+        ringTime.setTypeface(Ui.DISPLAY);
         ringTime.setTextColor(p.text);
         ringTime.setIncludeFontPadding(false);
-        ringBox.addView(ringTime, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(Ui.SP_S), 0, 0));
+        ringTime.setGravity(Gravity.CENTER);
+        ringBox.addView(ringTime, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(Ui.SP_S), 0, 0));
         TextView stop = Ui.text(c, "Ugasi", 26, p.onAccent, Ui.BOLD);
         stop.setGravity(Gravity.CENTER);
         stop.setBackground(Ui.pill(p.accent, Ui.alpha(p.accent, 0xB0), 0, 24));
@@ -102,7 +105,7 @@ public class BriefingView extends FrameLayout {
     public void update() {
         boolean ring = io.github.bentohub.audio.TabAudio.get(getContext()).ringing();
         // zvoni: neprozirni ceo ekran sa vremenom; posle „Ugasi" isti prozor prelazi u pregled dana
-        setBackgroundColor(ring ? (p.darkUi || !p.liquid ? 0xF20A0A0C : 0xF2F2F0EC) : 0x99000000);
+        setBackgroundColor(ring ? (p.darkUi ? 0xFF0A0A0C : 0xFFF2F0EC) : 0x99000000); // zvoni: potpuno neprozirno
         ringBox.setVisibility(ring ? VISIBLE : GONE);
         card.setVisibility(ring ? GONE : VISIBLE);
         if (ring) ringTime.setText(TimeFmt.hhmm(TimeFmt.now()));

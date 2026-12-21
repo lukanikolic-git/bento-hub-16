@@ -54,6 +54,7 @@ public class IconView extends View {
     }
 
     public void setColor(int c) {
+        if (c == st.getColor() && c == fl.getColor()) return; // ista boja: bez invalidate (statusi stižu na 2 s)
         st.setColor(c);
         fl.setColor(c);
         baseAlpha = Color.alpha(c);

@@ -205,7 +205,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         if ("night".equals(previewMode)) return true;
         if (previewMode != null) return false;
         // noću (ručni/auto noćni režim ili po zalasku sunca) u spavaćoj sobi: ćilibar, bez plave i bele svetlosti
-        return pal != null && (pal.night || isNightTime()) && (!pal.liquid || prefs.amberClock());
+        return pal != null && (pal.night || isNightTime()) && prefs.amberClock();
     }
 
     /** Tema ili izgled su promenjeni u Podešavanjima: nova paleta, isti podaci. */
@@ -217,11 +217,43 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     /** Samo za snimke: font bez upisa u prefs (inter | manrope | jetbrains). */
     private String previewFont;
 
+    /**
+     * Stari UI se odbacuje: zaustavi sve što ga posle zamene i dalje drži živim (aurora invalidate petlja,
+     * animatori, odložena potvrda u ZADACIMA). Fokus se rešava posle setContentView (releaseFocus).
+     */
+    private void releaseUi() {
+        if (uiRoot == null) return;
+        bg.setAnimating(false);
+        top.release();
+        if (screenAnim != null) {
+            screenAnim.animate().cancel();
+            screenAnim = null;
+        }
+        if (clockIn != null) clockIn.cancel();
+        if (clockOut != null) clockOut.cancel();
+        clockIn = clockOut = null;
+        if (current == TASKS) tasks.onHide(); // kao pri napuštanju ekrana: Handler ZADATAKA ne drži staro stablo 5 s
+    }
+
+    /**
+     * Android 4.1: ViewRootImpl.mOldFocusedView i InputMethodManager.mServedView i dalje pokazuju na poslednji
+     * fokusirani View (npr. EditText beleške) iz STAROG stabla, pa ceo stari UI ostaje u memoriji. Kratko
+     * fokusiranje novog korena (i odmah skidanje fokusa) prepiše te reference; vidljivo stanje ostaje isto (bez fokusa).
+     */
+    private static void releaseFocus(FrameLayout root) {
+        root.setFocusableInTouchMode(true);
+        root.requestFocus();
+        root.clearFocus();
+        root.setFocusable(false);
+    }
+
     private void buildUi() {
+        boolean rebuild = uiRoot != null;
+        if (notes != null) notes.hideKeyboard();
+        releaseUi();
         pal = choosePalette();
         Ui.setFont(this, previewFont != null ? previewFont : prefs.font());
         Ui.tiling = pal.tiling;
-        if (notes != null) notes.hideKeyboard();
         FrameLayout root = new FrameLayout(this) {
             @Override
             protected void onSizeChanged(int w, int h, int ow, int oh) {
@@ -320,6 +352,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         nightClock.setVisibility(clockShown ? View.VISIBLE : View.GONE);
         getWindow().setFormat(android.graphics.PixelFormat.RGBA_8888); // 32-bitna površina: glatki prelazi bez traka
         setContentView(root);
+        if (rebuild) releaseFocus(root);
 
         shifter.attach(shell);
         applyBrightness();
@@ -343,7 +376,20 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         }
     }
 
+    /** Dok budilnik zvoni: ekran budilnika je sam (bez gornje trake i doka, da se ništa ne dodirne slučajno). */
+    private boolean ringingUi;
+
+    private void ringingChrome(boolean on) {
+        ringingUi = on;
+        top.setVisibility(on ? View.GONE : View.VISIBLE);
+        audioBar.setVisibility(on || current == AUDIO ? View.GONE : View.VISIBLE);
+    }
+
     private static final android.view.animation.DecelerateInterpolator DECEL = new android.view.animation.DecelerateInterpolator(1.6f);
+    /** Ekran sa poslednjim Tokyo prelazom (da se animacija otkaže pri ponovnoj izgradnji UI-a). */
+    private View screenAnim;
+    /** Pojavljivanje/nestajanje čuvara ekrana (otkazuju se pri ponovnoj izgradnji UI-a). */
+    private ObjectAnimator clockIn, clockOut;
 
     public void show(int s) {
         if (s < 0 || s >= screens.length) s = HUB;
@@ -353,6 +399,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         for (int i = 0; i < screens.length; i++) screens[i].setVisibility(i == s ? View.VISIBLE : View.GONE);
         if (pal.tiling && prev != s && prev >= 0 && prev < screens.length) { // Hyprland: radni prostor klizne + pojavi se
             View v = screens[s];
+            screenAnim = v;
             v.animate().cancel();
             v.setAlpha(0f);
             v.setTranslationX((s > prev ? 1 : -1) * Ui.s(48));
@@ -485,6 +532,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
             briefingShown = true;
             briefing.update();
             show(HUB);
+            ringingChrome(tab.ringing());
             ensureTicking();
         }
         if (i.getBooleanExtra("alarm_stop", false)) { // test: ugasi budilnik kao dugme „Ugasi"
@@ -514,7 +562,11 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         if (i.getBooleanExtra("weatherDirect", false)) bridge.forceDirectWeather();
         String q = i.getStringExtra("quick");
         if (q != null && q.length() > 0) bridge.addQuickNote(q);
-        if (i.getBooleanExtra("heap", false)) logHeap("intent");
+        if (i.getBooleanExtra("heap", false)) { // test: prvo GC (Dalvik ga ne radi za dumpsys), pa log
+            System.gc();
+            Runtime.getRuntime().gc();
+            logHeap("intent");
+        }
         String bh = i.getStringExtra("bridge");
         if (bh != null && bh.length() >= 7) bridge.setHost(bh, i.getIntExtra("bridgePort", PcBridge.DEFAULT_PORT));
     }
@@ -635,8 +687,8 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         if (briefingShown || clockShown || current != HUB || hub == null) return;
         Calendar c = TimeFmt.now();
         int hr = c.get(Calendar.HOUR_OF_DAY);
+        if (hr < 6 || hr >= 11) return; // pre datuma: poziva se na svaki dodir i svakog minuta
         String today = TimeFmt.isoDate(c);
-        if (hr < 6 || hr >= 11) return;
         if (today.equals(getSharedPreferences("bento", MODE_PRIVATE).getString("brief_date", ""))) return;
         briefingShown = true;
         briefing.update();
@@ -683,6 +735,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         ObjectAnimator a = ObjectAnimator.ofFloat(nightClock, "alpha", 0f, 1f);
         a.setDuration(1200);
         a.start();
+        clockIn = a;
         notes.hideKeyboard();
         applyBrightness();
         Log.i(TAG, "noćni sat");
@@ -693,6 +746,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         clockShown = false;
         bg.setAnimating(resumed);
         ObjectAnimator a = ObjectAnimator.ofFloat(nightClock, "alpha", 1f, 0f);
+        clockOut = a;
         a.setDuration(peek ? 300 : 900);
         a.addListener(new AnimatorListenerAdapter() {
             @Override
@@ -923,6 +977,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     @Override
     public void onTabAudio() {
         if (audio == null) return;
+        if (ringingUi && !tab.ringing()) ringingChrome(false); // ugašen/odložen/auto-stop posle 60 min
         audio.setTab();
         audioBar.setTabState();
         ensureTicking();

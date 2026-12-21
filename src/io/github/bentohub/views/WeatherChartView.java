@@ -28,7 +28,7 @@ public class WeatherChartView extends View {
     private final float[] px = new float[24], py = new float[24], barTop = new float[24];
     private final String[] detail = new String[24];
     private final String[] tick = new String[24];
-    private final int accent, rain, dim;
+    private final int accent, dim;
     private Forecast f;
     private int n, sel = -1;
     private float pad, bottom, barW;
@@ -43,7 +43,6 @@ public class WeatherChartView extends View {
     public WeatherChartView(Context c, int accent, int rain, int dim, Typeface tf, float textPx) {
         super(c);
         this.accent = accent;
-        this.rain = rain;
         this.dim = dim;
         line.setStyle(Paint.Style.STROKE);
         line.setStrokeCap(Paint.Cap.ROUND);
@@ -57,6 +56,7 @@ public class WeatherChartView extends View {
     }
 
     public void setData(Forecast fc) {
+        if (fc == f) return; // Forecast je nepromenljiv: ista prognoza (svaki HUB poziv) = isti grafikon, bez novih putanja/stringova
         f = fc;
         n = fc == null ? 0 : fc.hours;
         for (int i = 0; i < n; i++) {

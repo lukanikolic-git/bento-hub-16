@@ -59,7 +59,7 @@ public class SettingsScreen extends LinearLayout {
         LinearLayout left = Ui.col(c);
         LinearLayout head = Ui.row(c);
         head.addView(new IconView(c, IconView.GEAR, p.accent), Ui.lpm(Ui.s(26), Ui.s(26), 0, 0, Ui.s(12), 0));
-        head.addView(Ui.text(c, "Podešavanja", 26, p.text, Ui.MEDIUM));
+        head.addView(Ui.text(c, "Podešavanja", 28, p.text, Ui.MEDIUM));
         Ui.flex(head);
         LinearLayout back = Ui.row(c);
         back.setBackground(Ui.pill(p.chip, Ui.alpha(p.accent, 0x40), p.cardStroke, 16));
@@ -113,18 +113,13 @@ public class SettingsScreen extends LinearLayout {
         section(c, left, "SISTEM");
         addToggle(c, left, prefs, l, Prefs.AUTO_RETURN, "Auto-povratak u HUB", "Posle 90 s neaktivnosti (ne tokom FOKUS-a)");
         addToggle(c, left, prefs, l, Prefs.KIOSK, "Kiosk / početni ekran", "Posle uključivanja pritisni Home i izaberi Bento Hub");
-        android.widget.ScrollView sc = new android.widget.ScrollView(c);
-        sc.setVerticalScrollBarEnabled(false);
-        sc.setOverScrollMode(OVER_SCROLL_NEVER);
-        sc.setFadingEdgeLength(Ui.s(Ui.SP_XL));
-        sc.setVerticalFadingEdgeEnabled(true);
-        sc.addView(left, new android.widget.FrameLayout.LayoutParams(Ui.MATCH, Ui.WRAP));
-        leftCard.addView(sc, Ui.lpw(Ui.MATCH, 0, 1f));
-        addView(leftCard, Ui.lpw(0, Ui.MATCH, 1.35f));
+        leftCard.addView(scroll(c, left), Ui.lpw(Ui.MATCH, 0, 1f));
+        addView(leftCard, Ui.lpw(0, Ui.MATCH, 1.4f));
 
+        LinearLayout rightCard = Ui.col(c); // desna kolona se takođe skroluje (dno se ranije seklo)
+        rightCard.setBackground(Ui.card(p));
+        Ui.padCard(rightCard);
         LinearLayout right = Ui.col(c);
-        right.setBackground(Ui.card(p));
-        Ui.padCard(right);
         addThemeRow(c, right, prefs);
         section(c, right, "DIJAGNOSTIKA");
         info(c, right, "Android", Build.VERSION.RELEASE + " · API " + Build.VERSION.SDK_INT + " · " + BuildConfig.FLAVOR);
@@ -150,11 +145,24 @@ public class SettingsScreen extends LinearLayout {
                 TabAudio.get(getContext()).setMusicDir(v);
             }
         });
-        Ui.flexV(right);
-        right.addView(Ui.text(c, "Bento Hub 16 · v" + BuildConfig.VERSION + " · " + BuildConfig.FLAVOR, 12, p.textFaint, Ui.MEDIUM));
+        right.addView(Ui.text(c, "Bento Hub 16 · v" + BuildConfig.VERSION + " · " + BuildConfig.FLAVOR, 12, p.textFaint, Ui.MEDIUM),
+                Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(Ui.SP_XL), 0, Ui.s(Ui.SP_S)));
+        rightCard.addView(scroll(c, right), Ui.lpw(Ui.MATCH, 0, 1f));
         LayoutParams rlp = Ui.lpw(0, Ui.MATCH, 1f);
         rlp.leftMargin = Ui.gutter();
-        addView(right, rlp);
+        addView(rightCard, rlp);
+    }
+
+    /** Kolona koja se pomera prstom: tanka traka za pomeranje (znak da ima još) + izbledela ivica 24 px. */
+    private android.widget.ScrollView scroll(Context c, View content) {
+        android.widget.ScrollView sc = new android.widget.ScrollView(c);
+        sc.setVerticalScrollBarEnabled(true);
+        sc.setScrollbarFadingEnabled(false);
+        sc.setOverScrollMode(OVER_SCROLL_NEVER);
+        sc.setFadingEdgeLength(Ui.s(Ui.SP_XL));
+        sc.setVerticalFadingEdgeEnabled(true);
+        sc.addView(content, new android.widget.FrameLayout.LayoutParams(Ui.MATCH, Ui.WRAP));
+        return sc;
     }
 
     private EditText input(Context c, LinearLayout parent, String value, String hint, final Saver saver) {
@@ -430,6 +438,10 @@ public class SettingsScreen extends LinearLayout {
             }
         });
         r.addView(tv, Ui.lpm(Ui.s(p.bento ? 44 : 54), Ui.s(p.bento ? 24 : 30), Ui.s(16), 0, 0, 0)); // Bento: manji, mirniji
+        if (Prefs.HIDE_BAR.equals(key) && !SystemBar.hasRoot()) { // bez root-a ne radi: jasno onemogućeno
+            tv.setEnabled(false);
+            r.setAlpha(0.4f);
+        }
         r.setPadding(0, Ui.s(Ui.SP_M), 0, Ui.s(Ui.SP_M));
         parent.addView(r, Ui.lp(Ui.MATCH, Ui.WRAP));
     }

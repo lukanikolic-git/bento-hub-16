@@ -3,8 +3,8 @@
 | Polje | Vrednost |
 |---|---|
 | Oznaka dokumenta | BH16-TS-001-SR |
-| Verzija dokumenta | 1.7 |
-| Verzija softvera | 0.8.1 (versionCode 21) |
+| Verzija dokumenta | 1.8 |
+| Verzija softvera | 0.8.2 (versionCode 22) |
 | Datum | 21. decembar 2026. |
 | Status | Važeći; v0.5.1 čeka potvrdu na uređaju |
 | korisnik | lukanikolic-git |
@@ -377,6 +377,7 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.6.2 | Tabovi sa ikonicama i Apple bojama, obojena „kap", čuvar ekrana u Podešavanjima, noć po zalasku sunca (nema senzora svetla) |
 | 0.6.3 | Pun ekran uz root (SystemUI), manje internet saobraćaja bridge-a (20/10/30 min, gzip, 304, brojač bajtova) |
 | 0.6.4 | Test: tablet nema root (traka ostaje); klizači ≤ 24 jedinice, plava ispuna u svetlom izgledu |
+| 0.8.2 | UI runda 2 (mreža 7/5, skala naslova, skrol, prazna stanja) + optimizacija (curenje UI-a, mrtav kod) |
 | 0.8.1 | Budilnik na STREAM_MUSIC, ekran budilnika, UI runda (čitljivost, skrol, prazna stanja) |
 | 0.8.0 | Tokyo Night (i3/Wayland, živa pozadina) + budilnik sa ugrađenim tonovima, Odloži/Ugasi |
 | 0.7.1 | Glatka pozadina (ARGB_8888), jedna skala razmaka, Mocha umesto drveta |
@@ -390,6 +391,7 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 1.1 | 2026-12-21 | v0.5.3: FR-11–FR-14, kalendar, budilnik, RAM cilj bridge-a 30 MB |
 | 1.2 | 2026-12-21 | v0.6.0: Liquid Glass (8.2a), ADR-10, uklonjen `PlaceholderScreen` |
 | 1.3 | 2026-12-21 | v0.6.1: Apple boje, fontovi, čuvar ekrana |
+| 1.8 | 2026-12-21 | v0.8.2 |
 | 1.7 | 2026-12-21 | v0.8.1 |
 | 1.6 | 2026-12-21 | v0.8.0 (8.2d) |
 | 1.5 | 2026-12-21 | v0.7.1 (8.2c) |

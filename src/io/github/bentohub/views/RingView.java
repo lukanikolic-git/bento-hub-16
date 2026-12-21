@@ -21,6 +21,8 @@ public class RingView extends View {
     private final RectF rf = new RectF();
     private float progress;
     private float cx, cy, r, sw;
+    /** Položaji 12 tačkica oko prstena (računaju se u onSizeChanged, ne 12× cos/sin po frejmu). */
+    private final float[] tickX = new float[12], tickY = new float[12];
 
     public RingView(Context c, int trackColor, int arcColor) {
         super(c);
@@ -66,17 +68,19 @@ public class RingView extends View {
         cy = h / 2f;
         r = u / 2f - sw * 1.6f;
         rf.set(cx - r, cy - r, cx + r, cy + r);
+        float tr = r + sw * 1.25f;
+        for (int i = 0; i < 12; i++) {
+            double a = Math.PI * i / 6.0;
+            tickX[i] = cx + (float) Math.cos(a) * tr;
+            tickY[i] = cy + (float) Math.sin(a) * tr;
+        }
     }
 
     @Override
     protected void onDraw(Canvas c) {
         c.drawCircle(cx, cy, r, track);
         if (progress > 0.001f) c.drawArc(rf, -90, 360f * progress, false, arc);
-        float tr = r + sw * 1.25f;
         float dot = sw * 0.18f;
-        for (int i = 0; i < 12; i++) {
-            double a = Math.PI * i / 6.0;
-            c.drawCircle(cx + (float) Math.cos(a) * tr, cy + (float) Math.sin(a) * tr, dot, tick);
-        }
+        for (int i = 0; i < 12; i++) c.drawCircle(tickX[i], tickY[i], dot, tick);
     }
 }

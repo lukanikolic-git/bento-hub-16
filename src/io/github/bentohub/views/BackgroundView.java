@@ -39,25 +39,31 @@ public class BackgroundView extends View {
 
     public void setPalette(Palette p) {
         pal = p;
-        if (p.liquid) {
-            ensureLiquid();
-            refresh();
-            return;
-        }
         refresh();
     }
 
+    /** Poslednje stanje za koje su napravljeni shaderi; refresh() svakog minuta ne radi ništa dok se ono ne promeni. */
+    private int lastW, lastH, lastGlow, lastVig, seenVersion = -1;
+
     public void refresh() {
         int w = getWidth(), h = getHeight();
-        if (pal != null && pal.liquid) ensureLiquid();
+        if (pal != null) ensureLiquid();
         if (w == 0 || h == 0 || pal == null) return;
-        Calendar c = TimeFmt.now();
-        pal.background(c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), cols);
-        float r = (float) Math.hypot(w, h);
-        glow.setShader(new RadialGradient(w * 0.12f, -h * 0.05f, r * 0.62f, cols[0], cols[0] & 0x00FFFFFF, Shader.TileMode.CLAMP));
-        vig.setShader(new RadialGradient(w * 0.5f, h * 0.45f, r * 0.62f, new int[]{0, 0, cols[1]},
-                new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
-        invalidate();
+        pal.background(cols);
+        boolean dirty = seenVersion != sVersion; // deljena tekstura je prepisana (možda iz druge pozadine)
+        seenVersion = sVersion;
+        if (w != lastW || h != lastH || cols[0] != lastGlow || cols[1] != lastVig) {
+            float r = (float) Math.hypot(w, h);
+            glow.setShader(new RadialGradient(w * 0.12f, -h * 0.05f, r * 0.62f, cols[0], cols[0] & 0x00FFFFFF, Shader.TileMode.CLAMP));
+            vig.setShader(new RadialGradient(w * 0.5f, h * 0.45f, r * 0.62f, new int[]{0, 0, cols[1]},
+                    new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+            lastW = w;
+            lastH = h;
+            lastGlow = cols[0];
+            lastVig = cols[1];
+            dirty = true;
+        }
+        if (dirty) invalidate();
     }
 
     @Override
@@ -81,7 +87,7 @@ public class BackgroundView extends View {
             GlassBackdrop.bgY = loc[1];
             locDirty = false;
         }
-        if (pal != null && pal.liquid) {
+        if (pal != null) {
             Bitmap sh = GlassBackdrop.sharp;
             if (sh != null) c.drawBitmap(sh, null, dst, bmp);
         }
@@ -145,7 +151,10 @@ public class BackgroundView extends View {
     }
 
     // ================================================================ Liquid fluid (v0.6.0)
-    private static String sKey;
+    /** Ključ poslednje teksture (mode/portrait/time/weather spakovani u int, bez String-a svakog minuta). */
+    private static int sKey = -1;
+    /** Raste svaki put kad se deljena tekstura prepiše; svaka pozadina tada mora ponovo da se nacrta. */
+    private static int sVersion;
     private static int[] sScratch; // jedan bafer za sve (najviše 256×192)
     private final int[] cols7 = new int[7];
 
@@ -156,8 +165,8 @@ public class BackgroundView extends View {
         int hr = c.get(Calendar.HOUR_OF_DAY);
         int time = hr >= 5 && hr < 8 ? 0 : (hr >= 8 && hr < 17 ? 1 : (hr >= 17 && hr < 20 ? 2 : 3));
         int weather = weatherBucket();
-        String key = pal.lq.mode + "/" + portrait + "/" + time + "/" + weather;
-        if (key.equals(sKey) && GlassBackdrop.sharp != null) return;
+        int key = (((pal.lq.mode << 1) | (portrait ? 1 : 0)) << 4) | (time << 2) | weather;
+        if (key == sKey && GlassBackdrop.sharp != null) return;
         long t0 = System.currentTimeMillis();
         pal.liquidBackdrop(time, weather, cols7);
         int W = portrait ? 192 : 256, H = portrait ? 256 : 192;
@@ -177,7 +186,9 @@ public class BackgroundView extends View {
         GlassBackdrop.sharp = sharp;
         GlassBackdrop.frost = frost;
         sKey = key;
-        Log.i("BentoHub", "liquid pozadina " + key + " za " + (System.currentTimeMillis() - t0) + " ms");
+        sVersion++;
+        Log.i("BentoHub", "liquid pozadina " + pal.lq.mode + "/" + portrait + "/" + time + "/" + weather + " za "
+                + (System.currentTimeMillis() - t0) + " ms");
         invalidate();
     }
 

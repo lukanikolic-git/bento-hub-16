@@ -16,6 +16,8 @@ public class TightText extends View {
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
     private final Rect bounds = new Rect();
     private String text = "";
+    /** Širina trenutnog teksta (keš: onDraw i onMeasure ne mere ponovo; paint se menja samo bojom). */
+    private float textW;
     private float capH;
     private int gravity = Gravity.LEFT;
 
@@ -41,22 +43,24 @@ public class TightText extends View {
     public void setText(String t) {
         if (t == null) t = "";
         if (t.equals(text)) return;
-        boolean relayout = Math.abs(p.measureText(t) - p.measureText(text)) > 0.5f;
+        float w = p.measureText(t);
+        boolean relayout = Math.abs(w - textW) > 0.5f;
         text = t;
+        textW = w;
         if (relayout) requestLayout();
         invalidate();
     }
 
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
-        int w = Math.round(p.measureText(text)) + getPaddingLeft() + getPaddingRight() + 2;
+        int w = Math.round(textW) + getPaddingLeft() + getPaddingRight() + 2;
         int h = Math.round(capH) + getPaddingTop() + getPaddingBottom() + 2;
         setMeasuredDimension(resolveSize(w, wSpec), resolveSize(h, hSpec));
     }
 
     @Override
     protected void onDraw(Canvas c) {
-        float tw = p.measureText(text);
+        float tw = textW;
         float x;
         int hg = gravity & Gravity.HORIZONTAL_GRAVITY_MASK;
         if (hg == Gravity.CENTER_HORIZONTAL) x = (getWidth() - tw) / 2f;

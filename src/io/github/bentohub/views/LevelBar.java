@@ -46,7 +46,7 @@ public class LevelBar extends View {
     }
 
     public void setFillColor(int c) {
-        if (chunky) return; // kapsula zadržava mlečno belu ispunu teme
+        if (chunky || fill.getColor() == c) return; // kapsula zadržava mlečno belu ispunu teme; ista boja = bez invalidate
         fill.setColor(c);
         invalidate();
     }

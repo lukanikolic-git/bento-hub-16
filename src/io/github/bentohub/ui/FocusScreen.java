@@ -23,7 +23,7 @@ public class FocusScreen extends LinearLayout {
     private final Palette p;
     private final RingView ring;
     private final TightText time;
-    private final TextView status, startBtn;
+    private final TextView status, startBtn, reset;
     private final TextView[] presets = new TextView[3];
     private final FocusWeekView week;
     private final TextView taskChip, ambRain, ambBrown;
@@ -38,7 +38,7 @@ public class FocusScreen extends LinearLayout {
 
         FrameLayout left = new FrameLayout(c);
         left.setBackground(p.bento ? null : Ui.card(p)); // Bento: prsten bez kutije, iznad pozadine
-        ring = new RingView(c, p.liquid ? p.lq.sliderTrack : Ui.alpha(p.text, 0x1A), p.liquid && p.lq.mode == Palette.MODE_DARK ? p.accent2 : p.accent);
+        ring = new RingView(c, p.lq.sliderTrack, p.lq.mode == Palette.MODE_DARK ? p.accent2 : p.accent);
         ring.setDragListener(new RingView.DragListener() {
             @Override
             public void onRingDrag(float f, boolean done) {
@@ -58,7 +58,7 @@ public class FocusScreen extends LinearLayout {
         TextView lbl = Ui.text(c, "FOKUS", 13, p.textFaint, Ui.BOLD);
         lbl.setGravity(Gravity.CENTER);
         center.addView(lbl, Ui.lp(Ui.MATCH, Ui.WRAP));
-        time = new TightText(c, Ui.s(92), p.text, p.liquid ? Ui.DISPLAY : Ui.LIGHT);
+        time = new TightText(c, Ui.s(92), p.text, Ui.DISPLAY);
         time.setGravity(Gravity.CENTER_HORIZONTAL);
         center.addView(time, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(16), 0, Ui.s(16)));
         status = Ui.text(c, "", 15, p.textDim, Ui.MEDIUM);
@@ -66,12 +66,12 @@ public class FocusScreen extends LinearLayout {
         center.addView(status, Ui.lp(Ui.MATCH, Ui.WRAP));
         left.addView(center, new FrameLayout.LayoutParams(Ui.s(300), Ui.WRAP, Gravity.CENTER));
         // uspravno prsten dobija manje visine, da kartica sa dugmadima Start/Reset stane cela
-        addView(left, Ui.lpw(0, Ui.MATCH, Ui.portrait ? 0.72f : 1.25f));
+        addView(left, Ui.lpw(0, Ui.MATCH, Ui.portrait ? 0.72f : 1.4f));
 
         LinearLayout right = Ui.col(c);
         right.setBackground(Ui.card(p));
         Ui.padCard(right);
-        right.addView(Ui.text(c, "Duboki rad", 30, p.text, Ui.MEDIUM));
+        right.addView(Ui.text(c, "Duboki rad", 28, p.text, Ui.MEDIUM));
         right.addView(Ui.para(c, "Jedan zadatak, bez prekida. Dok tajmer traje, ekran se ne vraća automatski u HUB.",
                 16, p.textDim, 3), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
         right.addView(Ui.text(c, "TRAJANJE", 11, p.textFaint, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(24), 0, Ui.s(12)));
@@ -110,8 +110,8 @@ public class FocusScreen extends LinearLayout {
         LinearLayout amb = Ui.row(c);
         ambRain = ambChip(c, "Kiša", 0);
         ambBrown = ambChip(c, "Braon šum", 1);
-        amb.addView(ambRain, Ui.lpw(0, Ui.s(40), 1f));
-        LayoutParams alp = Ui.lpw(0, Ui.s(40), 1f);
+        amb.addView(ambRain, Ui.lpw(0, Ui.s(44), 1f));
+        LayoutParams alp = Ui.lpw(0, Ui.s(44), 1f);
         alp.leftMargin = Ui.s(12);
         amb.addView(ambBrown, alp);
         right.addView(amb, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
@@ -134,7 +134,7 @@ public class FocusScreen extends LinearLayout {
             }
         });
         right.addView(startBtn, Ui.lp(Ui.MATCH, Ui.s(58)));
-        TextView reset = Ui.text(c, "Reset", 16, p.text, Ui.BOLD);
+        reset = Ui.text(c, "Reset", 16, p.text, Ui.BOLD);
         reset.setGravity(Gravity.CENTER);
         reset.setBackground(Ui.pill(p.chip, Ui.alpha(p.accent, 0x40), p.cardStroke, 16));
         reset.setOnClickListener(new OnClickListener() {
@@ -182,7 +182,7 @@ public class FocusScreen extends LinearLayout {
         if (open.isEmpty() && h != null && h.taskTop != null) open.add(h.taskTop);
         if (open.isEmpty()) {
             FocusTimer.task = null;
-            taskChip.setText("Slobodan fokus (nema otvorenih zadataka)");
+            taskChip.setText("Slobodan fokus");
         } else {
             FocusTimer.task = open.get(taskIdx % open.size());
             taskChip.setText(FocusTimer.task);
@@ -206,6 +206,7 @@ public class FocusScreen extends LinearLayout {
         else if (rem < FocusTimer.duration()) status.setText("Pauzirano");
         else status.setText("Prevuci prsten · " + FocusTimer.minutes() + " min");
         startBtn.setText(run2 ? "Pauza" : (rem < FocusTimer.duration() && rem > 0 ? "Nastavi" : "Start"));
+        reset.setVisibility(run2 || rem < FocusTimer.duration() ? VISIBLE : INVISIBLE); // Reset samo kad ima šta da se poništi
         for (int i = 0; i < 3; i++) {
             boolean a = PRESET_MIN[i] == FocusTimer.minutes();
             presets[i].setBackground(a ? Ui.round(Ui.alpha(p.accent, 0x30), Ui.alpha(p.accent, 0x70), 14)

@@ -60,7 +60,7 @@ public class HubScreen extends LinearLayout {
         head.addView(Ui.text(c, "CET", 12.5f, p.textFaint, Ui.BOLD));
         clock.addView(head, Ui.lp(Ui.MATCH, Ui.WRAP));
         Ui.flexV(clock);
-        time = new TightText(c, Ui.s(140), p.text, p.liquid ? Ui.DISPLAY : Ui.LIGHT); // Liquid: SF Pro Display utisak
+        time = new TightText(c, Ui.s(140), p.text, Ui.DISPLAY); // SF Pro Display utisak (Inter Display)
         clock.addView(time, Ui.lp(Ui.MATCH, Ui.WRAP));
         date = Ui.text(c, "", 24, p.textDim, Ui.MEDIUM);
         clock.addView(date, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(4), Ui.s(16), 0, 0));
@@ -76,7 +76,7 @@ public class HubScreen extends LinearLayout {
         next.addView(nextText, Ui.lpw(0, Ui.WRAP, 1f));
         next.setOnClickListener(open(actions));
         clock.addView(next, Ui.lp(Ui.MATCH, Ui.s(44)));
-        r1.addView(clock, Ui.lpw(0, Ui.MATCH, 1.32f));
+        r1.addView(clock, Ui.lpw(0, Ui.MATCH, 1.4f)); // mreža 7/5 na svim ekranima
 
         // (2) Vreme Beograd
         LinearLayout weather = card(c);
@@ -84,14 +84,14 @@ public class HubScreen extends LinearLayout {
         LinearLayout wh = Ui.row(c);
         wIcon = new IconView(c, IconView.PARTLY, p.accent);
         wh.addView(wIcon, Ui.lpm(Ui.s(24), Ui.s(24), 0, 0, Ui.s(12), 0));
-        wh.addView(Ui.text(c, "Vreme · " + WeatherInfo.PLACE, 17, p.text, Ui.MEDIUM));
+        wh.addView(Ui.text(c, "Vreme · " + WeatherInfo.PLACE, 20, p.text, Ui.MEDIUM));
         Ui.flex(wh);
         wChip = chip(c, "");
         wh.addView(wChip);
         weather.addView(wh, Ui.lp(Ui.MATCH, Ui.WRAP));
         Ui.flexV(weather);
         LinearLayout tw = Ui.row(c);
-        temp = new TightText(c, Ui.s(96), p.text, p.liquid ? Ui.DISPLAY : Ui.LIGHT);
+        temp = new TightText(c, Ui.s(96), p.text, Ui.DISPLAY);
         tw.addView(temp, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(16), 0));
         LinearLayout tc = Ui.col(c);
         cond = Ui.text(c, "", 18, p.textDim, Ui.MEDIUM);
@@ -105,7 +105,7 @@ public class HubScreen extends LinearLayout {
         advice.setTypeface(Ui.BOLD);
         weather.addView(advice, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(Ui.SP_S), 0, 0));
         Ui.flexV(weather);
-        chart = new WeatherChartView(c, p.liquid ? p.lq.chart : p.accent, p.liquid ? p.lq.chart : p.accent2, p.textFaint, Ui.MEDIUM, Ui.s(11.5f));
+        chart = new WeatherChartView(c, p.lq.chart, p.lq.chart, p.textFaint, Ui.MEDIUM, Ui.s(11.5f));
         if (!p.bento) chart.setBackground(Ui.round(p.inner, 0, 12));
         chart.setPadding(Ui.s(8), Ui.s(4), Ui.s(8), Ui.s(2));
         weather.addView(chart, Ui.lp(Ui.MATCH, Ui.s(86)));
@@ -117,8 +117,8 @@ public class HubScreen extends LinearLayout {
         // (3) Obsidian / Dnevna beleška
         LinearLayout note = card(c);
         LinearLayout nh = Ui.row(c);
-        nh.addView(new IconView(c, IconView.NOTE, p.accent2), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(8), 0));
-        nh.addView(Ui.text(c, "Dnevna beleška", 17, p.text, Ui.MEDIUM));
+        nh.addView(new IconView(c, IconView.NOTE, p.accent), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(8), 0));
+        nh.addView(Ui.text(c, "Dnevna beleška", 20, p.text, Ui.MEDIUM));
         Ui.flex(nh);
         noteFile = Ui.text(c, "", 13, p.textFaint, Ui.MEDIUM);
         nh.addView(noteFile);
@@ -137,13 +137,13 @@ public class HubScreen extends LinearLayout {
         nb.addView(noteCount);
         note.addView(nb, Ui.lp(Ui.MATCH, Ui.WRAP));
         note.setOnClickListener(open(actions));
-        r2.addView(note, Ui.lpw(0, Ui.MATCH, 1.32f));
+        r2.addView(note, Ui.lpw(0, Ui.MATCH, 1.4f));
 
         // (4) Mejlovi & Zadaci + brzi FOKUS
         LinearLayout mail = card(c);
         LinearLayout mh = Ui.row(c);
         mh.addView(new IconView(c, IconView.MAIL, p.accent), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(8), 0));
-        mh.addView(Ui.text(c, "Mejlovi & Zadaci", 17, p.text, Ui.MEDIUM));
+        mh.addView(Ui.text(c, "Danas", 20, p.text, Ui.MEDIUM)); // mejl, zadaci i FOKUS = „Danas"
         mail.addView(mh, Ui.lp(Ui.MATCH, Ui.WRAP));
         TextView[] mr = infoRow(c, mail, IconView.MAIL, "Gmail", Ui.s(12));
         mailVal = mr[0];
@@ -326,7 +326,7 @@ public class HubScreen extends LinearLayout {
             String range = Float.isNaN(f.tmax) ? "" : " · " + WeatherInfo.deg(f.tmax) + " / " + WeatherInfo.deg(f.tmin);
             cond.setText(WeatherInfo.describe(f.code) + range);
             feels.setText("Osećaj " + WeatherInfo.deg(f.feels) + " · " + (f.humidity >= 0 ? f.humidity + "%" : "—") + " · "
-                    + "↑" + f.sunrise + " ↓" + f.sunset); // vetar je u savetu kad je bitan; kraće = bez odsecanja
+                    + "↓ " + f.sunset); // samo zalazak (bitan uveče); kraće = bez odsecanja
             advice.setText(WeatherAdvice.of(f));
             wIcon.setType(WeatherInfo.icon(f.code, f.isDay));
             chart.setData(f);

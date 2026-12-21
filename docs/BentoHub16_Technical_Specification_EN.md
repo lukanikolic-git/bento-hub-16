@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Document ID | BH16-TS-001-EN |
-| Document version | 1.7 |
-| Software version | 0.8.1 (versionCode 21) |
+| Document version | 1.8 |
+| Software version | 0.8.2 (versionCode 22) |
 | Date | 21 December 2026 |
 | Status | Current; v0.5.1 awaiting on-device confirmation |
 | Author | developer (developer): all code, build, tests and documentation |
@@ -375,6 +375,7 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.6.2 | Tabs with icons and Apple colours, tinted droplet, screensaver row in Settings, night by sunset (no light sensor) |
 | 0.6.3 | Fullscreen with root (SystemUI), less bridge internet traffic (20/10/30 min, gzip, 304, byte counter) |
 | 0.6.4 | Test: tablet has no root (bar stays); sliders ≤ 24 units, blue fill in light appearance |
+| 0.8.2 | UI pass 2 (7/5 grid, heading scale, scrolling, empty states) + optimisation (UI leak, dead code) |
 | 0.8.1 | Alarm on STREAM_MUSIC, ringing screen, UI pass (legibility, scrolling, empty states) |
 | 0.8.0 | Tokyo Night (i3/Wayland, live backdrop) + alarm with built-in tones, snooze/dismiss |
 | 0.7.1 | Smooth backdrop (ARGB_8888), single spacing scale, Mocha replaces wood |
@@ -388,6 +389,7 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 1.1 | 2026-12-21 | v0.5.3: FR-11–FR-14, calendar, alarm, bridge RAM target 30 MB |
 | 1.2 | 2026-12-21 | v0.6.0: Liquid Glass (8.2a), ADR-10, `PlaceholderScreen` removed |
 | 1.3 | 2026-12-21 | v0.6.1: Apple colours, fonts, screensaver |
+| 1.8 | 2026-12-21 | v0.8.2 |
 | 1.7 | 2026-12-21 | v0.8.1 |
 | 1.6 | 2026-12-21 | v0.8.0 (8.2d) |
 | 1.5 | 2026-12-21 | v0.7.1 (8.2c) |

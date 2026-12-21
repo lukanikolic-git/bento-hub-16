@@ -118,10 +118,10 @@ public class AudioScreen extends LinearLayout {
                 bridge.pcPlay(pcPaths, 0);
             }
         });
-        ph.addView(all, Ui.lp(Ui.WRAP, Ui.s(34)));
+        ph.addView(all, Ui.lp(Ui.WRAP, Ui.s(44)));
         left.addView(ph, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, Ui.s(8)));
         pcList = scrollList(c, left);
-        pcRow.addView(left, Ui.lpw(0, Ui.MATCH, p.bento ? 0.8f : 0.9f));
+        pcRow.addView(left, Ui.lpw(0, Ui.MATCH, 1f)); // 5/7: izvori levo, veliki plejer desno (1,4)
 
         LinearLayout rcol = Ui.col(c);
         LinearLayout now = card(c);
@@ -227,7 +227,7 @@ public class AudioScreen extends LinearLayout {
                     renderTabList();
                 }
             });
-            LayoutParams lp = Ui.lpw(0, Ui.s(36), 1f);
+            LayoutParams lp = Ui.lpw(0, Ui.s(44), 1f);
             if (i > 0) lp.leftMargin = Ui.s(8);
             ts.addView(tabSegs[i], lp);
         }
@@ -599,7 +599,7 @@ public class AudioScreen extends LinearLayout {
         if (tabListMode == 0) {
             List<File> tr = tab.tracks();
             if (tr.isEmpty()) {
-                tabList.addView(Ui.para(c, "Nema pesama u " + tab.musicDir() + ".\nIzaberi „Keš sa PC-a“ da preuzmeš MP3/M4A sa računara.",
+                tabList.addView(Ui.para(c, "Nema pesama na tabletu.\nIzaberi „Keš sa PC-a“ da preuzmeš muziku sa računara.",
                         14, p.textFaint, 4));
             }
             for (int i = 0; i < Math.min(tr.size(), 120); i++) {

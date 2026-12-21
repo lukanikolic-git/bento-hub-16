@@ -32,6 +32,7 @@ public class TasksScreen extends FrameLayout {
     private final Handler h = new Handler();
     private final LinearLayout taskList, mailList;
     private final TextView taskHead, mailHead, undoText, undoBtn;
+    private TextView lastHint, taskHint, mailHint;
     private final LinearLayout undoBar;
     private final Set<String> pending = new HashSet<String>();
     private JSONArray tasks = new JSONArray();
@@ -50,20 +51,23 @@ public class TasksScreen extends FrameLayout {
         addView(row, new LayoutParams(Ui.MATCH, Ui.MATCH));
 
         LinearLayout left = column(c);
+        left.setBackground(Ui.hero(p)); // glavna zona ekrana (Tokyo: fokus okvir, Bento: staklo)
         taskHead = header(c, left, IconView.CHECK, "Zadaci", "→ urađeno   ← odloži 1 h");
+        taskHint = lastHint;
         taskList = list(c, left);
-        row.addView(left, Ui.lpw(0, Ui.MATCH, 1f));
+        row.addView(left, Ui.lpw(0, Ui.MATCH, 1f)); // Zadaci: 50/50 (jedini izuzetak od mreže 7/5)
 
         LinearLayout right = column(c);
         mailHead = header(c, right, IconView.MAIL, "Gmail", "→ pročitano   ← sakrij");
+        mailHint = lastHint;
         mailList = list(c, right);
-        LinearLayout.LayoutParams rlp = Ui.lpw(0, Ui.MATCH, 1.1f);
+        LinearLayout.LayoutParams rlp = Ui.lpw(0, Ui.MATCH, 1f);
         rlp.leftMargin = Ui.gutter();
         row.addView(right, rlp);
         Ui.flip(row);
 
         undoBar = Ui.row(c);
-        undoBar.setBackground(p.liquid ? Ui.glassBar(p, Ui.s(16)) : Ui.round(0xF0202833, Ui.alpha(p.accent, 0x60), 16));
+        undoBar.setBackground(Ui.glassBar(p, Ui.s(16)));
         undoBar.setPadding(Ui.s(20), 0, Ui.s(8), 0);
         undoText = Ui.text(c, "", 15, p.text, Ui.MEDIUM);
         undoBar.addView(undoText, Ui.lpw(0, Ui.WRAP, 1f));
@@ -96,7 +100,8 @@ public class TasksScreen extends FrameLayout {
         TextView t = Ui.text(c, title, 20, p.text, Ui.MEDIUM);
         hd.addView(t);
         Ui.flex(hd);
-        hd.addView(Ui.text(c, hint, 12, p.textFaint, Ui.MEDIUM));
+        lastHint = Ui.text(c, hint, 12, p.textFaint, Ui.MEDIUM);
+        hd.addView(lastHint);
         parent.addView(hd, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(12)));
         return t;
     }
@@ -154,7 +159,8 @@ public class TasksScreen extends FrameLayout {
             shown++;
         }
         taskHead.setText("Zadaci · " + shown + (online ? "" : " (keš)"));
-        if (shown == 0) empty(taskList, tasks.length() == 0 ? (online ? "Nema otvorenih zadataka u daily/ i inbox/."
+        taskHint.setVisibility(shown == 0 ? GONE : VISIBLE); // uputstvo za prevlačenje samo kad ima šta da se prevuče
+        if (shown == 0) empty(taskList, tasks.length() == 0 ? (online ? "Nema zadataka za danas.\nDodaj ih kroz „+ Brza beleška” na HUB-u."
                 : "Zadaci stižu sa PC-a (Obsidian).") : "Sve je odloženo ili urađeno.");
     }
 
@@ -225,7 +231,9 @@ public class TasksScreen extends FrameLayout {
             }
         }
         int unread = mail.optInt("unread", 0);
-        mailHead.setText("Gmail · " + (mail.optBoolean("ok", false) ? unread + " nepročitanih" : "") + (online ? "" : " (keš)"));
+        mailHead.setText(mail.optBoolean("ok", false) ? "Gmail · " + unread + " nepročitanih" + (online ? "" : " (keš)")
+                : "Gmail" + (online ? "" : " (keš)"));
+        mailHint.setVisibility(shown == 0 ? GONE : VISIBLE);
         if (shown == 0) {
             String st = mail.optString("status", "");
             empty(mailList, !mail.optBoolean("configured", true) || "nije podešen".equals(st)
@@ -235,9 +243,11 @@ public class TasksScreen extends FrameLayout {
     }
 
     private void empty(LinearLayout l, String msg) {
-        TextView t = Ui.para(getContext(), msg, 15, p.textFaint, 3);
-        t.setPadding(Ui.s(8), Ui.s(12), 0, 0);
-        l.addView(t);
+        // prazno stanje: centrirano, malo niže od vrha, čitljiv ton (ne siva rečenica u uglu)
+        TextView t = Ui.para(getContext(), msg, 16, p.textDim, 3);
+        t.setGravity(Gravity.CENTER_HORIZONTAL);
+        t.setPadding(Ui.s(Ui.SP_XL), Ui.s(Ui.SP_XXL * 2), Ui.s(Ui.SP_XL), 0);
+        l.addView(t, Ui.lp(Ui.MATCH, Ui.WRAP));
     }
 
     private View rowFront(Context c, String title, String sub, String snippet) {

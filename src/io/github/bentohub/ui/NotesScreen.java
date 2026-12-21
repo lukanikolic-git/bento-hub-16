@@ -39,11 +39,11 @@ public class NotesScreen extends LinearLayout {
         left.setBackground(Ui.cardDense(p));
         Ui.padCard(left);
         LinearLayout h = Ui.row(c);
-        h.addView(new IconView(c, IconView.NOTE, p.accent2), Ui.lpm(Ui.s(24), Ui.s(24), 0, 0, Ui.s(12), 0));
-        h.addView(Ui.text(c, "Dnevna beleška", 22, p.text, Ui.MEDIUM));
+        h.addView(new IconView(c, IconView.NOTE, p.accent), Ui.lpm(Ui.s(24), Ui.s(24), 0, 0, Ui.s(12), 0));
+        h.addView(Ui.text(c, "Dnevna beleška", 20, p.text, Ui.MEDIUM));
         Ui.flex(h);
         file = Ui.text(c, "", 13, p.textFaint, Ui.MEDIUM);
-        h.addView(file, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(8), 0));
+        h.addView(file, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(Ui.SP_M), 0, Ui.s(Ui.SP_S), 0)); // ne lepi se uz naslov
         create = Ui.text(c, "+ Napravi današnju", 14, p.onAccent, Ui.BOLD);
         create.setGravity(Gravity.CENTER);
         create.setPadding(Ui.s(16), 0, Ui.s(16), 0);
@@ -70,7 +70,7 @@ public class NotesScreen extends LinearLayout {
         body.setPadding(0, 0, Ui.s(12), Ui.s(12));
         scroll.addView(body);
         left.addView(scroll, Ui.lpw(Ui.MATCH, 0, 1f));
-        addView(left, Ui.lpw(0, Ui.MATCH, 1.3f));
+        addView(left, Ui.lpw(0, Ui.MATCH, 1.4f));
 
         // Desno: brza beleška
         LinearLayout right = Ui.col(c);
@@ -176,8 +176,8 @@ public class NotesScreen extends LinearLayout {
             status.setText(n.pending + " čeka slanje na PC");
             status.setTextColor(p.warn);
         } else if (n.ok) {
-            status.setText("Sačuvano u Obsidian");
-            status.setTextColor(p.ok);
+            status.setText("Povezano sa Obsidian-om"); // stanje, ne radnja (ranije „Sačuvano" pre ičeg sačuvanog)
+            status.setTextColor(p.textDim);
         }
     }
 

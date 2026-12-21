@@ -31,7 +31,7 @@ public class AudioBar extends LinearLayout {
         tab = TabAudio.get(c);
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        setBackground(p.liquid ? Ui.glassBar(p, Ui.s(36)) : Ui.card(p)); // Liquid: plutajuća Z2 kapsula
+        setBackground(Ui.glassBar(p, Ui.s(36))); // plutajuća Z2 kapsula
         setPadding(Ui.s(12), 0, Ui.s(20), 0);
 
         srcChip = Ui.text(c, "PC", 14, p.accent, Ui.BOLD);
@@ -100,11 +100,11 @@ public class AudioBar extends LinearLayout {
     }
 
     public void refresh() {
-        srcChip.setText(tabMode ? "TAB" : "PC");
+        srcChip.setText(tabMode ? "Tablet" : "PC"); // jasnije od „TAB"
         if (p.bento) srcChip.setBackground(Ui.pressable(Ui.round(0, 0, 10), Ui.round(p.chip, 0, 10))); // izvor kao tekst
         else srcChip.setBackground(Ui.pill(Ui.alpha(tabMode ? p.ok : p.accent, 0x22), Ui.alpha(tabMode ? p.ok : p.accent, 0x50),
                 Ui.alpha(tabMode ? p.ok : p.accent, 0x70), 12));
-        srcChip.setTextColor(tabMode ? p.ok : p.accent);
+        srcChip.setTextColor(p.accent); // boja teme (ranije zelena i u Graphite/Mocha)
         if (tabMode) setTabState();
         else set(PcBridge.status());
     }
@@ -114,7 +114,7 @@ public class AudioBar extends LinearLayout {
         // Na ovom tabletu (Mali-400, HWUI 4.1) uspravno ispune trouglova u donjoj traci ne stižu na ekran.
         // Softverski sloj (3 ikonice, ~7 KB svaka) zaobilazi GPU keš putanja; crta se samo kad se ikonica promeni.
         v.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-        if (p.liquid) Ui.pressFx(v);
+        Ui.pressFx(v);
         if (primary && p.bento) { // Bento dok: plej bez diska, samo ikonica u akcentu
             v.setBackground(Ui.pressable(Ui.oval(0), Ui.oval(p.chip)));
             int pad = Ui.s(11);
@@ -144,9 +144,9 @@ public class AudioBar extends LinearLayout {
     /** PC stanje (ignoriše se u TAB režimu). */
     public void set(PcBridge.Status s) {
         if (tabMode) return;
-        title.setText(AudioController.title(s));
-        sub.setText(AudioController.subtitle(s));
-        sub.setTextColor(s.online() ? p.textDim : p.textFaint);
+        setText(title, AudioController.title(s));
+        setText(sub, AudioController.subtitle(s));
+        setColor(sub, s.online() ? p.textDim : p.textFaint);
         play.setType(s.playing ? IconView.PAUSE : IconView.PLAY);
         boolean on = s.online();
         for (View v : pcOnly) {
@@ -160,9 +160,9 @@ public class AudioBar extends LinearLayout {
 
     public void setTabState() {
         if (!tabMode) return;
-        title.setText(tab.title());
-        sub.setText(tab.subtitle());
-        sub.setTextColor(tab.error() != null ? p.warn : p.textDim);
+        setText(title, tab.title());
+        setText(sub, tab.subtitle());
+        setColor(sub, tab.error() != null ? p.warn : p.textDim);
         play.setType(tab.isPlaying() && !tab.isPreparing() ? IconView.PAUSE : IconView.PLAY);
         for (View v : pcOnly) {
             v.setEnabled(true);
@@ -172,5 +172,15 @@ public class AudioBar extends LinearLayout {
         speaker.setType(l <= 0 ? IconView.MUTE : IconView.SPEAKER);
         vol.setLevel(l);
         vol.setFillColor(p.textDim);
+    }
+
+    /** Status PC-a stiže na 2 s: isti tekst ne pravi novi layout teksta ni invalidate. */
+    private static void setText(TextView v, String t) {
+        if (!android.text.TextUtils.equals(v.getText(), t)) v.setText(t);
+    }
+
+    /** setTextColor(int) svaki put pravi ColorStateList; preskoči kad je boja ista. */
+    private static void setColor(TextView v, int c) {
+        if (v.getCurrentTextColor() != c) v.setTextColor(c);
     }
 }

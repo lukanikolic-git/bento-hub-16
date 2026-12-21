@@ -58,10 +58,9 @@ public class NightClockView extends FrameLayout {
         box.addView(date, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(amber ? 30 : 14), 0, 0));
         line = Ui.text(c, "", 18, cLine, Ui.MEDIUM);
         line.setGravity(Gravity.CENTER);
-        if (!amber) { // informacije u plutajućoj staklenoj kapsuli (Liquid) ili na rustic staklu
+        if (!amber) { // informacije u plutajućoj staklenoj kapsuli
             line.setPadding(Ui.s(24), Ui.s(12), Ui.s(24), Ui.s(12));
-            android.graphics.drawable.Drawable d = p.liquid ? Ui.glassBar(p, Ui.s(24)) : Ui.card(p);
-            line.setBackground(d);
+            line.setBackground(Ui.glassBar(p, Ui.s(24)));
             box.addView(line, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(24), 0, 0));
         } else {
             box.addView(line, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(16), 0, 0));
