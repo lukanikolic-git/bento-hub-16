@@ -1,23 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Šablon: build.sh zamenjuje BT_PERMISSION (bt varijanta dobija BLUETOOTH, nobt ništa). -->
+<!-- Jedan univerzalni APK: Android 4.1 (API 16) i noviji, svi ekrani; Bluetooth se otkriva u toku rada. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.bentohub"
-    android:versionCode="25"
-    android:versionName="0.9.2">
+    android:versionCode="26"
+    android:versionName="0.9.3">
 
-    <uses-sdk android:minSdkVersion="16" android:targetSdkVersion="16" />
+    <!-- target 24: najniži koji Android 15/16 dozvoljavaju za instalaciju (Android 14 traži 23). -->
+    <uses-sdk android:minSdkVersion="16" android:targetSdkVersion="24" />
+
+    <supports-screens
+        android:smallScreens="true"
+        android:normalScreens="true"
+        android:largeScreens="true"
+        android:xlargeScreens="true"
+        android:resizeable="true"
+        android:anyDensity="true" />
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Lokalna muzika (folder Music/Bento); na Android 6+ se traži tek kad korisnik otvori listu muzike. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <!--BT_PERMISSION-->
+    <!-- Bluetooth zvučnik (A2DP status); uređaji bez Bluetooth-a takođe mogu da instaliraju aplikaciju. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" />
 
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.sensor.light" android:required="false" />
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
 
     <application
         android:label="@string/app_name"
@@ -25,12 +38,14 @@
         android:theme="@style/BentoTheme"
         android:largeHeap="false"
         android:hardwareAccelerated="true"
+        android:usesCleartextTraffic="true"
         android:allowBackup="false">
+        <!-- usesCleartextTraffic: BentoBridge na lokalnoj mreži i radio stream-ovi su običan HTTP. -->
 
         <activity
             android:name=".ui.MainActivity"
             android:screenOrientation="user"
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|navigation|uiMode"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|navigation|uiMode"
             android:launchMode="singleTask"
             android:stateNotNeeded="true"
             android:windowSoftInputMode="adjustNothing|stateHidden">

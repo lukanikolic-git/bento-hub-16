@@ -21,20 +21,26 @@ import javax.net.ssl.SSLSocketFactory;
 
 /**
  * Jedan izvor istine za vreme: sa PC-a (BentoBridge) ili direktno sa Open-Meteo kada PC nije dostupan > 30 min.
+ * Lokaciju (place, lat, lon) šalje BentoBridge u JSON-u vremena; aplikacija pamti poslednju u prefs i koristi je
+ * za naslov kartice i za direktni poziv. Bez zapamćene lokacije nema direktnog poziva ("Lokacija nije podešena").
  * Direktno: prvo običan HTTP (Android 4.1 nema moderne korene sertifikata), pa HTTPS sa uključenim TLS 1.1/1.2.
  * Mreža samo na pozadinskoj niti (poziva PcBridge worker).
  */
 public final class WeatherStore {
     private static final String TAG = "BentoWeather";
     private static final String P_KEY = "weather_json", P_SRC = "weather_src";
-    private static final String Q = "api.open-meteo.com/v1/forecast?latitude=44.8040&longitude=20.4651"
-            + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day"
+    /** Poslednja lokacija sa PC-a (v0.9.3). */
+    private static final String P_PLACE = "weather_place", P_LAT = "weather_lat", P_LON = "weather_lon";
+    private static final String Q_PARAMS = "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day"
             + "&hourly=temperature_2m,precipitation_probability,precipitation,weather_code"
             + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset"
-            + "&timezone=Europe%2FBelgrade&forecast_days=3&forecast_hours=24&wind_speed_unit=kmh";
+            + "&timezone=auto&forecast_days=3&forecast_hours=24&wind_speed_unit=kmh";
     public static final long DIRECT_AFTER_MS = 30 * 60 * 1000L;
 
     private static volatile Forecast current;
+    private static volatile String place;
+    private static volatile double lat = Double.NaN, lon = Double.NaN;
+    private static volatile boolean locLoaded;
 
     private WeatherStore() { }
 
@@ -42,9 +48,31 @@ public final class WeatherStore {
         return current;
     }
 
+    /** Naziv mesta sa PC-a ili null dok lokacija nije podešena. */
+    public static String place() {
+        return place;
+    }
+
+    public static boolean hasLocation() {
+        return !Double.isNaN(lat) && !Double.isNaN(lon);
+    }
+
+    /** Naslov kartice: "Vreme · <mesto>" ili samo "Vreme". */
+    public static String title() {
+        String pl = place;
+        return pl != null ? "Vreme · " + pl : "Vreme";
+    }
+
     public static void load(Context c) {
-        if (current != null) return;
         SharedPreferences sp = c.getSharedPreferences("bento", Context.MODE_PRIVATE);
+        if (!locLoaded) {
+            locLoaded = true;
+            String pl = sp.getString(P_PLACE, null);
+            place = pl != null && pl.length() > 0 ? pl : null;
+            lat = parse(sp.getString(P_LAT, null));
+            lon = parse(sp.getString(P_LON, null));
+        }
+        if (current != null) return;
         String j = sp.getString(P_KEY, null);
         if (j == null) return;
         try {
@@ -53,11 +81,42 @@ public final class WeatherStore {
         }
     }
 
-    /** Sa PC-a (deo /api/hub). */
+    private static double parse(String v) {
+        if (v == null) return Double.NaN;
+        try {
+            return Double.parseDouble(v);
+        } catch (NumberFormatException e) {
+            return Double.NaN;
+        }
+    }
+
+    /** Sa PC-a (deo /api/hub). Lokacija se pamti i kad prognoza trenutno nije dostupna. */
     public static boolean fromBridge(Context c, JSONObject w) {
+        if (w != null) rememberLocation(c, w);
         if (w == null || !w.optBoolean("ok", false)) return false;
         save(c, w, "PC");
         return true;
+    }
+
+    private static void rememberLocation(Context c, JSONObject w) {
+        String pl = w.optString("place", "").trim();
+        double la = w.optDouble("lat", Double.NaN), lo = w.optDouble("lon", Double.NaN);
+        boolean coords = !Double.isNaN(la) && !Double.isNaN(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180;
+        if (pl.length() == 0 && !coords) return; // stariji bridge bez lokacije: zadrži poslednju poznatu
+        String newPlace = pl.length() > 0 ? pl : null;
+        boolean same = (newPlace == null ? place == null : newPlace.equals(place))
+                && (!coords || (la == lat && lo == lon));
+        if (same) return;
+        place = newPlace;
+        SharedPreferences.Editor e = c.getSharedPreferences("bento", Context.MODE_PRIVATE).edit();
+        e.putString(P_PLACE, newPlace != null ? newPlace : "");
+        if (coords) {
+            lat = la;
+            lon = lo;
+            e.putString(P_LAT, String.valueOf(la)).putString(P_LON, String.valueOf(lo));
+        }
+        e.apply();
+        Log.i(TAG, "lokacija sa PC-a: " + (newPlace != null ? newPlace : "—"));
     }
 
     private static void save(Context c, JSONObject w, String src) {
@@ -68,15 +127,18 @@ public final class WeatherStore {
 
     /** Direktno sa Open-Meteo (pozadinska nit). Vraća true ako je uspelo. */
     public static boolean fetchDirect(Context c) {
+        load(c);
+        if (!hasLocation()) return false; // lokacija nije podešena: nema direktnog poziva
+        String q = "api.open-meteo.com/v1/forecast?latitude=" + coord(lat) + "&longitude=" + coord(lon) + Q_PARAMS;
         String body = null;
         try {
-            body = get("http://" + Q, false);
+            body = get("http://" + q, false);
         } catch (Exception e) {
             Log.i(TAG, "direktno HTTP: " + e);
         }
         if (body == null) {
             try {
-                body = get("https://" + Q, true);
+                body = get("https://" + q, true);
             } catch (Exception e) {
                 Log.i(TAG, "direktno HTTPS (TLS 1.2): " + e);
             }
@@ -90,6 +152,17 @@ public final class WeatherStore {
             Log.w(TAG, "direktno parse: " + e);
             return false;
         }
+    }
+
+    /** Koordinata sa 4 decimale (~10 m), tačka kao decimalni znak bez obzira na jezik uređaja. */
+    private static String coord(double v) {
+        long r = Math.round(v * 10000);
+        String sign = r < 0 ? "-" : "";
+        r = Math.abs(r);
+        long frac = r % 10000;
+        String f = String.valueOf(frac);
+        while (f.length() < 4) f = "0" + f;
+        return sign + (r / 10000) + "." + f;
     }
 
     private static String get(String url, boolean tls) throws Exception {

@@ -14,7 +14,7 @@ public final class AudioController {
 
     public static String subtitle(PcBridge.Status s) {
         if (s.state == PcBridge.SEARCHING) return "Tražim BentoBridge na mreži…";
-        if (!s.online()) return "Pokreni PCBridge.bat na računaru";
+        if (!s.online()) return "Pokreni BentoBridge na računaru";
         StringBuilder b = new StringBuilder();
         if (s.hasMedia && s.artist != null && s.artist.length() > 0) b.append(s.artist).append(" · ");
         if (s.hasMedia && s.source != null && s.source.length() > 0) b.append(s.source).append(" · ");

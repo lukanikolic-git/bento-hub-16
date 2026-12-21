@@ -13,6 +13,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import io.github.bentohub.BuildConfig;
+import io.github.bentohub.util.Compat;
 import io.github.bentohub.audio.TabAudio;
 import io.github.bentohub.data.Prefs;
 import io.github.bentohub.sync.PcBridge;
@@ -103,10 +104,10 @@ public class SettingsScreen extends LinearLayout {
         addToggle(c, left, prefs, l, Prefs.PIXEL_SHIFT, "Pixel-shift", "Pomera sadržaj 1–2 px svaka 3 minuta");
         addToggle(c, left, prefs, l, Prefs.KEEP_ON, "Ekran uvek uključen", "Dok je aplikacija otvorena");
         addToggle(c, left, prefs, l, Prefs.HIDE_BAR, "Pun ekran (sakrij Android traku)",
-                SystemBar.hasRoot() ? "Bez trake: Nazad/Home se vraćaju ovim prekidačem" : "Potreban root; ovaj tablet ga nema");
+                SystemBar.hasRoot() ? "Bez trake: Nazad/Home se vraćaju ovim prekidačem" : "Potreban root pristup");
         section(c, left, "ZVUK I BUDILNIK");
         addAlarm(c, left);
-        if (BuildConfig.HAS_BLUETOOTH) {
+        if (Compat.hasBluetooth()) { // samo kad uređaj ima Bluetooth adapter
             addToggle(c, left, prefs, l, Prefs.BT_RESUME, "Nastavi muziku kad se zvučnik spoji", "Bluetooth A2DP (TAB plejer)");
             addToggle(c, left, prefs, l, Prefs.BT_PAUSE, "Pauziraj kad se zvučnik odspoji", "Bluetooth A2DP (TAB plejer)");
         }

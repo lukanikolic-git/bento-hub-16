@@ -3,8 +3,8 @@ package io.github.bentohub.audio;
 import android.content.Context;
 
 /**
- * Izlazni audio uređaj (Bluetooth zvučnik). Implementacija dolazi iz varijante:
- * src-nobt (no-op, CMX Aquila) ili src-bt (klasični A2DP, API 16, bez BLE-a).
+ * Izlazni audio uređaj (Bluetooth zvučnik). AudioDeviceHooks.create() bira implementaciju u toku rada:
+ * klasični A2DP (API 16, bez BLE-a) kada uređaj ima Bluetooth, inače prazna (no-op).
  */
 public interface AudioDeviceHook {
     interface Listener {

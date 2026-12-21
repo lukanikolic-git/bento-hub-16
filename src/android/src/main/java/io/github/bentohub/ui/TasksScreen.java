@@ -82,7 +82,7 @@ public class TasksScreen extends FrameLayout {
         });
         undoBar.addView(undoBtn, Ui.lp(Ui.WRAP, Ui.MATCH));
         undoBar.setVisibility(GONE);
-        LayoutParams ulp = new LayoutParams(Ui.s(560), Ui.s(54), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        LayoutParams ulp = new LayoutParams(Ui.fitW(Ui.s(560)), Ui.s(54), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         ulp.bottomMargin = Ui.s(24);
         addView(undoBar, ulp);
     }

@@ -1,5 +1,5 @@
-Banker_Nis|http://banker96-naxinacional.streaming.rs:8540/;
-Banker_Nis_alt1|http://banker96-naxinacional.streaming.rs:8540/
+Banker_96|http://banker96-naxinacional.streaming.rs:8540/;
+Banker_96_alt1|http://banker96-naxinacional.streaming.rs:8540/
 Karolina|http://streaming.karolina.rs/karolina.mp3
 Karolina_alt1|http://streaming.karolina.rs:8000/karolina
 TDI_Radio|http://streaming.tdiradio.com/tdiradiobezreklama.mp3
@@ -18,7 +18,7 @@ Super_FM|http://onair.superfm.rs:8000/superfm.mp3
 Super_FM_alt1|http://onair.superfm.rs/superfm.mp3
 Studio_B|http://radio.studiob.rs:8004/;
 Radio_3|http://radio3-128.streaming.rs:9200/;
-Nisville_Radio_Nis|http://radio.nisville.com/listen/live/live
+Nisville_Radio|http://radio.nisville.com/listen/live/live
 Naxi_Boem|http://naxidigital-boem128.streaming.rs:8160/;stream.nsv
 Naxi_Boem_alt1|http://naxidigital-boem128.streaming.rs:8160/;
 Naxi_Rock|http://naxidigital-rock128.streaming.rs:8180/;stream.nsv

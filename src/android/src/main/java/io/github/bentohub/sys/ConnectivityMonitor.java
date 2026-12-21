@@ -9,7 +9,7 @@ import android.net.NetworkInfo;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 
-/** Wi-Fi stanje. Bluetooth je u audio/AudioDeviceHook (samo bt varijanta). */
+/** Wi-Fi stanje. Bluetooth je u audio/AudioDeviceHooks (samo kad uređaj ima adapter). */
 public final class ConnectivityMonitor extends BroadcastReceiver {
     public static final int BT_NONE = -1, BT_OFF = 0, BT_ON = 1, BT_A2DP = 2;
 

@@ -37,12 +37,14 @@ import io.github.bentohub.data.FocusTimer;
 import io.github.bentohub.data.Prefs;
 import io.github.bentohub.sync.PcBridge;
 import io.github.bentohub.sys.AlarmClock;
+import io.github.bentohub.sys.AlarmReceiver;
 import io.github.bentohub.sys.BatteryMonitor;
 import io.github.bentohub.sys.ConnectivityMonitor;
 import io.github.bentohub.sys.IdleWatcher;
 import io.github.bentohub.sys.NightController;
 import io.github.bentohub.sys.PixelShifter;
 import io.github.bentohub.sys.SystemBar;
+import io.github.bentohub.util.Compat;
 import io.github.bentohub.views.BackgroundView;
 
 public class MainActivity extends Activity implements TopBar.Listener, HubScreen.Actions, FocusScreen.Listener,
@@ -62,6 +64,9 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     private TopBar top;
     private TextView warnStrip;
     private final View[] screens = new View[6];
+    /** Ono što je zaista u kontejneru: ekran ili (telefon, Ui.compact) ScrollView oko njega. */
+    private final View[] hosts = new View[6];
+    private static final int REQ_STORAGE = 41;
     private HubScreen hub;
     private TasksScreen tasks;
     private NotesScreen notes;
@@ -130,6 +135,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
                 | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
                 | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
                 | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        Compat.showWhenLocked(this); // API 27+: iste osobine preko Activity metoda
         applyKeepOn();
         battery = new BatteryMonitor(this);
         conn = new ConnectivityMonitor(this);
@@ -141,8 +147,8 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         tab.setListener(this);
         AlarmClock.schedule(this);
         night = new NightController(this, this);
-        // v0.9.1 (odluka korisnik): noćni režim podrazumevano automatski — sa senzorom svetla po svetlu u sobi
-        // (npr. bt tableti), bez senzora po zalasku sunca (CMX). Jednom se primeni i na postojeću instalaciju.
+        // v0.9.1: noćni režim podrazumevano automatski — sa senzorom svetla po svetlu u sobi,
+        // bez senzora po zalasku sunca. Jednom se primeni i na postojeću instalaciju.
         android.content.SharedPreferences bsp = getSharedPreferences("bento", MODE_PRIVATE);
         if (!bsp.getBoolean("night_auto_v091", false)) {
             prefs.setNightMode(night.hasLightSensor() ? NightController.AUTO_LIGHT : NightController.AUTO_SUNSET);
@@ -170,7 +176,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
 
     // ---------------------------------------------------------------- UI
 
-    /** Samo za snimke ekrana (Faza6_Test): light | dark | night | mocha | alabaster | graphite. Nikad se ne upisuje u prefs. */
+    /** Samo za snimke ekrana (test skripta): light | dark | night | mocha | alabaster | graphite. Nikad se ne upisuje u prefs. */
     private String previewMode;
 
     private Palette choosePalette() {
@@ -314,7 +320,20 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         Ui.flip(focus);
         Ui.flip(notes);
         Ui.flip(settings);
-        for (View v : screens) content.addView(v, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
+        for (int i = 0; i < screens.length; i++) {
+            // Telefon (Ui.compact): ekran u ScrollView-u (fillViewport) — kad sve stane, raspored je isti kao na
+            // tabletu; kad ne stane, kartice zadrže prirodnu visinu i ekran se skroluje. ZADACI imaju svoje liste.
+            View host = screens[i];
+            if (Ui.compact && i != TASKS) {
+                android.widget.ScrollView sv = new android.widget.ScrollView(this);
+                sv.setFillViewport(true);
+                sv.setVerticalScrollBarEnabled(false);
+                sv.addView(host, new FrameLayout.LayoutParams(Ui.MATCH, Ui.WRAP));
+                host = sv;
+            }
+            hosts[i] = host;
+            content.addView(host, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
+        }
         briefing = new BriefingView(this, pal, new Runnable() {
             @Override
             public void run() {
@@ -407,7 +426,11 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         if (current == TASKS && s != TASKS) tasks.onHide();
         int prev = current;
         current = s;
-        for (int i = 0; i < screens.length; i++) screens[i].setVisibility(i == s ? View.VISIBLE : View.GONE);
+        for (int i = 0; i < screens.length; i++) {
+            int vis = i == s ? View.VISIBLE : View.GONE;
+            screens[i].setVisibility(vis);
+            if (hosts[i] != screens[i]) hosts[i].setVisibility(vis);
+        }
         if (pal.tiling && prev != s && prev >= 0 && prev < screens.length) { // Hyprland: radni prostor klizne + pojavi se
             View v = screens[s];
             screenAnim = v;
@@ -536,9 +559,12 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
             else hideNightClock(false);
         }
         if (i.getBooleanExtra("alarm", false)) { // radio budilnik (AlarmReceiver ili test)
+            AlarmReceiver.cancelNotice(this); // Android 10+: obaveštenje je otvorilo ekran, više nije potrebno
             hideNightClock(false);
             int src = i.hasExtra("alarm_src") ? i.getIntExtra("alarm_src", AlarmClock.TONE_BASE) : AlarmClock.source(this);
-            tab.startAlarm(src, !i.getBooleanExtra("alarmTest", false)); // test ne dira jačinu; alarm_src samo za test
+            boolean test = i.getBooleanExtra("alarmTest", false) || i.hasExtra("alarm_src");
+            // Android 10+: isto buđenje može da stigne dvaput (startActivity + obaveštenje) — ne kreći ispočetka
+            if (test || !tab.ringing()) tab.startAlarm(src, !i.getBooleanExtra("alarmTest", false)); // test ne dira jačinu
             audioBar.setMode(true);
             briefingShown = true;
             briefing.update();
@@ -580,6 +606,25 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         }
         String bh = i.getStringExtra("bridge");
         if (bh != null && bh.length() >= 7) bridge.setHost(bh, i.getIntExtra("bridgePort", PcBridge.DEFAULT_PORT));
+    }
+
+    /**
+     * Lokalna muzika: API 23+ traži dozvolu za memoriju tek kad je korisnik zatraži (lista „Muzika" ili
+     * „Keš sa PC-a"). Vraća true ako je pristup već dozvoljen.
+     */
+    public boolean ensureStorage() {
+        if (Compat.hasStorage(this)) return true;
+        Compat.requestStorage(this, REQ_STORAGE);
+        return false;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        if (code != REQ_STORAGE) return;
+        boolean ok = results != null && results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+        Log.i(TAG, "dozvola za memoriju: " + ok);
+        if (ok) tab.rescan();
+        if (audio != null) audio.setTab();
     }
 
     private static int parseInt(String s) {
@@ -1031,7 +1076,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     @Override
     public void onAudioDevice(boolean connected, boolean changed) {
         if (top != null) top.setBt(btHook.badge(), connected);
-        if (!changed || !BuildConfig.HAS_BLUETOOTH) return;
+        if (!changed || !btHook.available()) return;
         if (connected && prefs.get(Prefs.BT_RESUME) && btWasPlaying && !tab.isPlaying()) {
             tab.toggle();
             btWasPlaying = false;

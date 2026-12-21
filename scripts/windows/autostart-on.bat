@@ -1,3 +1,3 @@
 @echo off
-rem Bento Hub 16 - ukljucuje autostart BentoBridge-a (isto sto i instalacija: kopira, podesi, pokrene).
+rem Bento Hub 16 - enables BentoBridge autostart (same as installing: copies, configures and starts it).
 call "%~dp0install-bridge.bat"

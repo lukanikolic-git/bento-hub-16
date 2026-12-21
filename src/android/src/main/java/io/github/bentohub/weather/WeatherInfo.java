@@ -2,11 +2,11 @@ package io.github.bentohub.weather;
 
 import io.github.bentohub.views.IconView;
 
-/** Vreme za Beograd: preuzima BentoBridge (Open-Meteo, HTTPS na PC-u), ovde samo WMO kodovi -> tekst i ikonica. */
+/**
+ * Vreme preuzima BentoBridge (Open-Meteo, HTTPS na PC-u) za lokaciju podešenu na PC-u; ovde samo WMO kodovi ->
+ * tekst i ikonica. Lokacija: WeatherStore.place()/hasLocation().
+ */
 public final class WeatherInfo {
-    public static final String PLACE = "Beograd";
-    public static final double LAT = 44.8040;
-    public static final double LON = 20.4651;
 
     private WeatherInfo() { }
 

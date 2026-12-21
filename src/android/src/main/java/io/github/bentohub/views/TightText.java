@@ -10,7 +10,8 @@ import android.view.View;
 
 /**
  * Veliki brojevi (sat, temperatura, tajmer) bez ascent/descent "vazduha" koji TextView dodaje.
- * Visina = visina cifara. onDraw ne alocira.
+ * Visina = visina cifara. Ako tekst ne staje u širinu koju roditelj daje (uzak telefon), veličina se u onMeasure
+ * smanji tačno koliko treba (nikad preko zadate). onDraw ne alocira.
  */
 public class TightText extends View {
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
@@ -20,14 +21,33 @@ public class TightText extends View {
     private float textW;
     private float capH;
     private int gravity = Gravity.LEFT;
+    /** Zadata (najveća) veličina; stvarna može biti manja kad tekst ne staje. */
+    private final float maxSize;
 
     public TightText(Context c, float sizePx, int color, Typeface tf) {
         super(c);
+        maxSize = sizePx;
         p.setTypeface(tf);
         p.setColor(color);
-        p.setTextSize(sizePx);
+        applySize(sizePx);
+    }
+
+    private void applySize(float size) {
+        p.setTextSize(size);
         p.getTextBounds("0123456789", 0, 10, bounds);
         capH = -bounds.top;
+        textW = p.measureText(text);
+    }
+
+    /** Najveća veličina ≤ maxSize pri kojoj tekst staje u avail px (0 = bez ograničenja). */
+    private void fit(int avail) {
+        float size = maxSize;
+        if (avail > 0 && text.length() > 0) {
+            p.setTextSize(maxSize);
+            float w = p.measureText(text);
+            if (w > avail) size = Math.max(1f, (float) Math.floor(maxSize * avail / w));
+        }
+        applySize(size);
     }
 
     public void setGravity(int g) {
@@ -53,6 +73,8 @@ public class TightText extends View {
 
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
+        int pad = getPaddingLeft() + getPaddingRight() + 2;
+        fit(MeasureSpec.getMode(wSpec) == MeasureSpec.UNSPECIFIED ? 0 : MeasureSpec.getSize(wSpec) - pad);
         int w = Math.round(textW) + getPaddingLeft() + getPaddingRight() + 2;
         int h = Math.round(capH) + getPaddingTop() + getPaddingBottom() + 2;
         setMeasuredDimension(resolveSize(w, wSpec), resolveSize(h, hSpec));

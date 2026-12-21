@@ -10,12 +10,42 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.util.Log;
 
-/** bt varijanta: klasični Bluetooth A2DP monitor (API 11+), bez BLE-a i bez API 31 dozvola. */
+import io.github.bentohub.util.Compat;
+
+/**
+ * Izlazni audio uređaj: klasični Bluetooth A2DP monitor (API 11+, bez BLE-a i bez API 31 dozvola) kada uređaj
+ * ima Bluetooth adapter; bez adaptera prazna implementacija (bez bedža i bez BT podešavanja).
+ */
 public final class AudioDeviceHooks {
     private AudioDeviceHooks() { }
 
     public static AudioDeviceHook create() {
-        return new A2dpHook();
+        return Compat.hasBluetooth() ? new A2dpHook() : new NoHook();
+    }
+
+    static final class NoHook implements AudioDeviceHook {
+        @Override
+        public void start(Context c, Listener l) {
+        }
+
+        @Override
+        public void stop(Context c) {
+        }
+
+        @Override
+        public boolean available() {
+            return false;
+        }
+
+        @Override
+        public boolean connected() {
+            return false;
+        }
+
+        @Override
+        public String badge() {
+            return null;
+        }
     }
 
     static final class A2dpHook extends BroadcastReceiver implements AudioDeviceHook, BluetoothProfile.ServiceListener {

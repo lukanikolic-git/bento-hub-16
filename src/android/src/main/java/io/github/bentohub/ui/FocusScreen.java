@@ -51,7 +51,8 @@ public class FocusScreen extends LinearLayout {
                 if (done) l.onFocusChanged();
             }
         });
-        FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(Ui.s(400), Ui.s(400), Gravity.CENTER);
+        int ringPx = Math.min(Ui.s(400), Ui.fitW(Ui.s(400)) - 2 * Ui.s(Ui.SP_CARD)); // telefon: prsten u širinu ekrana
+        FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(ringPx, ringPx, Gravity.CENTER);
         left.addView(ring, rlp);
         LinearLayout center = Ui.col(c);
         center.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -64,7 +65,7 @@ public class FocusScreen extends LinearLayout {
         status = Ui.text(c, "", 15, p.textDim, Ui.MEDIUM);
         status.setGravity(Gravity.CENTER);
         center.addView(status, Ui.lp(Ui.MATCH, Ui.WRAP));
-        left.addView(center, new FrameLayout.LayoutParams(Ui.s(300), Ui.WRAP, Gravity.CENTER));
+        left.addView(center, new FrameLayout.LayoutParams(Math.min(Ui.s(300), ringPx * 3 / 4), Ui.WRAP, Gravity.CENTER));
         // uspravno prsten dobija manje visine, da kartica sa dugmadima Start/Reset stane cela
         addView(left, Ui.lpw(0, Ui.MATCH, Ui.portrait ? 0.72f : 1.4f));
 

@@ -1,18 +1,18 @@
 """
-BentoBridge v2 - PC strana za Bento Hub 16 (Windows).
+BentoBridge v2 - PC companion for Bento Hub 16 (Windows).
 
-UDP 47016: otkrivanje.  HTTP 47017 (samo kućna mreža, samo komande sa liste):
-  GET  /api/status        mediji (SMTC ili PC plejer) + jačina + CPU/RAM PC-a + RAM bridge-a
-  GET  /api/hub           vreme (24 h) + Gmail + Obsidian sažetak
-  GET  /api/notes/today   dnevna beleška       GET /api/tasks   otvoreni zadaci (swipe)
-  GET  /api/mail          poslednjih 15 nepročitanih
-  GET  /api/music/list    music_dir            GET /api/music/file?path=…  (za keš na tabletu)
+UDP 47016: discovery.  HTTP 47017 (home network only, fixed list of commands):
+  GET  /api/status        media (SMTC or PC player) + volume + PC CPU/RAM + bridge RAM
+  GET  /api/hub           weather (24 h; "place", "lat", "lon" from config.json "location") + Gmail + Obsidian summary
+  GET  /api/notes/today   daily note           GET /api/tasks   open tasks (swipe)
+  GET  /api/mail          latest 15 unread
+  GET  /api/music/list    music_dir            GET /api/music/file?path=...  (cached on the tablet)
   POST /api/cmd/<playpause|next|prev|volup|voldown|mute>   /api/seek {ms}   /api/volume/<0-100>
   POST /api/open/<spotify|youtube|music>   /api/yt/play {q}   /api/pc/play {paths,start}
   POST /api/pcdeck/<lock|screenoff|sleep>
   POST /api/notes/quick {uuid,text}  /api/tasks/toggle {uuid,id,file,text,done}
-  POST /api/focus/log {uuid,minutes,task,at}  /api/mail/seen {uid}   /api/admin/quit (samo 127.0.0.1)
-RAM budžet: cilj <= 30 MB (max 50). Teški moduli (ssl, imaplib, email, urllib, webbrowser) se učitavaju lenjo.
+  POST /api/focus/log {uuid,minutes,task,at}  /api/mail/seen {uid}   /api/admin/quit (127.0.0.1 only)
+RAM budget: target <= 30 MB (max 50). Heavy modules (ssl, imaplib, email, urllib, webbrowser) are imported lazily.
 """
 import asyncio
 import ipaddress
@@ -270,7 +270,7 @@ def yt_play(q):
 AUDIO = AudioWorker()
 PC_NAME = socket.gethostname()
 CFG = bento_config.load()
-WEATHER = Weather(CFG["weather"])
+WEATHER = Weather(bento_config.location(CFG))
 MAIL = Mail(CFG["gmail"], CFG.get("gmail_allow_mark_read", False))
 VAULT = Vault(CFG)
 PLAN = Plan(VAULT)
@@ -473,9 +473,10 @@ def discovery_loop():
 
 
 def lan_ip():
+    """Address of the default network interface. UDP connect() sends no packet; any non-local address works."""
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.connect(("<lan-ip>", 9))
+        s.connect(("10.254.254.254", 9))
         ip = s.getsockname()[0]
         s.close()
         return ip
@@ -484,8 +485,10 @@ def lan_ip():
 
 
 def push_to_tablet(ip):
+    import shutil
     import subprocess
-    adb = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Android", "Sdk", "platform-tools", "adb.exe")
+    adb = shutil.which("adb") or os.path.join(os.environ.get("LOCALAPPDATA", ""), "Android", "Sdk",
+                                               "platform-tools", "adb.exe")
     if not os.path.exists(adb):
         return
     try:
@@ -526,7 +529,7 @@ def main():
     if already_running():
         log.info("BentoBridge već radi - ova kopija se gasi")
         if sys.stdout is not None:
-            print("\n  BentoBridge vec radi (u pozadini). Ovaj prozor mozes da zatvoris.\n")
+            print("\n  BentoBridge is already running in the background. You can close this window.\n")
         return
     AUDIO.start()
     WEATHER.start()
@@ -537,10 +540,10 @@ def main():
     ip = lan_ip()
     SERVER = ThreadingHTTPServer(("0.0.0.0", HTTP_PORT), Handler)
     SERVER.daemon_threads = True
-    log.info("BentoBridge v2: %s (%s) HTTP %d | vault %s | music %s", PC_NAME, ip, HTTP_PORT,
-             "OK" if VAULT.ok() else "NIJE PRONAĐEN", PLAYER.dir)
+    log.info("BentoBridge v2: %s (%s) HTTP %d | vault %s | music %s | weather %s", PC_NAME, ip, HTTP_PORT,
+             "OK" if VAULT.ok() else "NOT FOUND", PLAYER.dir, "on" if WEATHER.loc else "off (no location)")
     if sys.stdout is not None:
-        print("\n  BentoBridge radi na %s:%d  -  ostavi ovaj prozor otvoren.\n" % (ip, HTTP_PORT))
+        print("\n  BentoBridge is running on %s:%d  -  keep this window open.\n" % (ip, HTTP_PORT))
     threading.Thread(target=push_to_tablet, args=(ip,), daemon=True).start()
     try:
         SERVER.serve_forever()

@@ -29,7 +29,9 @@ public class BriefingView extends FrameLayout {
         setClickable(true);
         card = Ui.col(c);
         card.setBackground(Ui.glassBar(p, Ui.s(24)));
-        card.setPadding(Ui.s(32), Ui.s(24), Ui.s(32), Ui.s(24));
+        int cardPad = Ui.s(Ui.compact ? Ui.SP_CARD : Ui.SP_XXL);
+        int cardW = Ui.fitW(Ui.s(620));
+        card.setPadding(cardPad, Ui.s(24), cardPad, Ui.s(24));
         LinearLayout hd = Ui.row(c);
         hd.addView(new IconView(c, IconView.SUN, p.accent), Ui.lpm(Ui.s(30), Ui.s(30), 0, 0, Ui.s(12), 0));
         title = Ui.text(c, "Dobro jutro", 30, p.text, Ui.MEDIUM);
@@ -57,7 +59,7 @@ public class BriefingView extends FrameLayout {
         lbl.setGravity(Gravity.CENTER);
         ringBox.addView(lbl, Ui.lp(Ui.MATCH, Ui.WRAP));
         ringTime = new TextView(c);
-        ringTime.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.s(150));
+        ringTime.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Math.min(Ui.s(150), Ui.fitW(Ui.s(450)) / 3f));
         ringTime.setTypeface(Ui.DISPLAY);
         ringTime.setTextColor(p.text);
         ringTime.setIncludeFontPadding(false);
@@ -72,7 +74,7 @@ public class BriefingView extends FrameLayout {
                 onStop.run();
             }
         });
-        ringBox.addView(stop, Ui.lpm(Ui.s(440), Ui.s(96), 0, Ui.s(Ui.SP_XXL), 0, 0));
+        ringBox.addView(stop, Ui.lpm(Ui.fitW(Ui.s(440)), Ui.s(96), 0, Ui.s(Ui.SP_XXL), 0, 0));
         TextView later = Ui.text(c, "Odloži " + io.github.bentohub.sys.AlarmClock.SNOOZE_MIN + " min", 20, p.text, Ui.BOLD);
         later.setGravity(Gravity.CENTER);
         later.setBackground(Ui.pill(p.chip, Ui.alpha(p.accent, 0x40), p.cardStroke, 20));
@@ -82,7 +84,7 @@ public class BriefingView extends FrameLayout {
                 onSnooze.run();
             }
         });
-        ringBox.addView(later, Ui.lpm(Ui.s(280), Ui.s(64), 0, Ui.s(Ui.SP_XL), 0, 0));
+        ringBox.addView(later, Ui.lpm(Ui.fitW(Ui.s(280)), Ui.s(64), 0, Ui.s(Ui.SP_XL), 0, 0));
         addView(ringBox, new LayoutParams(Ui.WRAP, Ui.WRAP, Gravity.CENTER));
 
         LinearLayout btns = Ui.row(c);
@@ -95,10 +97,11 @@ public class BriefingView extends FrameLayout {
                 onSnooze.run();
             }
         });
-        btns.addView(snooze, Ui.lpm(Ui.s(200), Ui.s(56), 0, 0, Ui.s(Ui.SP_M), 0));
-        btns.addView(ok, Ui.lp(Ui.s(200), Ui.s(56)));
+        int btnW = Math.min(Ui.s(200), (cardW - 2 * cardPad - Ui.s(Ui.SP_M)) / 2); // telefon: dva dugmeta u širinu kartice
+        btns.addView(snooze, Ui.lpm(btnW, Ui.s(56), 0, 0, Ui.s(Ui.SP_M), 0));
+        btns.addView(ok, Ui.lp(btnW, Ui.s(56)));
         card.addView(btns, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(Ui.SP_XL), 0, 0));
-        addView(card, new LayoutParams(Ui.s(620), Ui.WRAP, Gravity.CENTER));
+        addView(card, new LayoutParams(cardW, Ui.WRAP, Gravity.CENTER));
         update();
     }
 
@@ -114,9 +117,10 @@ public class BriefingView extends FrameLayout {
         int hr = TimeFmt.now().get(Calendar.HOUR_OF_DAY);
         title.setText(hr < 11 ? "Dobro jutro" : "Pregled dana");
         Forecast f = WeatherStore.current();
+        String pl = WeatherStore.place();
         weather.setText(f != null && f.ok()
-                ? "Beograd " + Math.round(f.temp) + "° · " + WeatherInfo.describe(f.code) + "\n" + WeatherAdvice.of(f)
-                : "Vreme još nije preuzeto.");
+                ? (pl != null ? pl + " " : "") + Math.round(f.temp) + "° · " + WeatherInfo.describe(f.code) + "\n" + WeatherAdvice.of(f)
+                : (WeatherStore.hasLocation() || pl != null ? "Vreme još nije preuzeto." : "Lokacija nije podešena."));
         PcBridge.Hub h = PcBridge.hub();
         next.setText(h != null && h.nextTime != null ? "Sledeće: " + h.nextTime + "  " + h.nextText : "Sledeće: danas je slobodno");
         String tasks = h != null && h.vaultOk ? h.tasksOpen + " otvorenih zadataka" : "zadaci: čeka PC";

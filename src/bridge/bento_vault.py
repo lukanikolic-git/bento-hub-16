@@ -1,4 +1,4 @@
-"""Obsidian vault: današnja dnevna beleška, zadaci, "Sledeće:" i brze beleške sa tableta (u inbox/)."""
+"""Obsidian vault: today's daily note, tasks, the "next" item and quick notes from the tablet (in inbox/)."""
 import datetime as dt
 import hashlib
 import json
@@ -16,26 +16,52 @@ TIME = re.compile(r"\b([01]?\d|2[0-3])[:.]([0-5]\d)\b")
 MAX_NOTE = 6000
 
 
-DEFAULT_VAULT = r"D:\Notes\Notes"
+SEARCH_SKIP = {"appdata", "node_modules", "onedrive", "$recycle.bin", "windows", "program files"}
+SEARCH_MAX_DIRS = 400  # bound on directories listed while searching (keeps startup fast)
+
+
+def _search_roots():
+    """(folder, depth): the user's Documents folders two levels deep, the home folder one level deep."""
+    home = os.path.expanduser("~")
+    roots = [(os.path.join(home, "Documents"), 2), (os.path.join(home, "OneDrive", "Documents"), 2)]
+    if os.environ.get("OneDrive"):
+        roots.append((os.path.join(os.environ["OneDrive"], "Documents"), 2))
+    roots.append((home, 1))
+    return roots
 
 
 def _find_vault(preferred):
-    """Traži folder sa .obsidian: prvo zadata putanja, pa podrazumevana, pa jedan nivo ispod uobičajenih mesta."""
-    cands = [preferred, DEFAULT_VAULT]
-    home = os.path.expanduser("~")
-    for base in (r"D:\Notes", "D:\\", os.path.join(home, "Documents"), home,
-                 os.path.join(home, "OneDrive", "Documents")):
-        try:
-            for n in sorted(os.listdir(base), key=lambda x: ("vault" not in x.lower(), x.lower())):
-                cands.append(os.path.join(base, n))
-        except OSError:
-            pass
-    for c in cands:
-        if c and os.path.isdir(os.path.join(c, ".obsidian")):
-            return c
-    for c in cands[:2]:
-        if c and os.path.isdir(c):
-            return c
+    """Folder with .obsidian: the configured path first, then a shallow, bounded search under
+    Documents and the home folder. Folder names containing "vault" are checked first."""
+    if preferred and os.path.isdir(os.path.join(preferred, ".obsidian")):
+        return preferred
+    seen, listed = set(), 0
+    for base, depth in _search_roots():
+        level = [base]
+        for _ in range(depth):
+            nxt = []
+            for d in level:
+                if listed >= SEARCH_MAX_DIRS:
+                    break
+                listed += 1
+                try:
+                    names = os.listdir(d)
+                except OSError:
+                    continue
+                for n in sorted(names, key=lambda x: ("vault" not in x.lower(), x.lower())):
+                    if n.startswith((".", "$")) or n.lower() in SEARCH_SKIP:
+                        continue
+                    c = os.path.join(d, n)
+                    key = os.path.normcase(c)
+                    if key in seen or not os.path.isdir(c):
+                        continue
+                    seen.add(key)
+                    if os.path.isdir(os.path.join(c, ".obsidian")):
+                        return c
+                    nxt.append(c)
+            level = nxt
+    if preferred and os.path.isdir(preferred):
+        return preferred
     return None
 
 
@@ -43,7 +69,8 @@ class Vault:
     RETRY_S = 60
 
     def __init__(self, cfg):
-        self.cfg_root = os.path.expandvars(str(cfg["vault"]).strip().strip('"'))
+        raw = cfg.get("vault_path") or cfg.get("vault") or ""
+        self.cfg_root = os.path.expanduser(os.path.expandvars(str(raw).strip().strip('"')))
         self.root = self.cfg_root
         self.daily_dir = cfg["daily_dir"]
         self.daily_name = cfg["daily_name"]
@@ -53,22 +80,22 @@ class Vault:
         self._resolve()
 
     def _resolve(self):
-        """Ako zadata putanja ne postoji (npr. disk D: još nije spreman pri autostartu), nađi vault sam."""
+        """If the configured path is missing or empty (e.g. a drive not ready at autostart), look for a vault."""
         self._next_try = time.time() + self.RETRY_S
-        if os.path.isdir(self.root):
+        if self.root and os.path.isdir(self.root):
             return True
         found = _find_vault(self.cfg_root)
         if found:
             if found != self.cfg_root:
-                log.warning("vault iz config.json ne postoji (%r) - koristim pronađeni: %s", self.cfg_root, found)
+                log.info("vault found: %s (config.json vault_path: %r)", found, self.cfg_root)
             self.root = found
             return True
-        log.warning("vault nije pronađen: config=%r, disk postoji=%s", self.cfg_root,
-                    os.path.isdir(os.path.splitdrive(self.cfg_root)[0] + "\\"))
+        log.warning("vault not found (config.json vault_path: %r); set vault_path to your Obsidian vault folder",
+                    self.cfg_root)
         return False
 
     def ok(self):
-        if os.path.isdir(self.root):
+        if self.root and os.path.isdir(self.root):
             return True
         return time.time() >= self._next_try and self._resolve()
 

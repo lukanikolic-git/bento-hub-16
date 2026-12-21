@@ -2,7 +2,7 @@
 
 RAM: fajl se čita red po red (bez celog ICS-a u memoriji), čuvaju se samo događaji koji mogu da padnu u
 prozor od 7 dana; urllib/ssl se učitavaju tek ako je link podešen. Bez zoneinfo/tzdata (nema ih na Windows-u):
-'Z' vreme se pretvara u lokalno vreme PC-a, TZID vreme se uzima kao lokalno (Europe/Belgrade).
+'Z' vreme se pretvara u lokalno vreme PC-a, TZID vreme se uzima kao lokalno vreme PC-a.
 """
 import calendar
 import datetime as dt

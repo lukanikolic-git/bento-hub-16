@@ -90,6 +90,7 @@ public class AudioBar extends LinearLayout {
             }
         });
         addView(vol, Ui.lp(Ui.s(150), Ui.s(30)));
+        if (Ui.compact) vol.setVisibility(GONE); // telefon: mesto za naslov; zvučnik i dalje utišava
         pcOnly = new View[]{prev, play, next, speaker, vol};
         tabMode = c.getSharedPreferences("bento", Context.MODE_PRIVATE).getBoolean("audio_tab", false);
         refresh();
@@ -116,7 +117,7 @@ public class AudioBar extends LinearLayout {
 
     private View control(Context c, int type, boolean primary, final int k) {
         IconView v = new IconView(c, type, primary ? (p.bento ? p.accent : p.onAccent) : p.textDim);
-        // Na ovom tabletu (Mali-400, HWUI 4.1) uspravno ispune trouglova u donjoj traci ne stižu na ekran.
+        // Na Mali-400 (HWUI 4.1) uspravno ispune trouglova u donjoj traci ne stižu na ekran.
         // Softverski sloj (3 ikonice, ~7 KB svaka) zaobilazi GPU keš putanja; crta se samo kad se ikonica promeni.
         v.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         Ui.pressFx(v);

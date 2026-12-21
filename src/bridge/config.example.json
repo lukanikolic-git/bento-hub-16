@@ -1,19 +1,18 @@
 {
-  "vault": "D:\Notes\\Notes",
+  "vault_path": "",
   "daily_dir": "daily",
   "daily_name": "%Y-%m-%d.md",
   "inbox_dir": "inbox",
-  "weather": {
-    "lat": 44.8040,
-    "lon": 20.4651,
-    "tz": "Europe/Belgrade",
-    "place": "Beograd"
+  "music_dir": "%USERPROFILE%\\Music",
+  "location": {
+    "name": "Belgrade",
+    "lat": 44.804,
+    "lon": 20.4651
   },
   "gmail": {
     "user": "",
     "app_password": ""
   },
-  "calendar_ics": "",
-  "music_dir": "%USERPROFILE%\\Music",
-  "gmail_allow_mark_read": false
+  "gmail_allow_mark_read": false,
+  "calendar_ics": ""
 }

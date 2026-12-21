@@ -9,10 +9,13 @@ import android.util.Log;
 
 import java.util.Calendar;
 
+import io.github.bentohub.ui.MainActivity;
 import io.github.bentohub.ui.TimeFmt;
+import io.github.bentohub.util.Compat;
 
 /**
- * Radio budilnik: jedan AlarmManager.set (RTC_WAKEUP, tačan na API 16) za sledeće buđenje.
+ * Radio budilnik: jedno tačno buđenje (Compat.setExactAlarm: set na API 16–18, setExact na 19–20,
+ * setAlarmClock na 21+ da ga Doze ne odloži) za sledeće buđenje.
  * Podešavanja u prefs "bento": alarm_on, alarm_min (minut u danu), alarm_src (-1 = kiša, ≥ 0 = stanica,
  * ≤ -10 = ugrađeni ton: -10 marimba, -11 digitalni, -12 zvono, -13 svitanje; v0.8.0), alarm_station (poslednja stanica),
  * alarm_weekdays (samo pon–pet). Posle svakog okidanja i posle restarta tableta zakazuje se sledeće.
@@ -38,7 +41,7 @@ public final class AlarmClock {
         if (am == null) return;
         PendingIntent pi = PendingIntent.getBroadcast(c, 8, new Intent(ACTION).setClass(c, AlarmReceiver.class),
                 PendingIntent.FLAG_UPDATE_CURRENT);
-        am.set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + SNOOZE_MIN * 60000L, pi);
+        Compat.setExactAlarm(am, System.currentTimeMillis() + SNOOZE_MIN * 60000L, pi, showIntent(c));
         Log.i(TAG, "budilnik odložen " + SNOOZE_MIN + " min");
     }
     private static final String TAG = "BentoHub";
@@ -95,9 +98,14 @@ public final class AlarmClock {
         am.cancel(pi);
         long t = next(c);
         if (t > 0) {
-            am.set(AlarmManager.RTC_WAKEUP, t, pi);
+            Compat.setExactAlarm(am, t, pi, showIntent(c));
             Log.i(TAG, "budilnik zakazan za " + (t - System.currentTimeMillis()) / 60000 + " min");
         }
+    }
+
+    /** Dodir na sistemski prikaz sledećeg budilnika (API 21+) otvara aplikaciju. */
+    private static PendingIntent showIntent(Context c) {
+        return PendingIntent.getActivity(c, 9, new Intent(c, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     public static String label(Context c) {

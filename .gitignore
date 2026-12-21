@@ -1,15 +1,24 @@
+# Build output
 build/
 gen/
+
+# Signing keys (never commit)
 *.jks
 *.keystore
-bridge/.venv/
-bridge/*.log
-bridge/pip_log.txt
+
+# Bridge runtime files
+src/bridge/config.json
+src/bridge/*.log
+src/bridge/applied_ops.json
+src/bridge/pip_log.txt
+src/bridge/.venv/
 __pycache__/
+*.pyc
+
+# Local test output and machine-specific settings
 out/
-bridge/config.json
-bridge/applied_ops.json
 local/
 scripts/windows/tablet_ip.txt
-scripts/windows/dev/test-tablet*/
-scripts/windows/dev/test-radio-alarm*/
+scripts/windows/dev/test-*/
+test-results/
+screenshots/

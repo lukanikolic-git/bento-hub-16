@@ -28,6 +28,7 @@ import io.github.bentohub.audio.AudioController;
 import io.github.bentohub.audio.TabAudio;
 import io.github.bentohub.sync.PcBridge;
 import io.github.bentohub.views.IconView;
+import io.github.bentohub.util.Compat;
 import io.github.bentohub.views.LevelBar;
 
 /** AUDIO: PC (Spotify/YouTube/PC muzika + Mini PC Deck) ili TAB (muzika, radio, keš, ambijent, sleep). */
@@ -76,10 +77,17 @@ public class AudioScreen extends LinearLayout {
         LinearLayout seg = Ui.row(c);
         segPc = segButton(c, "PC  ·  računar", false);
         segTab = segButton(c, "TAB  ·  tablet", true);
-        seg.addView(segPc, Ui.lp(Ui.s(190), Ui.s(40)));
-        seg.addView(segTab, Ui.lpm(Ui.s(190), Ui.s(40), Ui.s(8), 0, 0, 0));
-        Ui.flex(seg);
-        seg.addView(Ui.text(c, "Tablet radi i kad je PC ugašen (3,5 mm / zvučnik)", 12.5f, p.textFaint, Ui.MEDIUM));
+        if (Ui.compact) { // telefon: dva jednaka dugmeta preko cele širine, bez pomoćnog teksta
+            seg.addView(segPc, Ui.lpw(0, Ui.s(44), 1f));
+            LinearLayout.LayoutParams tlp = Ui.lpw(0, Ui.s(44), 1f);
+            tlp.leftMargin = Ui.s(8);
+            seg.addView(segTab, tlp);
+        } else {
+            seg.addView(segPc, Ui.lp(Ui.s(190), Ui.s(40)));
+            seg.addView(segTab, Ui.lpm(Ui.s(190), Ui.s(40), Ui.s(8), 0, 0, 0));
+            Ui.flex(seg);
+            seg.addView(Ui.text(c, "Tablet radi i kad je PC ugašen (3,5 mm / zvučnik)", 12.5f, p.textFaint, Ui.MEDIUM));
+        }
         addView(seg, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.gutter()));
 
         FrameLayout body = new FrameLayout(c);
@@ -223,6 +231,7 @@ public class AudioScreen extends LinearLayout {
                 @Override
                 public void onClick(View v) {
                     tabListMode = k;
+                    if (k != 1) askStorage(); // lokalna muzika i keš sa PC-a pišu/čitaju memoriju uređaja
                     if (k == 2) bridge.loadMusicList();
                     renderTabList();
                 }
@@ -557,6 +566,10 @@ public class AudioScreen extends LinearLayout {
         if (tabListMode == 2) renderTabList();
     }
 
+    private void askStorage() {
+        if (getContext() instanceof MainActivity) ((MainActivity) getContext()).ensureStorage();
+    }
+
     private static String name(String path) {
         String n = path.substring(path.lastIndexOf('/') + 1);
         int d = n.lastIndexOf('.');
@@ -600,6 +613,18 @@ public class AudioScreen extends LinearLayout {
         for (int i = 0; i < 3; i++) styleSeg(tabSegs[i], i == tabListMode);
         Context c = getContext();
         tabList.removeAllViews();
+        if (tabListMode != 1 && !Compat.hasStorage(c)) {
+            TextView ask = listRow(c, "Dozvoli pristup muzici na uređaju", null);
+            ask.setTextColor(p.accent);
+            ask.setOnClickListener(new OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    askStorage();
+                }
+            });
+            tabList.addView(ask, Ui.lpm(Ui.MATCH, Ui.s(44), 0, 0, 0, Ui.s(4)));
+            return;
+        }
         if (tabListMode == 0) {
             List<File> tr = tab.tracks();
             if (tr.isEmpty()) {

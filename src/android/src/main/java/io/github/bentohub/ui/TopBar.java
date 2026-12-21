@@ -9,7 +9,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import io.github.bentohub.BuildConfig;
+import io.github.bentohub.util.Compat;
 import io.github.bentohub.sync.PcBridge;
 import io.github.bentohub.sys.BatteryMonitor;
 import io.github.bentohub.sys.ConnectivityMonitor;
@@ -48,14 +48,19 @@ public class TopBar extends LinearLayout {
             int ih = Ui.s(62) - Ui.s(6) - Ui.s(2);
             setBackground(new android.graphics.drawable.InsetDrawable(Ui.glassBar(p, ih / 2), Ui.s(8), Ui.s(6), Ui.s(8), Ui.s(2)));
         }
-        int hpad = Ui.s(p.tiling ? Ui.SP_S : (p.bento ? 16 : 20));
+        int hpad = Ui.s(p.tiling || Ui.compact ? Ui.SP_S : (p.bento ? 16 : 20));
         setPadding(hpad, Ui.s(8), hpad, Ui.s(4)); // Bento: poravnato sa ivicom kartica
 
         // Brend
         View dot = new View(c);
         dot.setBackground(Ui.round(p.accent, 0, 4));
+        TextView brand = Ui.text(c, p.tiling ? "[bento]" : "bento", 18, p.text, Ui.BOLD);
         addView(dot, Ui.lpm(Ui.s(10), Ui.s(10), 0, 0, Ui.s(8), 0));
-        addView(Ui.text(c, p.tiling ? "[bento]" : "bento", 18, p.text, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(16), 0));
+        addView(brand, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(16), 0));
+        if (Ui.compact) { // telefon: tabovi, PC i podešavanja imaju prednost nad brendom
+            dot.setVisibility(GONE);
+            brand.setVisibility(GONE);
+        }
 
         // Tabovi u "pill" grupi
         group = new TabGroup(c);
@@ -72,7 +77,8 @@ public class TopBar extends LinearLayout {
             // ikonica u boji taba + naziv; uspravno neaktivni tabovi pokazuju samo ikonicu (kao kompaktni iPadOS)
             LinearLayout tv = Ui.row(c);
             tv.setGravity(Gravity.CENTER);
-            tv.setPadding(Ui.s(12), Ui.s(8), Ui.s(12), Ui.s(8));
+            int tp = Ui.s(Ui.compact ? 6 : 12);
+            tv.setPadding(tp, Ui.s(8), tp, Ui.s(8));
             tv.setMinimumHeight(Ui.s(44)); // cilj dodira ≥ 44
             IconView ic = new IconView(c, TAB_ICONS[i], tabColor(i));
             tv.addView(ic, Ui.lp(Ui.s(18), Ui.s(18)));
@@ -97,7 +103,7 @@ public class TopBar extends LinearLayout {
         temp = new Badge(c, IconView.BATTERY, "--%");
         pc = new Badge(c, IconView.PC, PcBridge.label());
         addView(wifi, badgeLp());
-        if (BuildConfig.HAS_BLUETOOTH) addView(bt, badgeLp());
+        if (Compat.hasBluetooth()) addView(bt, badgeLp()); // samo kad uređaj ima Bluetooth
         addView(temp, badgeLp()); // baterija tableta (temperatura samo kao upozorenje ≥ 40 °C)
         addView(pc, badgeLp());
 
@@ -109,6 +115,13 @@ public class TopBar extends LinearLayout {
             }
         });
         addView(moon, Ui.lpm(Ui.s(40), Ui.s(40), Ui.s(8), 0, 0, 0));
+        if (Ui.compact) { // telefon: samo PC (ikonica) i podešavanja; noć/baterija/Wi-Fi su u Podešavanjima
+            wifi.setVisibility(GONE);
+            bt.setVisibility(GONE);
+            temp.setVisibility(GONE);
+            pc.label.setVisibility(GONE);
+            moon.setVisibility(GONE);
+        }
 
         gear = circleButton(c, IconView.GEAR, p.textDim);
         gear.setOnClickListener(new OnClickListener() {
@@ -182,7 +195,7 @@ public class TopBar extends LinearLayout {
         wifi.set("Wi-Fi", m.wifi ? p.text : p.textFaint, false);
     }
 
-    /** Samo bt varijanta: "BT: SPOJEN" / "BT" / "BT off". */
+    /** Samo kad uređaj ima Bluetooth: "BT: SPOJEN" / "BT" / "BT off" (badge null = bez promene). */
     public void setBt(String badge, boolean connected) {
         if (badge == null) return;
         bt.set(badge, connected ? p.accent : p.textFaint, false);

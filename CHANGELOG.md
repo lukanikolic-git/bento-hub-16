@@ -1,32 +1,263 @@
 # Changelog
 
-Sve značajne promene Bento Hub 16 (najnovije gore). Format: [Keep a Changelog](https://keepachangelog.com/), verzije po [SemVer](https://semver.org/).
+All notable changes to this project are documented in this file.
 
-- **docs** — Tehnička specifikacija po arc42 šablonu (ISO/IEC/IEEE 42010): [srpski](docs/BentoHub16_Tehnicka_Specifikacija_SR.md) · [English](docs/BentoHub16_Technical_Specification_EN.md).
-- **0.9.2** — **Sređen repo (standardna struktura):** `android/` (`src/main|nobt|bt/java`, `res`, `assets`, manifest), `scripts/windows/` (skripte za korisnike, engleski kebab-case nazivi, bez tvrdo upisane IP adrese; nova `install-app.bat`) i `scripts/windows/dev/` (`test-tablet.bat`, `test-radio-alarm.bat` — rade i iz repoa i iz ličnog foldera), `docs/` (kebab-case, `.sr.md`/`.en.md`), `CHANGELOG.md` izdvojen iz README-a, `.gitattributes` (CRLF za .bat), licenca fonta Manrope. `build.sh` više nikad ne pravi ključ za potpisivanje sam (staje sa greškom). `bridge/applied_ops.json` više nije u gitu. Stare skripte (Faza1/4/5/6, Test, PCBridge…) zamenjene, ostaju u istoriji gita.
-- **0.9.1** — Odluke korisnik: **MIT licenca** (`LICENSE`), noćni režim podrazumevano **automatski** (uređaj sa senzorom svetla → „Auto: svetlo" + **svetlina ekrana po senzoru** u 4 stepena: < 5 lx 15 %, < 40 lx 35 %, < 250 lx 60 %, inače sistemska; bez senzora, kao CMX → „Auto: zalazak"; jednom primenjeno i na postojeću instalaciju), pregled dana se sam zatvara posle 60 s (nikad dok budilnik zvoni). Izdanje v1.0 sadrži oba APK-a (nobt + bt).
-- **0.9.0** — Početak pripreme za v1.0 (`docs/PLAN_v1.0.md`). Runda 3: log dodira „Ugasi/Odloži", uspravno niži grafikon i naslov doka u 2 reda bez oznake izvora, čuvar ekrana 24/24, traka napretka samo kad svira. UI dizajn pregled: skrol traka u Podešavanjima više ne prekriva vrednosti, uspravni HUB (prognoza ≥ pola visine), Gmail red se ne prikazuje dok Gmail nije povezan, bez uputstava i žargona u tekstu (README, config.json, „prevuci prsten", „tapni…"), mirna gornja traka (Wi-Fi samo ikonica, boja samo kad PC nije dostupan ili je baterija ≤ 15 %), temperatura 72 (sat vodi), izabrano trajanje FOKUS-a punom akcent bojom, plejer bez „pritisni ▶" (ime stanice).
-- **0.8.2** — **UI runda 2 (dva nezavisna testera, 35 nalaza):** jedna mreža kolona 7/5 (Zadaci 50/50, AUDIO ogledalo 5/7), skala naslova 28 / 20 / 15–16, obe kolone Podešavanja se skroluju (vidljiva traka + izbledela ivica), „Pun ekran" zatamnjen bez root-a, prazna stanja (Zadaci centrirano, Audio bez putanje, Beleške „Povezano sa Obsidian-om"), FOKUS „Slobodan fokus" + Reset samo kad treba, HUB kartica „Danas", ikonice/izvor u boji teme („Tablet" umesto „TAB"), dugmad ≥ 44 px, Tokyo fokus okvir i na Zadacima, ekran budilnika 100 % neproziran bez gornje trake i doka. **Optimizacija:** stari UI više ne ostaje u memoriji posle promene teme (fokus/IME reference na 4.1 + animatori + aurora petlja; `releaseUi`/`releaseFocus`), uklonjen sav mrtav kod drveta (Palette wood/glass polja, KH/KG/KV, `rusticCard`, ne-liquid grane), TopBar/AudioBar ne prave pozadine i ne menjaju tekst svake 2 s ako se ništa nije promenilo, BackgroundView ne pravi shadere svaki minut, RingView računa podeoke u onSizeChanged, TightText kešira širinu. Test: `heap` intent radi GC pre merenja.
-- **0.8.1** — **Budilnik se čuje:** ton i FOKUS pištanje idu na STREAM_MUSIC (jačina alarma na CMX tabletu je praktično nečujna), start 25 % → 100 % za 90 s, test odmah puna jačina aplikacije, „Probaj" upozori kad je jačina 0. **Ekran budilnika:** ceo neprozirni ekran — „Budilnik", veliko vreme, „Ugasi" 96 px, „Odloži 9 min" odvojeno; posle „Ugasi" isti prozor pokazuje pregled dana. **UI runda (nezavisni tester, 20 nalaza):** Podešavanja — leva kolona se skroluje, redovi prirodne visine (+12 px gore/dole), fiksno zaglavlje; Tokyo traka bez ikonica (zupčanik se vidi), uspravno brojevi radnih prostora; prognoza — savet u svom redu (2 reda), „Osećaj" bez vetra; HUB uspravno — sat iznad prognoze preko cele širine; najmanji tekst 13, sporedni ton ≥ 4,8:1 u svim temama; bez stalnih uputstava za gest („24 h"); prazna stanja (Gmail nije povezan, „32 radio stanica · pritisni ▶"); dok sakriven na AUDIO ekranu; „SPAVANJE" + dugmad 44 px; aurora 8 fps.
-- **0.8.0** — **Tokyo Night** (četvrta tema, i3/Wayland stil): prozori oštrih uglova sa razmakom 8 (i3-gaps), glavna zona ima fokus okvir 2 px u plavoj `#7AA2F7`, gornja traka kao i3bar/waybar (`1:hub 2:zadaci …`, aktivni radni prostor puna plava), **Hyprland prelaz** (radni prostor klizne 48 px + pojavi se, 220 ms) i **živa pozadina** (3 meke mrlje plava/ljubičasta/cijan, ~10 fps, gotove 128×128 slike; staje u pozadini i u čuvaru ekrana). **Budilnik sa pravim zvucima**: 4 ugrađena tona bez interneta (Marimba, Digitalni bip, Klasično zvono, Svitanje; `tools/gen_alarm_tones.py`, `assets/alarm/*.pcm`, `AlarmTone` na STREAM_ALARM, pojačavanje 8 → 100 % za 2 min), Radio i Kiša i dalje; ako radio ne proradi → ton. Podešavanja: Zvuk · Stanica · Dani · ▶ Probaj. Dok zvoni: **Odloži 9 min** i **Ugasi budilnik** (ranije „U redu" nije gasilo zvuk). Novi ključ `alarm_station`; `alarm_src ≤ -10` = ton. Test: `preview_mode tokyo`, `alarm_src`, `alarm_stop`, `tone_preview`.
-- **0.7.1** — Pozadina bez tačkica: fluid i mraz su sada ARGB_8888 bez Bayer dithera (565 + šara se pri uvećanju 4× videla kao tačke), prozor RGBA_8888, orbovi sa mekšim opadanjem (1 − d²/r²)³; Bento/Mocha blaži orbovi. **Razmaci po jednoj skali** (4-pt mreža 4/8/12/16/20/24/32): margina ekrana = razmak kartica = 16, unutrašnji razmak svih kartica 20 (`Ui.padScreen/padCard/gutter`), ikonica → tekst 8/12, visine redova na mreži od 8. **Drvo uklonjeno**: tema „Rustic" je sada **Mocha** (tamna kafa/kakao, krem tekst, bakarni akcenat, Bento nivoi); vrednost u prefs ostaje `rustic`. Teme: Bento Glass → Liquid Glass → Mocha. `preview_mode mocha`.
-- **0.7.0** — Bento Glass: teme **Alabaster** (svetlo) i **Graphite** (tamno), Auto ih menja po danu/noći (noću u vreme spavanja Night Amber). Nivoi: `Ui.hero` (staklo), `Ui.flat` (ravno), `Ui.hairline` (linija). TopBar bez pilula: tekst + podvlaka 2 px, status kao običan tekst; donja traka kao tanak dok (60 umesto 72), plej bez diska, tanak klizač. HUB: sat bez kutije, vreme jedino staklo, „Sledeće" i „+ Brza beleška" kao tekst, mejl/zadaci sa linijama umesto kutija. AUDIO: plejer je heroj, leva kolona uža. Podešavanja: kategorije (Izgled i ekran / Zvuk i budilnik / Sistem), dijagnostika kao specifikacija sa linijama, manji prekidači sa belom ručicom. FOKUS: prsten bez kutije. Liquid, Rustic, Night Amber i svi fontovi ostaju. `preview_mode alabaster|graphite`.
-- **0.6.4** — Test v0.6.3: 0 grešaka, 16 MB PSS, 1 % CPU; tabovi sa ikonicama i bojama rade u obe orijentacije. **Tablet nema root** (`su` ne postoji), pa Android traka ostaje (zatamnjena); prekidač „Pun ekran" to i piše. Ispravke: klizači najviše 24 jedinice debljine; u svetlom izgledu plava ispuna na sivoj traci (kao iOS), u tamnom bela (Control Center).
-- **0.6.3** — **Pun ekran:** Podešavanja → „Pun ekran (sakrij Android traku)". Android 4.1 tablet traka ne može da se sakrije iz aplikacije (immersive postoji tek od 4.4), pa se uz **root** zaustavlja SystemUI (vraća se istim prekidačem ili restartom; posle restarta aplikacija je sama ponovo sakrije). Bez root-a prekidač se vraća i objašnjava zašto. **Manje interneta na PC-u:** vreme na 20 min (bez TLS-a), mejl na 10 min, kalendar na 30 min uz gzip i uslovni GET (304 = 0 KB); `bridge.log` beleži „internet danas X KB".
-- **0.6.2** — Tabovi kao na iPadOS-u: ikonica + naziv (Hub, Zadaci, Beleške, Audio, Fokus), svaki u svojoj Apple boji (plava, narandžasta, žuta, roze, indigo); „kap" dobija ton boje aktivnog taba (svetlo: bela sa daškom boje, tamno: obojeno staklo); uspravno neaktivni tabovi samo ikonica. **Čuvar ekrana** ima svoj red u Podešavanjima (Noću / Uvek / Isključen + „Pokaži"); „Noću" ide po zalasku sunca jer tablet nema senzor svetla; noću je uvek ćilibar. Test v0.6.1: 0 rušenja, 14,2 MB PSS.
-- **0.6.1** — Apple izgled: sistemske boje iOS/macOS 26 (label, secondary, #007AFF / #0A84FF, zelena, crvena), bistrije staklo i beli dvostruki rub, neutralno sivo tamno staklo, Tahoe pozadine (svetlo nebo-plava sa lavandom; tamno teget-ljubičasta). **Fontovi** (Podešavanja → Font): **Inter** (podrazumevano, najbliži Apple SF Pro; Inter Display za sat i velike brojeve), Manrope, **JetBrains Mono NFM**; svi smanjeni na srpsku latinicu, cifre iste širine, OFL licence u `assets/fonts`. **Čuvar ekrana** u stilu teme (Liquid fluid + staklena kapsula, Rustic drvo, ćilibar noću) i izbor Noću / Uvek / Isključen. Ikonice tanje (SF Symbols „regular"). `preview_font` za snimke. Test v0.6.0: 0 rušenja, 13,6 MB PSS, 3 % CPU.
-- **0.6.0** — Liquid Glass (Light + Dark + Night Amber, Rustic ostaje): `GlassBackdrop` (sharp 256×192 + frost 64×64 ≈ 104 KB, bez ručnog `recycle()`), `LiquidGlassDrawable` (senka, frost `BitmapShader` sa lupom 1,08×, telo + meniskus u jednom gradijentu, rub 1 px na centrima piksela, kosina; prekidač `USE_SHADER_FROST`), „kap" tab sa odvojenim ivicama (240 ms), kapsule-trake u istoj visini kao v0.5, Control Center klizači, `TightText` sat u SemiBold-u, Tema/Izgled u Podešavanjima, `preview_mode` za snimke (bez upisa), novi ključevi `theme`/`appearance`/`night_amber_clock`, uklonjen `PlaceholderScreen`, `Faza6_Test.bat`. Rollback: lokalna oznaka `pre-v0.6.0-v0.5.1` (= v0.5.4).
-- **0.5.4** — Test v0.5.3 na uređaju: budilnik, dnevna beleška, rokovi, FOKUS statistika i vault rade; tablet 12,8 MB PSS, bridge 23,4 MB (cilj ≤ 30). Ispravke: plejer na posebnoj niti (Amlogic `AmSuperPlayer` ume da blokira 20+ s pa UI nikad ne čeka), trouglovi u donjoj traci uspravno (softverski sloj), FOKUS kartica uspravno staje cela; test daje 17 s po stanici.
-- **bezbednost** — Prvi commit je greškom imao email `<wrong-email>`, pa je GitHub prikazivao tuđi nalog među Contributors (bez ikakvog pristupa). Istorija je ispravljena (svi commit-i na `lukanikolic-git`), a hook-ovi u `tools/git-hooks` od sada blokiraju commit/push sa bilo kojim drugim emailom.
-- **0.5.3** — Nove funkcije: **radio budilnik** (fade-in 2 min, rezerva kiša, posle restarta se ponovo zakazuje), **dnevna beleška jednim dodirom** (šablon iz vault-a), **Google Kalendar** u „Sledeće:" (privatni ICS link, `calendar_ics` u config.json), **rokovi** iz celog vault-a (ZADACI), **FOKUS statistika** za 7 dana. Ispravke: trouglovi na dugmadima uspravno (HWUI 4.1 keš putanja), zupčanik uspravno. RAM bridge-a: novi cilj ≤ 30 MB (max 50).
-- **bridge** — Obsidian vault: ako putanja iz `config.json` ne postoji, bridge sam nađe folder sa `.obsidian` (D:\Notes, Documents, home) i pokušava ponovo svakog minuta (disk koji kasni pri autostartu); u log upisuje tačan razlog.
-- **0.5.2** — Gornja traka: umesto temperature baterije (ličila je na prognozu) prikazuje **nivo baterije** sa ikonicom koja se puni (akcent boja dok se puni, upozorenje ≤ 15 %); temperatura se pojavljuje samo kao upozorenje kad je tablet ≥ 40 °C. Vidi se i uspravno.
-- **0.5.1** — Test v0.5.0 na uređaju: rotacija radi (uspravno i horizontalno), PSS 11,4 MB. Ispravke: uspravno se meri stvarni prostor aplikacije (donja traka više nije ispod sistemske), bez temperature u gornjoj traci uspravno, „dimljenije" staklo radi čitljivosti, uklonjene Radio S stanice (ne rade ni sa PC-a ni sa tableta) → 32 stanice; bridge vreme preko običnog HTTP-a bez `ssl` modula (~5 MB RAM-a manje).
-- **0.5.0** — Rustic Glass izgled (drvo 256×384 RGB_565 ≈ 196 KB, generisano jednom; staklene kartice gradijentom, kapsule), rotacija po senzoru (`screenOrientation="user"`, `Ui.flip()` pretvara dvokolonske ekrane u kolonu, UI se gradi ponovo bez restarta aktivnosti), 35 radio stanica sa rezervnim URL-ovima, timeout pripreme 15 s, mrtve stanice prigušene i preskočene, `Faza5_Test.bat` (radio na tabletu + uspravni snimci).
-- **0.4.0** — Faze 2–4: dual flavor nobt/bt, direktno vreme, 24 h graf, auto noć, TAB audio, Mini PC Deck, swipe zadaci/Gmail, FOKUS log, jutarnji brifing.
-- **0.3.0** — Faza 2: live vreme za Beograd (preko PC-a), Obsidian dnevna beleška + brze beleške u `inbox/`, zadaci i „Sledeće:“ iz vault-a, Gmail (IMAP), BELEŠKE tab, nove ikonice za vreme (kiša, sneg, magla, oluja, mesec), autostart BentoBridge-a, merenje RAM-a bridge-a, jedna instanca.
-- **0.2.1** — Potvrđeno na uređaju: tablet nalazi PC i prikazuje „Sada svira“ (Chrome/YouTube). Naslov pesme u 2 reda, brže ponovno povezivanje (5 s). Dodat `docs/IZVESTAJ.md`.
-- **0.2.0** — Tablet nema Bluetooth → AUDIO tab i donja traka postaju daljinski za PC; dodat BentoBridge (Python).
-- **0.1.2** — Centriran FOKUS prsten; prazna temperatura prikazuje „—“.
-- **0.1.1** — Prikaz preko lock screen-a; brzi `Test.bat`.
-- **0.1.0** — Faza 1: Bento UI, FOKUS, Podešavanja, sistemske funkcije.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Bridge location setting: `location` (`name`, `lat`, `lon`) in `config.json` and the
+  `bento_config.py set-location "<city>"` command.
+- English documentation in `docs/` (architecture, installation, configuration, development, roadmap,
+  specification) and a Serbian README and specification.
+
+### Changed
+- One universal APK, `bento-hub-16.apk`, for Android 4.1 and newer on any screen size. Bluetooth and the light
+  sensor are optional and detected at runtime.
+- Application id changed to `io.github.bentohub`. The new id installs as a separate app; uninstall older
+  builds first.
+- Vault setting renamed to `vault_path`; no city or personal path is hard-coded any more.
+- Repository layout: `src/android`, `src/bridge`, `scripts/` (build, tools, Windows helpers), `docs/`, `assets/`.
+
+### Removed
+- Separate `nobt` and `bt` build variants.
+- Internal progress reports from `docs/`.
+
+## [0.9.2] - 2026-12-21
+
+### Changed
+- Standard repository structure with kebab-case names; changelog moved out of the README.
+- Windows user scripts renamed in English (`install-app.bat`, `install-bridge.bat`, `connect-tablet-wifi.bat`,
+  `stop-bridge.bat`, `autostart-on.bat`, `autostart-off.bat`, `run-bridge-console.bat`); test scripts moved to
+  `scripts/windows/dev/`. No hard-coded addresses.
+- `.gitattributes` enforces CRLF for `.bat` files.
+- The build stops with an error instead of generating a signing key.
+
+### Removed
+- Bridge runtime state (`applied_ops.json`) from version control.
+- Obsolete phase test scripts.
+
+## [0.9.1] - 2026-12-21
+
+### Added
+- MIT license.
+- Screen brightness follows the light sensor in four steps (below 5 lx 15 %, below 40 lx 35 %, below 250 lx
+  60 %, otherwise system brightness).
+
+### Changed
+- Night mode is automatic by default: by light sensor where available, otherwise by sunset. Applied once to
+  existing installations.
+- The morning briefing closes itself after 60 seconds (never while the alarm is ringing).
+
+## [0.9.0] - 2026-12-21
+
+### Changed
+- Settings scroll bar no longer covers values.
+- Portrait Hub gives the forecast at least half of the height.
+- Gmail row is hidden until mail is configured.
+- Gesture hints and technical jargon removed from UI text.
+- Calm top bar: Wi-Fi as an icon only; colour only when the PC is unreachable or the battery is at or below 15 %.
+- Weather temperature at size 72 so that the clock stays dominant; selected focus duration in the full accent
+  colour; player shows the station name instead of a hint.
+- Portrait chart is shorter; dock title wraps to two lines without a source label.
+- Screensaver can run around the clock; progress bar shown only while audio plays.
+
+### Added
+- Log entries for alarm Dismiss and Snooze taps.
+- Roadmap to v1.0.
+
+## [0.8.2] - 2026-12-21
+
+### Changed
+- One column grid (7/5; Tasks 50/50; Audio mirrored 5/7) and heading scale 28 / 20 / 15–16.
+- Both Settings columns scroll, with a visible scroll bar and faded edge.
+- Empty states for Tasks, Audio and Notes; "Today" card on the Hub; buttons at least 44 units.
+- Icons and source labels use the theme colour; Tokyo Night focus border also on Tasks.
+- Alarm screen is fully opaque, without top bar and dock.
+
+### Fixed
+- The previous UI tree is released after a theme change (focus and input method references, animators,
+  background loop).
+- Top and audio bars no longer recreate backgrounds or text every 2 seconds when nothing changed.
+- Background view no longer creates shaders every minute; focus ring ticks computed in `onSizeChanged`.
+
+### Removed
+- All remaining code of the former wood theme.
+
+## [0.8.1] - 2026-12-21
+
+### Fixed
+- Alarm and focus sounds play on `STREAM_MUSIC`; the alarm stream is nearly inaudible on some tablets.
+  Volume rises from 25 % to 100 % over 90 seconds; test playback uses full app volume and warns when the
+  media volume is 0.
+
+### Added
+- Full-screen alarm view with the time, a 96-unit Dismiss button and a separate "Snooze 9 min"; Dismiss shows
+  the day overview.
+
+### Changed
+- Settings: scrolling left column, natural row heights, fixed header.
+- Forecast advice on its own line; portrait Hub puts the clock above a full-width forecast.
+- Smallest text 13; secondary text contrast at least 4.8:1 in every theme.
+- Dock hidden on the Audio screen; Tokyo Night background animation at 8 fps.
+
+## [0.8.0] - 2026-12-21
+
+### Added
+- **Tokyo Night** theme in a tiling-window style: sharp corners, 8-unit gaps, 2-unit focus border, workspace
+  bar, workspace transition (220 ms) and an animated background (about 10 fps, paused in the background and
+  in the screensaver).
+- Alarm with four built-in, offline tones (Marimba, Digital beep, Classic bell, Sunrise), generated by
+  `scripts/tools/gen-alarm-tones.py`. Radio and rain remain available; a failed radio stream falls back to a tone.
+- Alarm settings: sound, station, days and a test button. Snooze 9 minutes and Dismiss while ringing.
+
+## [0.7.1] - 2026-12-21
+
+### Changed
+- Smooth backgrounds: 32-bit textures without dithering and a softer orb falloff.
+- One spacing scale on a 4-point grid (4 / 8 / 12 / 16 / 20 / 24 / 32): screen margin and card gutter 16,
+  card padding 20.
+- The wood theme is replaced by **Mocha** (dark coffee, cream text, copper accent).
+
+## [0.7.0] - 2026-12-21
+
+### Added
+- **Bento Glass** theme, now the default: Alabaster (light) and Graphite (dark), switched automatically by
+  day and night, with Night Amber at bedtime.
+- Three surface tiers: glass for primary areas, flat surfaces for secondary content, hairlines for the rest.
+
+### Changed
+- Navigation uses text tabs with a 2-unit underline; status shown as plain text; slimmer bottom dock.
+- Settings grouped into Appearance and display, Sound and alarm, and System; diagnostics as a spec sheet.
+
+## [0.6.4] - 2026-12-21
+
+### Changed
+- Sliders at most 24 units thick; blue fill in the light appearance, white in the dark one.
+- The fullscreen switch explains that hiding the system bar requires root.
+
+## [0.6.3] - 2026-12-21
+
+### Added
+- Optional fullscreen mode on rooted devices (stops the system bar; Android 4.1 has no immersive mode).
+
+### Changed
+- Lower bridge internet usage: weather every 20 minutes without TLS, mail every 10 minutes, calendar every
+  30 minutes with gzip and conditional requests. The log reports daily usage.
+
+## [0.6.2] - 2026-12-21
+
+### Added
+- Tabs with icons, labels and individual colours; the active-tab indicator takes the tab colour.
+- Screensaver row in Settings (at night, always, off) with a preview; "at night" follows sunset when there is
+  no light sensor.
+
+## [0.6.1] - 2026-12-21
+
+### Added
+- Fonts: Inter (default), Manrope and JetBrains Mono, subset to Latin with tabular digits (SIL OFL 1.1).
+- Screensaver styled after the active theme.
+
+### Changed
+- System colour palette and clearer glass; thinner icons.
+
+## [0.6.0] - 2026-12-21
+
+### Added
+- **Liquid Glass** theme with light and dark appearances and Night Amber: fluid backdrop, frosted glass through a
+  small shader texture (no blur), floating bars, active-tab indicator, capsule sliders.
+- Theme and appearance selection in Settings.
+- `preview_mode` launch extra for screenshots without changing preferences.
+
+## [0.5.4] - 2026-12-21
+
+### Fixed
+- Media player prepared on a dedicated thread so that a blocking vendor player never freezes the UI.
+- Bottom bar icons and the Focus card in portrait.
+
+## [0.5.3] - 2026-12-21
+
+### Added
+- Radio alarm with a 2-minute fade-in, rain as fallback, rescheduled after reboot.
+- One-tap daily note from the vault template.
+- Google Calendar (private ICS address) as a source for the next event.
+- Deadlines collected from the whole vault on the Tasks screen.
+- Weekly focus statistics.
+- Bridge finds an Obsidian vault automatically when the configured path is missing and retries every minute.
+
+### Fixed
+- Button triangles and the settings icon in portrait.
+
+### Changed
+- Bridge memory target lowered to 30 MB.
+
+## [0.5.2] - 2026-12-21
+
+### Changed
+- Top bar shows the battery level with a charging indicator; battery temperature appears only as a warning
+  at 40 °C or more.
+
+## [0.5.1] - 2026-12-21
+
+### Fixed
+- Portrait layout measures the real available space.
+- Glass made darker for readability.
+
+### Changed
+- Non-working stations removed (32 stations).
+- Bridge fetches weather over plain HTTP without loading `ssl` (about 5 MB less memory).
+
+## [0.5.0] - 2026-12-21
+
+### Added
+- Rotation: landscape and portrait without restarting the activity.
+- Radio stations with fallback URLs, a 15-second prepare timeout and automatic skipping of dead stations.
+- Glass card style over a generated background.
+
+## [0.4.0] - 2026-12-21
+
+### Added
+- Direct weather fetch when the PC is unavailable for more than 30 minutes; 24-hour weather chart with advice.
+- Automatic night mode and warm night clock.
+- Tablet audio: local music, HTTP radio, ambient sounds (rain, brown noise, wind) and a sleep timer.
+- PC deck: lock, screen off, sleep, mute, CPU and RAM.
+- Tasks with swipe to complete and Gmail with undo.
+- Focus log written to Obsidian; morning briefing.
+- Outbox with UUIDs for all changes made on the tablet.
+
+## [0.3.0] - 2026-12-20
+
+### Added
+- Live weather through the bridge.
+- Obsidian daily note, quick notes to `inbox/`, tasks and next event from the vault.
+- Gmail unread count and subject (IMAP, read-only).
+- Notes tab and new weather icons.
+- Bridge autostart, memory measurement and single-instance guard.
+
+## [0.2.1] - 2026-12-20
+
+### Changed
+- Song title on two lines; faster reconnect (5 seconds).
+
+## [0.2.0] - 2026-12-20
+
+### Added
+- BentoBridge (Python) and PC media remote: the Audio tab and bottom bar control music on the PC.
+
+## [0.1.2] - 2026-12-20
+
+### Fixed
+- Focus ring centred; missing temperature shows a dash.
+
+## [0.1.1] - 2026-12-20
+
+### Added
+- Display over the lock screen.
+
+## [0.1.0] - 2026-12-20
+
+### Added
+- Bento dashboard UI, focus timer, settings and system functions: keep screen on, pixel shift, battery
+  monitoring, return to Hub after inactivity, night mode and kiosk mode.

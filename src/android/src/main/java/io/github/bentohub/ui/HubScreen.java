@@ -30,7 +30,7 @@ public class HubScreen extends LinearLayout {
     private final Palette p;
     private final TightText time, temp;
     private final TextView date, part, noteFile, noteState, noteBody, noteCount, focusValue, focusLabel;
-    private final TextView nextText, cond, feels, wChip;
+    private final TextView nextText, cond, feels, wChip, wTitle, zone;
     private final TextView advice;
     private final WeatherChartView chart;
     private final IconView wIcon;
@@ -57,10 +57,11 @@ public class HubScreen extends LinearLayout {
         part = Ui.text(c, "", 12.5f, p.textFaint, Ui.BOLD);
         head.addView(part);
         Ui.flex(head);
-        head.addView(Ui.text(c, "CET", 12.5f, p.textFaint, Ui.BOLD));
+        zone = Ui.text(c, "", 12.5f, p.textFaint, Ui.BOLD); // mesto sa PC-a + vremenska zona uređaja
+        head.addView(zone);
         clock.addView(head, Ui.lp(Ui.MATCH, Ui.WRAP));
         Ui.flexV(clock);
-        time = new TightText(c, Ui.s(140), p.text, Ui.DISPLAY); // SF Pro Display utisak (Inter Display)
+        time = new TightText(c, Ui.s(140), p.text, Ui.DISPLAY); // Inter Display; uži ekran: TightText se sam smanji
         clock.addView(time, Ui.lp(Ui.MATCH, Ui.WRAP));
         date = Ui.text(c, "", 24, p.textDim, Ui.MEDIUM);
         clock.addView(date, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(4), Ui.s(16), 0, 0));
@@ -78,14 +79,14 @@ public class HubScreen extends LinearLayout {
         clock.addView(next, Ui.lp(Ui.MATCH, Ui.s(44)));
         r1.addView(clock, Ui.lpw(0, Ui.MATCH, Ui.portrait ? 1f : 1.4f)); // mreža 7/5; uspravno prognoza dobija ≥ polovinu
 
-        // (2) Vreme Beograd
+        // (2) Vreme (lokacija sa PC-a)
         LinearLayout weather = card(c);
         if (p.bento) weather.setBackground(Ui.hero(p)); // nivo 1: jedina staklena zona na HUB-u
         LinearLayout wh = Ui.row(c);
         wIcon = new IconView(c, IconView.PARTLY, p.accent);
         wh.addView(wIcon, Ui.lpm(Ui.s(24), Ui.s(24), 0, 0, Ui.s(12), 0));
-        wh.addView(Ui.text(c, "Vreme · " + WeatherInfo.PLACE, 20, p.text, Ui.MEDIUM));
-        Ui.flex(wh);
+        wTitle = Ui.text(c, WeatherStore.title(), 20, p.text, Ui.MEDIUM);
+        wh.addView(wTitle, Ui.lpw(0, Ui.WRAP, 1f));
         wChip = chip(c, "");
         wh.addView(wChip);
         weather.addView(wh, Ui.lp(Ui.MATCH, Ui.WRAP));
@@ -179,6 +180,7 @@ public class HubScreen extends LinearLayout {
         LayoutParams mlp = Ui.lpw(0, Ui.MATCH, 1f);
         mlp.leftMargin = gap;
         r2.addView(mail, mlp);
+        Ui.flipCompact(r2); // telefon uspravno: i beleška i „Danas" preko cele širine
 
         updateClock();
         updateFocus();
@@ -268,6 +270,9 @@ public class HubScreen extends LinearLayout {
         time.setText(TimeFmt.hhmm(c));
         date.setText(TimeFmt.date(c));
         part.setText(TimeFmt.partOfDay(c).toUpperCase());
+        String pl = WeatherStore.place();
+        String tz = TimeFmt.zoneLabel(c);
+        zone.setText(pl != null ? pl.toUpperCase() + " · " + tz : tz);
         PcBridge.Hub h = PcBridge.hub();
         if (h == null || h.noteFile == null) noteFile.setText(DailyNote.fileName(c));
         wChip.setText(weatherChip(WeatherStore.current()));
@@ -326,6 +331,7 @@ public class HubScreen extends LinearLayout {
     /** Vreme iz WeatherStore-a (PC ili direktno sa Open-Meteo kada PC nije dostupan > 30 min). */
     public void setWeather(boolean online) {
         Forecast f = WeatherStore.current();
+        wTitle.setText(WeatherStore.title());
         if (f != null && f.ok()) {
             temp.setColor(p.text);
             temp.setText(WeatherInfo.deg(f.temp));
@@ -339,8 +345,9 @@ public class HubScreen extends LinearLayout {
         } else {
             temp.setColor(p.textFaint);
             temp.setText("—");
-            cond.setText(online ? "Preuzimam…" : "Čeka PC ili internet");
-            feels.setText("Osećaj —");
+            boolean loc = WeatherStore.hasLocation() || WeatherStore.place() != null;
+            cond.setText(!loc ? "Lokacija nije podešena" : (online ? "Preuzimam…" : "Čeka PC ili internet"));
+            feels.setText(loc ? "Osećaj —" : "Mesto se podešava u BentoBridge-u na PC-u");
             advice.setText("");
             chart.setData(null);
         }

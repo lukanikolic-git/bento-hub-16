@@ -23,6 +23,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
+import io.github.bentohub.util.Compat;
+
 /**
  * Zvuk sa samog tableta (radi i kad je PC ugašen; izlaz 3,5 mm / zvučnik tableta):
  * A) lokalna muzika (/sdcard/Music/Bento), B) HTTP radio, C) ambijent (AudioTrack), D) sleep tajmer sa fade-out-om.
@@ -138,8 +140,10 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
             public void run() {
                 final List<File> out = new ArrayList<File>();
                 File d = musicDir();
-                if (!d.isDirectory()) d.mkdirs();
-                walk(d, out, 0);
+                if (Compat.hasStorage(app)) { // API 23+: bez dozvole se memorija ne dira (traži je ekran AUDIO)
+                    if (!d.isDirectory()) d.mkdirs();
+                    walk(d, out, 0);
+                }
                 Collections.sort(out, new Comparator<File>() {
                     @Override
                     public int compare(File a, File b) {

@@ -1,20 +1,18 @@
 @echo off
-rem Bento Hub 16 - instalira ili nadogradjuje aplikaciju na tabletu (adb install -r: podaci ostaju).
-rem Upotreba: install-app.bat          (varijanta nobt, za tablete bez Bluetooth-a)
-rem           install-app.bat bt       (varijanta sa Bluetooth zvucnikom)
-rem APK se trazi pored skripte, u ..\APK\ ili u build\ folderu repoa. Tablet: USB ili Wi-Fi (connect-tablet-wifi.bat).
+rem Bento Hub 16 - installs or updates the app on the tablet (adb install -r keeps the app data).
+rem Looks for bento-hub-16.apk next to this script, in ..\builds\ and in the repository build\ folder.
+rem The tablet can be connected over USB or Wi-Fi (run connect-tablet-wifi.bat first).
 setlocal EnableExtensions EnableDelayedExpansion
-set "VAR=nobt"
-if /i "%~1"=="bt" set "VAR=bt"
+set "APKNAME=bento-hub-16.apk"
 set "APK="
-for %%D in ("%~dp0" "%~dp0..\APK\" "%~dp0..\..\build\") do if not defined APK if exist "%%~DBentoHub16-!VAR!.apk" set "APK=%%~DBentoHub16-!VAR!.apk"
+for %%G in ("%~dp0" "%~dp0..\builds\" "%~dp0..\..\build\") do if not defined APK if exist "%%~G%APKNAME%" set "APK=%%~G%APKNAME%"
 if not defined APK (
-  echo GRESKA: BentoHub16-!VAR!.apk nije pronadjen. Preuzmi ga sa GitHub Releases i stavi pored ove skripte.
+  echo ERROR: %APKNAME% not found. Download it from GitHub Releases and put it next to this script.
   goto :end
 )
-call "%~dp0_adb.bat"
+call "%~dp0find-adb.bat" quiet
 if not defined ADB (
-  echo GRESKA: adb nije pronadjen. Instaliraj Android platform-tools i dodaj ga u PATH.
+  echo ERROR: adb not found. Install Android SDK Platform-Tools and add its folder to PATH.
   goto :end
 )
 "%ADB%" start-server >nul 2>&1
@@ -28,16 +26,16 @@ if defined IP (
   set /p ST=<"%TEMP%\bento_state.txt"
   if /i "!ST!"=="device" set "SEL=-s !IP!:5555"
 )
-echo Instaliram !APK! ...
+echo Installing !APK! ...
 "%ADB%" !SEL! install -r "!APK!" > "%TEMP%\bento_install.txt" 2>&1
 findstr /c:"Success" "%TEMP%\bento_install.txt" >nul
 if errorlevel 1 (
   type "%TEMP%\bento_install.txt"
-  echo GRESKA: instalacija nije uspela. Proveri USB kabl ili pokreni connect-tablet-wifi.bat.
+  echo ERROR: installation failed. Check the USB cable or run connect-tablet-wifi.bat.
   goto :end
 )
 "%ADB%" !SEL! shell am start -n io.github.bentohub/.ui.MainActivity >nul 2>&1
-echo Gotovo: Bento Hub 16 (!VAR!) je instaliran i pokrenut.
+echo Done: Bento Hub 16 is installed and running.
 
 :end
 echo.

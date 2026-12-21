@@ -10,9 +10,9 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Zvuci budilnika bez interneta (v0.8.0): sirovi PCM petlje iz assets/alarm (generiše tools/gen_alarm_tones.py),
- * puštaju se kroz AudioTrack na STREAM_MUSIC (ista jačina kao klizač u aplikaciji i radio; v0.8.1 — na CMX
- * tabletu je jačina alarma sistema praktično nečujna). Jedna nit, blokovi od 1024 uzorka;
+ * Zvuci budilnika bez interneta (v0.8.0): sirovi PCM petlje iz assets/alarm (generiše scripts/tools/gen-alarm-tones.py),
+ * puštaju se kroz AudioTrack na STREAM_MUSIC (ista jačina kao klizač u aplikaciji i radio; v0.8.1 — na nekim
+ * Android 4.1 tabletima je jačina alarma sistema praktično nečujna). Jedna nit, blokovi od 1024 uzorka;
  * jačina se menja glatko (master → gain) da se čuje postepeno pojačavanje budilnika bez pucketanja.
  */
 public final class AlarmTone implements Runnable {

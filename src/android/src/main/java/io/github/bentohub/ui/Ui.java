@@ -16,7 +16,12 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** Dizajn jedinice: 1024x720 horizontalno, 720x1024 uspravno. Sve dimenzije idu kroz s(). */
+/**
+ * Dizajn jedinice: 1024x720 horizontalno, 720x1024 uspravno. Sve dimenzije idu kroz s().
+ * Faktor S (px po jedinici) je ograničen u dp: tablet 0,6–1,75 dp, telefon (najuža strana < 600 dp) ≥ 0,85 dp
+ * da tekst (najmanje 13 jedinica ≈ 11 dp) i ciljevi dodira (44 ≈ 37 dp) ostanu upotrebljivi; tada je ekran uži od
+ * dizajna, pa telefon dobija jednu kolonu (flip/flipCompact) i ekrane u ScrollView-u (MainActivity).
+ */
 public final class Ui {
     public static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
     public static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
@@ -25,6 +30,10 @@ public final class Ui {
     public static int screenW, screenH, densityDpi;
     public static float density = 1f;
     public static boolean portrait;
+    /** Telefon: najuža strana prozora < 600 dp (jedna kolona, skrolovanje, sažeta gornja traka i dok). */
+    public static boolean compact;
+    /** Granice faktora skale u dp po dizajn jedinici. */
+    private static final float SDP_MIN_TABLET = 0.6f, SDP_MIN_PHONE = 0.85f, SDP_MAX = 1.75f;
     public static Typeface LIGHT, REGULAR, MEDIUM, BOLD;
     /** Veliki brojevi (sat, temperatura, FOKUS): Inter Display = najbliže SF Pro Display. */
     public static Typeface DISPLAY;
@@ -33,7 +42,7 @@ public final class Ui {
     private Ui() { }
 
     /**
-     * Stvarni prostor aplikacije (meri ga koren UI-a). Uspravno ovaj tablet preko getSize() prijavljuje punu visinu,
+     * Stvarni prostor aplikacije (meri ga koren UI-a). Uspravno neki tableti preko getSize() prijavljuju punu visinu,
      * pa bi donja traka završila ispod sistemske trake. Vraća true ako se veličina promenila.
      */
     public static boolean setSize(int w, int h) {
@@ -41,7 +50,11 @@ public final class Ui {
         screenW = w;
         screenH = h;
         portrait = h > w;
-        S = portrait ? Math.min(w / 720f, h / 1024f) : Math.min(w / 1024f, h / 720f);
+        float d = density > 0f ? density : 1f;
+        compact = Math.min(w, h) / d < 600f;
+        float raw = portrait ? Math.min(w / 720f, h / 1024f) : Math.min(w / 1024f, h / 720f);
+        float lo = (compact ? SDP_MIN_PHONE : SDP_MIN_TABLET) * d, hi = SDP_MAX * d;
+        S = Math.max(lo, Math.min(hi, raw));
         return true;
     }
 
@@ -115,6 +128,17 @@ public final class Ui {
                 lp.leftMargin = 0;
             }
         }
+    }
+
+    /** Telefon uspravno: i redovi koji na tabletu ostaju u dve kolone postaju kolona. */
+    public static void flipCompact(LinearLayout l) {
+        if (compact) flip(l);
+    }
+
+    /** Fiksna širina (px) najviše do širine ekrana minus margine — za dugmad i kartice zadate u jedinicama. */
+    public static int fitW(int px) {
+        int max = screenW - 2 * s(SP_L);
+        return max > 0 ? Math.min(px, max) : px;
     }
 
     public static int s(float v) {

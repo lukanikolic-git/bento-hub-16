@@ -6,7 +6,7 @@ import android.content.Intent;
 
 /**
  * Rezervni put kada mreža blokira UDP broadcast: BentoBridge preko USB-a pošalje
- * adb shell am broadcast -a io.github.bentohub.SET_BRIDGE --es host 192.168.x.x --ei port 47017
+ * adb shell am broadcast -a io.github.bentohub.SET_BRIDGE --es host <ip-adresa-pc-a> --ei port 47017
  */
 public class BridgeConfigReceiver extends BroadcastReceiver {
     public static final String ACTION = "io.github.bentohub.SET_BRIDGE";
