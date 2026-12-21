@@ -137,6 +137,7 @@ Ključ `bento.jks` **nije u repou** — bez istog ključa `adb install -r` ne mo
 - [ ] Kasnije: Gmail app-lozinka (korisnik), debloat (samo uz potvrdu), RAM bridge-a ispod 20 MB
 
 ## Dnevnik promena
+- **docs** — Dodat [`docs/KAKO_JE_NAPRAVLJENO.md`](docs/KAKO_JE_NAPRAVLJENO.md): jezici, arhitektura, metode, build bez Gradle-a, testiranje, optimizacija.
 - **0.5.1** — Test v0.5.0 na uređaju: rotacija radi (uspravno i horizontalno), PSS 11,4 MB. Ispravke: uspravno se meri stvarni prostor aplikacije (donja traka više nije ispod sistemske), bez temperature u gornjoj traci uspravno, „dimljenije" staklo radi čitljivosti, uklonjene Radio S stanice (ne rade ni sa PC-a ni sa tableta) → 32 stanice; bridge vreme preko običnog HTTP-a bez `ssl` modula (~5 MB RAM-a manje).
 - **0.5.0** — Rustic Glass izgled (drvo 256×384 RGB_565 ≈ 196 KB, generisano jednom; staklene kartice gradijentom, kapsule), rotacija po senzoru (`screenOrientation="user"`, `Ui.flip()` pretvara dvokolonske ekrane u kolonu, UI se gradi ponovo bez restarta aktivnosti), 35 radio stanica sa rezervnim URL-ovima, timeout pripreme 15 s, mrtve stanice prigušene i preskočene, `Faza5_Test.bat` (radio na tabletu + uspravni snimci).
 - **0.4.0** — Faze 2–4: dual flavor nobt/bt, direktno vreme, 24 h graf, auto noć, TAB audio, Mini PC Deck, swipe zadaci/Gmail, FOKUS log, jutarnji brifing.
