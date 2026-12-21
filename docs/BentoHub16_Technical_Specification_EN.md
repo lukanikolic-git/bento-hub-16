@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | BH16-TS-001-EN |
 | Document version | 1.0 |
-| Software version | 0.5.1 (versionCode 9) |
+| Software version | 0.5.2 (versionCode 10) |
 | Date | 21 December 2026 |
 | Status | Current; v0.5.1 awaiting on-device confirmation |
 | Author | developer (developer): all code, build, tests and documentation |
@@ -333,6 +333,7 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.4.0 | nobt/bt, direct weather, 24 h chart, auto night, TAB audio, PC Deck, swipe, FOCUS log, briefing; test passed |
 | 0.5.0 | Rustic Glass, rotation, radio with fallback URLs; rotation confirmed |
 | 0.5.1 | Real height in portrait, smoked glass, 32 stations, bridge weather without `ssl` |
+| 0.5.2 | Top bar: battery level instead of temperature (temperature only as a ≥ 40 °C warning) |
 
 ## Appendix B: Document history
 

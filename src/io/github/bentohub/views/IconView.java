@@ -16,7 +16,7 @@ public class IconView extends View {
     public static final int WIFI = 1, BT = 2, THERMO = 3, PC = 4, MOON = 5, GEAR = 6, PLAY = 7, PAUSE = 8,
             PREV = 9, NEXT = 10, NOTE = 11, PLUS = 12, MAIL = 13, CHECK = 14, FOCUS = 15, SUN = 16, PARTLY = 17,
             SPEAKER = 18, CAL = 19, WAVE = 20, BACK = 21, WARN = 22, RESET = 23, HUB = 24, MUSIC = 25, MINUS = 26, MUTE = 27, ARROW = 28,
-            CLOUD = 29, RAIN = 30, SNOW = 31, FOG = 32, STORM = 33;
+            CLOUD = 29, RAIN = 30, SNOW = 31, FOG = 32, STORM = 33, BATTERY = 34;
 
     private static final float[] COS8 = new float[8];
     private static final float[] SIN8 = new float[8];
@@ -255,6 +255,11 @@ public class IconView extends View {
             case BACK:
                 if (type == CHECK) c.drawCircle(X(12), Y(12), 9 * k, st);
                 c.drawPath(path, st);
+                break;
+            case BATTERY: // level = 0..100 (procenat punjenja), < 0 = nepoznato
+                rrect(c, 2.5f, 7, 19.5f, 17, 2.2f, st);
+                rrect(c, 20.3f, 10, 22, 14, 0.8f, fl);
+                if (level > 0) rrect(c, 4.6f, 9.1f, 4.6f + 12.8f * Math.min(100, level) / 100f, 14.9f, 1, fl);
                 break;
             case THERMO:
                 rrect(c, 10, 2.5f, 14, 15, 2, st);

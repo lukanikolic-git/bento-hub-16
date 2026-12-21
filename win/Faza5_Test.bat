@@ -1,5 +1,5 @@
 @echo off
-rem Bento Hub 16 v0.5.1 - test: domaci radio (PC + tablet), rotacija (uspravno), Rustic Glass izgled. Oko 8 minuta.
+rem Bento Hub 16 v0.5.2 - test: domaci radio (PC + tablet), rotacija (uspravno), Rustic Glass izgled. Oko 8 minuta.
 rem Rezultati: folder out5. Na kraju vraca rotaciju tableta kako je bila.
 if /i not "%~1"=="run" (
   start "Bento Hub 16 - Faza 5 test" cmd /k ""%~f0" run"
@@ -19,7 +19,7 @@ set "ACT=io.github.bentohub/.ui.MainActivity"
 set "BR=%LOCALAPPDATA%\BentoBridge"
 echo [Faza5] %date% %time% > "%LOG%"
 echo.
-echo  Bento Hub 16 v0.5.1 - test (~8 min). Ne diraj tablet.
+echo  Bento Hub 16 v0.5.2 - test (~8 min). Ne diraj tablet.
 echo.
 
 echo [1/9] BentoBridge u stalnu lokaciju + autostart...

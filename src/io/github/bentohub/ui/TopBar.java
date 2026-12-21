@@ -67,11 +67,11 @@ public class TopBar extends LinearLayout {
 
         wifi = new Badge(c, IconView.WIFI, "Wi-Fi");
         bt = new Badge(c, IconView.BT, "BT");
-        temp = new Badge(c, IconView.THERMO, "--°C");
+        temp = new Badge(c, IconView.BATTERY, "--%");
         pc = new Badge(c, IconView.PC, PcBridge.label());
         addView(wifi, badgeLp());
         if (BuildConfig.HAS_BLUETOOTH) addView(bt, badgeLp());
-        if (!Ui.portrait) addView(temp, badgeLp()); // uspravno nema mesta; temperatura je u kartici vremena
+        addView(temp, badgeLp()); // baterija tableta (temperatura samo kao upozorenje ≥ 40 °C)
         addView(pc, badgeLp());
 
         IconView moon = circleButton(c, pal.night ? IconView.SUN : IconView.MOON, pal.night ? p.accent : p.textDim);
@@ -119,13 +119,20 @@ public class TopBar extends LinearLayout {
         pc.set(PcBridge.label(), col, false);
     }
 
+    /** Nivo baterije; puni se = akcent boja. Samo kad je tablet vruć (≥ 40 °C) prikazuje temperaturu, upozorenjem. */
     public void setBattery(BatteryMonitor b) {
-        if (Float.isNaN(b.tempC)) {
-            temp.set("--°C", p.textDim, false);
+        if (b.hot()) {
+            temp.icon.setType(IconView.THERMO);
+            temp.set(Math.round(b.tempC) + "°C", p.warn, true);
             return;
         }
-        String t = String.valueOf(Math.round(b.tempC * 10) / 10f) + "°C";
-        temp.set(t, b.hot() ? p.warn : p.textDim, b.hot());
+        temp.icon.setType(IconView.BATTERY);
+        temp.icon.setLevel(b.level);
+        if (b.level < 0) {
+            temp.set("--%", p.textDim, false);
+            return;
+        }
+        temp.set(b.level + "%", b.charging ? p.accent : (b.level <= 15 ? p.warn : p.textDim), false);
     }
 
     public void setConnectivity(ConnectivityMonitor m) {

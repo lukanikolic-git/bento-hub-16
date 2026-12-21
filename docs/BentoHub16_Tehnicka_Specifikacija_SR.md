@@ -4,7 +4,7 @@
 |---|---|
 | Oznaka dokumenta | BH16-TS-001-SR |
 | Verzija dokumenta | 1.0 |
-| Verzija softvera | 0.5.1 (versionCode 9) |
+| Verzija softvera | 0.5.2 (versionCode 10) |
 | Datum | 21. decembar 2026. |
 | Status | Važeći; v0.5.1 čeka potvrdu na uređaju |
 | korisnik | lukanikolic-git |
@@ -335,6 +335,7 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.4.0 | nobt/bt, direktno vreme, 24 h grafik, auto noć, TAB zvuk, PC Deck, swipe, FOKUS log, brifing; test prošao |
 | 0.5.0 | Rustic Glass, rotacija, radio sa rezervnim URL-ovima; rotacija potvrđena |
 | 0.5.1 | Stvarna visina uspravno, dimljeno staklo, 32 stanice, bridge vreme bez `ssl`-a |
+| 0.5.2 | Gornja traka: nivo baterije umesto temperature (temperatura samo kao upozorenje ≥ 40 °C) |
 
 ## Dodatak B: Istorija dokumenta
 
