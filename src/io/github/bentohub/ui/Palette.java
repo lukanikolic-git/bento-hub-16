@@ -1,21 +1,28 @@
 package io.github.bentohub.ui;
 
-/** Boje za dnevni (hladni, atmosferični) i noćni (topli, smireni) režim. */
+/**
+ * „Rustic Glass": orah sa sivim podtonom kao pozadina, kartice kao matirano staklo (macOS Tahoe / Liquid Glass
+ * inspiracija). Dan = topla zemljana paleta, noć = tamni orah + ćilibar.
+ */
 public final class Palette {
     public final boolean night;
     public final int text, textDim, textFaint;
     public final int accent, accent2, onAccent;
     public final int cardFill, cardStroke, inner, chip;
+    /** Staklo: gornji odsjaj, sredina, dno (vertikalni gradijent kartice). */
+    public final int glassTop, glassMid, glassBot;
+    /** Drvo: tamna žila, srednji ton, svetla žila, fuga između dasaka. */
+    public final int woodDark, woodMid, woodLight, woodSeam;
     public final int warn, ok;
 
-    // Ključni kadrovi gradijenta po satu (dnevni režim): vrh, dno, sjaj.
+    // Svetlo kroz prozor po satu (sjaj gore levo): jutro toplo, podne neutralno, veče ćilibar, noć skoro ništa.
     private static final int[] KH = {0, 5, 7, 10, 14, 18, 20, 24};
-    private static final int[] KT = {0xFF0A0F1E, 0xFF111434, 0xFF2A2142, 0xFF0F223A, 0xFF10263B, 0xFF2C1E3B, 0xFF141A34, 0xFF0A0F1E};
-    private static final int[] KB = {0xFF04060C, 0xFF070812, 0xFF0D0F20, 0xFF08111F, 0xFF091421, 0xFF0E0D1F, 0xFF070A16, 0xFF04060C};
-    private static final int[] KG = {0x381E2A5A, 0x40333A6A, 0x506A3A5A, 0x421E4A7A, 0x421E5A7A, 0x506A3A4A, 0x3C2A2A5A, 0x381E2A5A};
+    private static final int[] KG = {0x10A08A70, 0x18B09070, 0x38FFC890, 0x30F2E6D8, 0x2CEDE6DE, 0x3CFFB070, 0x20C08060, 0x10A08A70};
+    private static final int[] KV = {0xB0000000, 0xA8000000, 0x80000000, 0x70000000, 0x70000000, 0x88000000, 0xA0000000, 0xB0000000};
 
     private Palette(boolean night, int text, int textDim, int textFaint, int accent, int accent2, int onAccent,
-                    int cardFill, int cardStroke, int inner, int chip, int warn, int ok) {
+                    int cardFill, int cardStroke, int inner, int chip, int warn, int ok,
+                    int gTop, int gMid, int gBot, int wDark, int wMid, int wLight, int wSeam) {
         this.night = night;
         this.text = text;
         this.textDim = textDim;
@@ -29,39 +36,48 @@ public final class Palette {
         this.chip = chip;
         this.warn = warn;
         this.ok = ok;
+        glassTop = gTop;
+        glassMid = gMid;
+        glassBot = gBot;
+        woodDark = wDark;
+        woodMid = wMid;
+        woodLight = wLight;
+        woodSeam = wSeam;
     }
 
     public static Palette day() {
         return new Palette(false,
-                0xFFEEF2F8, 0xFF9AA6B8, 0xFF5F6B7D,
-                0xFF7CC4FF, 0xFFB69CFF, 0xFF08111E,
-                0x14FFFFFF, 0x22FFFFFF, 0x26000000, 0x10FFFFFF,
-                0xFFFF6B5E, 0xFF5BD6A0);
+                0xFFF4EEE7, 0xFFC4B8AB, 0xFF8F8478,
+                0xFFE2A26A, 0xFFA9B98F, 0xFF1E140C,
+                0x24EDE6DE, 0x38F6F0EA, 0x30140E0A, 0x1CEDE6DE,
+                0xFFEA7A63, 0xFFA6CC8C,
+                0x2AF2ECE6, 0x16E6DED6, 0x1EDCD2C8,
+                0xFF241D19, 0xFF4A3D33, 0xFF66574A, 0xFF120E0C);
     }
 
     public static Palette night() {
         return new Palette(true,
-                0xFFE6D5BE, 0xFF9C8A74, 0xFF62564A,
-                0xFFFFB067, 0xFFE58F6B, 0xFF1A0F06,
-                0x10FFE6CC, 0x1CFFD9B0, 0x2E000000, 0x0CFFE6CC,
-                0xFFFF7A5C, 0xFFC9B36A);
+                0xFFE8D2B4, 0xFFA48E74, 0xFF6A5B4B,
+                0xFFF0A659, 0xFFC98A5C, 0xFF1A0F06,
+                0x14FFE2C0, 0x26FFD8B0, 0x3A000000, 0x10FFE2C0,
+                0xFFFF7A5C, 0xFFC9B36A,
+                0x22FFE2C0, 0x0EFFE2C0, 0x14FFD8B0,
+                0xFF130F0D, 0xFF221B17, 0xFF2E2620, 0xFF090706);
     }
 
-    /** out[0]=vrh, out[1]=dno, out[2]=sjaj. */
+    /** out[0]=sjaj svetla (gore levo), out[1]=vinjeta (ivice). */
     public void background(int hour, int minute, int[] out) {
         if (night) {
-            out[0] = 0xFF150F0B;
-            out[1] = 0xFF060403;
-            out[2] = 0x3A60381A;
+            out[0] = 0x1C8A5A30;
+            out[1] = 0xC0000000;
             return;
         }
         float t = hour + minute / 60f;
         int i = 0;
         while (i < KH.length - 2 && t >= KH[i + 1]) i++;
         float f = (t - KH[i]) / (float) (KH[i + 1] - KH[i]);
-        out[0] = lerp(KT[i], KT[i + 1], f);
-        out[1] = lerp(KB[i], KB[i + 1], f);
-        out[2] = lerp(KG[i], KG[i + 1], f);
+        out[0] = lerp(KG[i], KG[i + 1], f);
+        out[1] = lerp(KV[i], KV[i + 1], f);
     }
 
     static int lerp(int a, int b, float f) {

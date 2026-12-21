@@ -196,6 +196,9 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         screens[AUDIO] = audio;
         screens[FOCUS] = focus;
         screens[SETTINGS] = settings;
+        Ui.flip(focus);
+        Ui.flip(notes);
+        Ui.flip(settings);
         for (View v : screens) content.addView(v, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
         briefing = new BriefingView(this, pal, new Runnable() {
             @Override
@@ -240,8 +243,21 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         show(current);
         onBattery(battery);
         onConnectivity(conn);
+        lastBridgeState = -1; // posle rotacije/noći ponovo napuni HUB, zadatke i belešku
         onBridge(PcBridge.status());
         onAudioDevice(btHook.connected(), false);
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration cfg) {
+        super.onConfigurationChanged(cfg);
+        boolean was = Ui.portrait;
+        int w = Ui.screenW;
+        Ui.init(this);
+        if (was != Ui.portrait || w != Ui.screenW) {
+            Log.i(TAG, "rotacija " + (Ui.portrait ? "uspravno " : "horizontalno ") + Ui.screenW + "x" + Ui.screenH);
+            buildUi();
+        }
     }
 
     public void show(int s) {

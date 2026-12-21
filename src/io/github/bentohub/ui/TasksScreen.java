@@ -60,6 +60,7 @@ public class TasksScreen extends FrameLayout {
         LinearLayout.LayoutParams rlp = Ui.lpw(0, Ui.MATCH, 1.1f);
         rlp.leftMargin = Ui.s(14);
         row.addView(right, rlp);
+        Ui.flip(row);
 
         undoBar = Ui.row(c);
         undoBar.setBackground(Ui.round(0xF0202833, Ui.alpha(p.accent, 0x60), 16));

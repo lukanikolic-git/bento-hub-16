@@ -16,7 +16,7 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** Dizajn jedinice: 1024x720 (landscape, sa sistemskom trakom). Sve dimenzije idu kroz s(). */
+/** Dizajn jedinice: 1024x720 horizontalno, 720x1024 uspravno. Sve dimenzije idu kroz s(). */
 public final class Ui {
     public static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
     public static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
@@ -24,6 +24,7 @@ public final class Ui {
     public static float S = 1f;
     public static int screenW, screenH, densityDpi;
     public static float density = 1f;
+    public static boolean portrait;
     public static Typeface LIGHT, REGULAR, MEDIUM, BOLD;
 
     private Ui() { }
@@ -31,12 +32,13 @@ public final class Ui {
     public static void init(Activity a) {
         Point p = new Point();
         a.getWindowManager().getDefaultDisplay().getSize(p);
-        screenW = Math.max(p.x, p.y);
-        screenH = Math.min(p.x, p.y);
+        screenW = p.x;
+        screenH = p.y;
+        portrait = p.y > p.x;
         DisplayMetrics dm = a.getResources().getDisplayMetrics();
         density = dm.density;
         densityDpi = dm.densityDpi;
-        S = Math.min(screenW / 1024f, screenH / 720f);
+        S = portrait ? Math.min(screenW / 720f, screenH / 1024f) : Math.min(screenW / 1024f, screenH / 720f);
         if (LIGHT == null) {
             LIGHT = load(a, "Manrope-Light.ttf", "sans-serif-light");
             REGULAR = load(a, "Manrope-Regular.ttf", "sans-serif");
@@ -50,6 +52,27 @@ public final class Ui {
             return Typeface.createFromAsset(c.getAssets(), "fonts/" + file);
         } catch (RuntimeException e) {
             return Typeface.create(fallback, Typeface.NORMAL);
+        }
+    }
+
+    /**
+     * Uspravno: dvokolonski red postaje kolona. Deca sa težinom (širina 0) dobijaju punu širinu i visinu po
+     * težini; levi razmak postaje gornji. Horizontalno ne radi ništa (nula troška).
+     */
+    public static void flip(LinearLayout l) {
+        if (!portrait) return;
+        l.setOrientation(LinearLayout.VERTICAL);
+        for (int i = 0; i < l.getChildCount(); i++) {
+            ViewGroup.LayoutParams g = l.getChildAt(i).getLayoutParams();
+            if (!(g instanceof LinearLayout.LayoutParams)) continue;
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) g;
+            if (lp.width != 0) continue;
+            lp.width = MATCH;
+            lp.height = 0;
+            if (lp.leftMargin > 0) {
+                lp.topMargin = lp.leftMargin;
+                lp.leftMargin = 0;
+            }
         }
     }
 
@@ -102,8 +125,14 @@ public final class Ui {
         return g;
     }
 
+    /** Matirano staklo: vertikalni gradijent (svetliji gornji odsjaj), svetla ivica, veliki radijus (Tahoe). */
     public static GradientDrawable card(Palette p) {
-        return round(p.cardFill, p.cardStroke, 18);
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{p.glassTop, p.glassMid, p.glassBot});
+        g.setShape(GradientDrawable.RECTANGLE);
+        g.setCornerRadius(s(24));
+        g.setStroke(stroke(), p.cardStroke);
+        return g;
     }
 
     /** Pritisnuto stanje bez RippleDrawable-a (API 16). */
@@ -114,8 +143,9 @@ public final class Ui {
         return sl;
     }
 
+    /** Dugmad su kapsule (Liquid Glass): radijus veći od pola visine, Skia ga sama ograniči. */
     public static Drawable pill(int fill, int pressedFill, int strokeColor, float radius) {
-        return pressable(round(fill, strokeColor, radius), round(pressedFill, strokeColor, radius));
+        return pressable(round(fill, strokeColor, 100), round(pressedFill, strokeColor, 100));
     }
 
     public static LinearLayout row(Context c) {

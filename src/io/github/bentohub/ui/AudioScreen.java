@@ -203,6 +203,7 @@ public class AudioScreen extends LinearLayout {
         LayoutParams rclp = Ui.lpw(0, Ui.MATCH, 1.4f);
         rclp.leftMargin = Ui.s(14);
         pcRow.addView(rcol, rclp);
+        Ui.flip(pcRow);
         pcView = pcRow;
         body.addView(pcRow, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
 
@@ -295,6 +296,7 @@ public class AudioScreen extends LinearLayout {
         LayoutParams trlp = Ui.lpw(0, Ui.MATCH, 1.4f);
         trlp.leftMargin = Ui.s(14);
         tabRow.addView(tr, trlp);
+        Ui.flip(tabRow);
         tabView = tabRow;
         body.addView(tabRow, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
 
@@ -609,7 +611,9 @@ public class AudioScreen extends LinearLayout {
             List<TabAudio.Station> st = tab.stations();
             for (int i = 0; i < st.size(); i++) {
                 final int k = i;
-                TextView r = listRow(c, st.get(i).name, st.get(i).genre);
+                TabAudio.Station si = st.get(i);
+                TextView r = listRow(c, si.name, si.dead ? "trenutno ne radi" : si.genre);
+                if (si.dead) r.setAlpha(0.45f);
                 r.setOnClickListener(new OnClickListener() {
                     @Override
                     public void onClick(View v) {

@@ -58,7 +58,7 @@ echo SEL=!SEL! >> "%LOG%"
 echo [3/8] Radio stanice (test sa PC-a)...
 echo STEP 3 >> "%LOG%"
 for /f "usebackq tokens=1,2 delims=|" %%A in ("%~dp0radio_kandidati.txt") do (
-  curl -s -m 6 -A "stagefright/1.2 (Linux;Android 4.1.1)" -o NUL -w "%%{http_code} %%{content_type}" "%%B" > "%OUT%\r.tmp" 2>nul
+  curl -s -m 3 --http0.9 -A "stagefright/1.2 (Linux;Android 4.1.1)" -o NUL -w "%%{http_code} %%{content_type}" "%%B" > "%OUT%\r.tmp" 2>nul
   set "R="
   set /p R=<"%OUT%\r.tmp"
   echo %%A = !R! = %%B>> "%OUT%\radio_test.txt"

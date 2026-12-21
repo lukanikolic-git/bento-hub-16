@@ -6,12 +6,18 @@ FOKUS tajmer, a tablet je i daljinski za muziku na PC-u (Spotify, YouTube, lokal
 > Ciljni uređaj: **CMX Aquila 080-0508**, Android 4.1.1 (API 16), 1024×768, 512 MB RAM, **bez Bluetooth-a**.
 > Ceo projekat (kod, build, testovi na uređaju) radi developer; korisnik ne piše kod.
 
-![status](https://img.shields.io/badge/faza%201-zavr%C5%A1ena-brightgreen) ![v040](https://img.shields.io/badge/v0.4.0-RC%20%C2%B7%20test%20na%20ure%C4%91aju-orange) ![api](https://img.shields.io/badge/minSdk-16-blue) ![ram](https://img.shields.io/badge/RAM-~9.8%20MB%20PSS-brightgreen)
+![status](https://img.shields.io/badge/faza%201-zavr%C5%A1ena-brightgreen) ![v050](https://img.shields.io/badge/v0.5.0-Rustic%20Glass%20%C2%B7%20test%20na%20ure%C4%91aju-orange) ![api](https://img.shields.io/badge/minSdk-16-blue) ![ram](https://img.shields.io/badge/RAM-~11.5%20MB%20PSS-brightgreen)
 
 ---
 
 ## Šta radi
 
+> **v0.5.0:** izgled **„Rustic Glass"** (daske oraha sa sivim podtonom generisane kodom + kartice kao matirano staklo,
+> dugmad kapsule — inspiracija macOS Tahoe / Liquid Glass, bez skupog zamućenja), **rotacija** (horizontalno i uspravno,
+> bez restartovanja ekrana), **35 radio stanica** (domaće prve: Banker, Karolina, TDI, Naxi + 15 Naxi kanala, Play, Hit FM,
+> Radio S, Lola, JAT, Cool, Nostalgija, Super FM, Studio B, Nisville) sa rezervnim URL-ovima i automatskim preskakanjem
+> stanica koje ne rade.
+>
 > **v0.4.0 (RC):** dve varijante (`nobt` za CMX Aquila, `bt` za tablete sa Bluetooth-om), ZADACI tab (swipe zadaci + Gmail sa „Poništi“),
 > TAB audio (lokalna muzika, HTTP radio, ambijent Kiša/Braon šum/Vetar, sleep tajmer) koji radi i bez PC-a, PC muzika preko MCI-ja,
 > YouTube pretraga, Mini PC Deck (zaključaj/ekran/sleep/mute + CPU/RAM), 24 h graf vremena sa savetom, direktno vreme kad PC nije tu > 30 min,
@@ -97,7 +103,8 @@ i vraća u `/api/status`). Jačina zvuka ide direktno preko Core Audio interfejs
 | SoC | Amlogic Meson6, 2× Cortex-A9, Mali-400 |
 | RAM sistema | 428 MB (heap limit po aplikaciji 48 MB) |
 | Ekran za aplikaciju | 1024×720 @ 160 dpi (sistemska traka 48 px) |
-| **Bento Hub PSS** | **~9,8 MB** sa aktivnom PC vezom (Java heap ~7 MB) |
+| **Bento Hub PSS** | **~11,5 MB** (v0.4.0, svi ekrani + radio + ambijent; Java heap ~7 MB) |
+| BentoBridge (Windows) | 18,6 MB na startu, ~24 MB privatno u radu (cilj ≤ 20, max 50) |
 | Pokretanje | ~1,2 s |
 | Bluetooth | **nema** (`pm list features`) → zvuk ide sa PC-a |
 | Veza sa PC-om | tablet sam nađe BentoBridge za ~10 s (UDP), status svake 2 s |
@@ -125,11 +132,13 @@ Ključ `bento.jks` **nije u repou** — bez istog ključa `adb install -r` ne mo
 
 ## Plan
 - [x] Faza 1 — UI, sistemske funkcije, PC audio daljinski — **proverena na uređaju** ([izveštaj](docs/IZVESTAJ.md))
-- [ ] Faza 2 — live vreme, autostart bridge-a, Obsidian (beleška, brze beleške, zadaci, „Sledeće:“), Gmail *(test na uređaju)*
-- [ ] Kasnije (nije odobreno): auto noćni režim po senzoru svetla, ADB preko Wi-Fi-ja, debloat tableta
-- [ ] Faza 3 — PC Bridge: Obsidian dnevna beleška, mejlovi i zadaci
+- [x] Faze 2–4 (v0.4.0) — vreme, autostart, Obsidian, Gmail, TAB audio, noćni režim, swipe kartice, FOKUS — **test prošao na uređaju**
+- [ ] v0.5.0 — domaći radio, rotacija, Rustic Glass izgled *(test na uređaju: `win/Faza5_Test.bat`)*
+- [ ] Kasnije: Gmail app-lozinka (korisnik), debloat (samo uz potvrdu), RAM bridge-a ispod 20 MB
 
 ## Dnevnik promena
+- **0.5.0** — Rustic Glass izgled (drvo 256×384 RGB_565 ≈ 196 KB, generisano jednom; staklene kartice gradijentom, kapsule), rotacija po senzoru (`screenOrientation="user"`, `Ui.flip()` pretvara dvokolonske ekrane u kolonu, UI se gradi ponovo bez restarta aktivnosti), 35 radio stanica sa rezervnim URL-ovima, timeout pripreme 15 s, mrtve stanice prigušene i preskočene, `Faza5_Test.bat` (radio na tabletu + uspravni snimci).
+- **0.4.0** — Faze 2–4: dual flavor nobt/bt, direktno vreme, 24 h graf, auto noć, TAB audio, Mini PC Deck, swipe zadaci/Gmail, FOKUS log, jutarnji brifing.
 - **0.3.0** — Faza 2: live vreme za Beograd (preko PC-a), Obsidian dnevna beleška + brze beleške u `inbox/`, zadaci i „Sledeće:“ iz vault-a, Gmail (IMAP), BELEŠKE tab, nove ikonice za vreme (kiša, sneg, magla, oluja, mesec), autostart BentoBridge-a, merenje RAM-a bridge-a, jedna instanca.
 - **0.2.1** — Potvrđeno na uređaju: tablet nalazi PC i prikazuje „Sada svira“ (Chrome/YouTube). Naslov pesme u 2 reda, brže ponovno povezivanje (5 s). Dodat `docs/IZVESTAJ.md`.
 - **0.2.0** — Tablet nema Bluetooth → AUDIO tab i donja traka postaju daljinski za PC; dodat BentoBridge (Python).

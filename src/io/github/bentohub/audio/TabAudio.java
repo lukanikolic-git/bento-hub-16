@@ -38,11 +38,15 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
     }
 
     public static final class Station {
-        public final String name, url, genre;
+        public final String name, genre;
+        final String[] urls;
+        int alt;
+        /** true kad nijedan URL ne radi u ovoj sesiji (lista ga prikazuje prigušeno, next() ga preskače). */
+        public boolean dead;
 
-        Station(String n, String u, String g) {
+        Station(String n, String[] u, String g) {
             name = n;
-            url = u;
+            urls = u;
             genre = g;
         }
     }
@@ -169,13 +173,19 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
             JSONArray a = new JSONArray(new String(b, 0, Math.max(r, 0), "UTF-8"));
             for (int i = 0; i < a.length(); i++) {
                 JSONObject o = a.getJSONObject(i);
-                stations.add(new Station(o.getString("name"), o.getString("url"), o.optString("genre", "")));
+                JSONArray ua = o.optJSONArray("urls");
+                String[] u;
+                if (ua != null) {
+                    u = new String[ua.length()];
+                    for (int j = 0; j < u.length; j++) u[j] = ua.getString(j);
+                } else u = new String[]{o.getString("url")};
+                stations.add(new Station(o.getString("name"), u, o.optString("genre", "")));
             }
         } catch (Exception e) {
             Log.w(TAG, "radio.json: " + e);
         }
         String cu = sp.getString("radio_custom", null);
-        if (cu != null && cu.startsWith("http")) stations.add(new Station("Moj stream", cu, "custom"));
+        if (cu != null && cu.startsWith("http")) stations.add(new Station("Moj stream", new String[]{cu}, "custom"));
     }
 
     public void setCustomStream(String url) {
@@ -207,9 +217,30 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
 
     public void playRadio(int i) {
         if (i < 0 || i >= stations.size()) return;
+        Station st = stations.get(i);
+        if (st.dead) {
+            st.dead = false;
+            st.alt = 0;
+        }
         radioIdx = i;
         src = SRC_RADIO;
-        start(stations.get(i).url);
+        start(st.urls[st.alt]);
+    }
+
+    private final Runnable prepTimeout = new Runnable() {
+        @Override
+        public void run() {
+            if (preparing && mp != null) onError(mp, -110, 0);
+        }
+    };
+
+    private int nextAlive(int from, int dir) {
+        int n = stations.size();
+        for (int k = 1; k <= n; k++) {
+            int j = ((from + dir * k) % n + n) % n;
+            if (!stations.get(j).dead) return j;
+        }
+        return Math.max(0, from);
     }
 
     private void start(String dataSource) {
@@ -224,6 +255,8 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
             mp.setDataSource(dataSource);
             preparing = true;
             mp.prepareAsync();
+            h.removeCallbacks(prepTimeout);
+            h.postDelayed(prepTimeout, 15000);
             acquire();
             Log.i(TAG, "tab play src=" + src + " " + (src == SRC_RADIO ? stations.get(radioIdx).name : tracks.get(idx).getName()));
         } catch (Exception e) {
@@ -237,6 +270,8 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
     @Override
     public void onPrepared(MediaPlayer m) {
         preparing = false;
+        h.removeCallbacks(prepTimeout);
+        if (src == SRC_RADIO && radioIdx >= 0) Log.i(TAG, "radio ok " + stations.get(radioIdx).name + " alt=" + stations.get(radioIdx).alt);
         m.setVolume(fade, fade);
         m.start();
         playing = true;
@@ -257,7 +292,20 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
     @Override
     public boolean onError(MediaPlayer m, int what, int extra) {
         Log.w(TAG, "MediaPlayer greška " + what + "/" + extra);
-        error = src == SRC_RADIO ? "Stream nije dostupan" : "Fajl se ne može pustiti";
+        h.removeCallbacks(prepTimeout);
+        if (src == SRC_RADIO && radioIdx >= 0) {
+            Station st = stations.get(radioIdx);
+            if (st.alt + 1 < st.urls.length) {
+                st.alt++;
+                Log.i(TAG, "radio rezervni URL " + st.name + " alt=" + st.alt);
+                start(st.urls[st.alt]);
+                return true;
+            }
+            st.dead = true;
+            st.alt = 0;
+            Log.w(TAG, "radio dead " + st.name);
+        }
+        error = src == SRC_RADIO ? "Stanica trenutno ne radi" : "Fajl se ne može pustiti";
         playing = preparing = false;
         release();
         notifyL();
@@ -285,12 +333,12 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
     }
 
     public void next() {
-        if (src == SRC_RADIO) playRadio((radioIdx + 1) % Math.max(1, stations.size()));
+        if (src == SRC_RADIO) playRadio(nextAlive(radioIdx, 1));
         else if (!tracks.isEmpty()) playLocal(shuffle ? rnd.nextInt(tracks.size()) : idx + 1);
     }
 
     public void prev() {
-        if (src == SRC_RADIO) playRadio((radioIdx - 1 + stations.size()) % Math.max(1, stations.size()));
+        if (src == SRC_RADIO) playRadio(nextAlive(radioIdx, -1));
         else if (!tracks.isEmpty()) {
             if (mp != null && playing && mp.getCurrentPosition() > 4000) mp.seekTo(0);
             else playLocal(idx - 1);
