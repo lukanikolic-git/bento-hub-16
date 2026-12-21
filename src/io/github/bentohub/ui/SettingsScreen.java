@@ -94,6 +94,7 @@ public class SettingsScreen extends LinearLayout {
         nr.addView(nightMode, Ui.lp(Ui.WRAP, Ui.s(40)));
         left.addView(nr, Ui.lpw(Ui.MATCH, 0, 1f));
 
+        addSaver(c, left, prefs);
         addAlarm(c, left);
         addToggle(c, left, prefs, l, Prefs.PIXEL_SHIFT, "Pixel-shift", "Pomera sadržaj 1–2 px svaka 3 minuta");
         addToggle(c, left, prefs, l, Prefs.AUTO_RETURN, "Auto-povratak u HUB", "Posle 90 s neaktivnosti (ne tokom FOKUS-a)");
@@ -224,20 +225,7 @@ public class SettingsScreen extends LinearLayout {
                 ((MainActivity) getContext()).onAppearanceChanged();
             }
         });
-        r2.addView(font, Ui.lpw(0, Ui.s(40), 1.25f));
-        String ss = prefs.screensaver();
-        final String nss = "night".equals(ss) ? "always" : ("always".equals(ss) ? "off" : "night");
-        final TextView saver = chip(c, "Čuvar: " + ("always".equals(ss) ? "Uvek" : ("off".equals(ss) ? "Isključen" : "Noću")));
-        saver.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                prefs.setString(Prefs.SCREENSAVER, nss);
-                ((MainActivity) getContext()).onAppearanceChanged();
-            }
-        });
-        LinearLayout.LayoutParams lp2 = Ui.lpw(0, Ui.s(40), 1f);
-        lp2.leftMargin = Ui.s(10);
-        r2.addView(saver, lp2);
+        r2.addView(font, Ui.lpw(0, Ui.s(40), 1f));
         parent.addView(r2, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(14)));
     }
 
@@ -246,6 +234,41 @@ public class SettingsScreen extends LinearLayout {
         t.setGravity(Gravity.CENTER);
         t.setBackground(Ui.pill(p.chip, Ui.alpha(p.accent, 0x40), p.cardStroke, 20));
         return t;
+    }
+
+    /** Čuvar ekrana: posle 90 s bez dodira veliki sat u stilu teme; Noću (po zalasku sunca) / Uvek / Isključen. */
+    private void addSaver(final Context c, LinearLayout parent, final Prefs prefs) {
+        parent.addView(Ui.divider(c, p.cardStroke), Ui.lp(Ui.MATCH, Ui.stroke()));
+        LinearLayout r = Ui.row(c);
+        LinearLayout t = Ui.col(c);
+        t.addView(Ui.text(c, "Čuvar ekrana", 17, p.text, Ui.MEDIUM));
+        t.addView(Ui.text(c, "Posle 90 s bez dodira: sat preko teme; dodir ga gasi", 13, p.textDim, Ui.REGULAR),
+                Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(5), 0, 0));
+        r.addView(t, Ui.lpw(0, Ui.WRAP, 1f));
+        TextView show = chip(c, "Pokaži");
+        show.setPadding(Ui.s(14), 0, Ui.s(14), 0);
+        show.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ((MainActivity) getContext()).showScreensaverNow();
+            }
+        });
+        r.addView(show, Ui.lp(Ui.WRAP, Ui.s(38)));
+        String ss = prefs.screensaver();
+        final String nss = "night".equals(ss) ? "always" : ("always".equals(ss) ? "off" : "night");
+        TextView mode = Ui.text(c, "always".equals(ss) ? "Uvek" : ("off".equals(ss) ? "Isključen" : "Noću"), 14, p.accent, Ui.BOLD);
+        mode.setGravity(Gravity.CENTER);
+        mode.setPadding(Ui.s(14), 0, Ui.s(14), 0);
+        mode.setBackground(Ui.pill(Ui.alpha(p.accent, 0x1A), Ui.alpha(p.accent, 0x45), Ui.alpha(p.accent, 0x60), 14));
+        mode.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                prefs.setString(Prefs.SCREENSAVER, nss);
+                ((MainActivity) getContext()).onAppearanceChanged();
+            }
+        });
+        r.addView(mode, Ui.lpm(Ui.WRAP, Ui.s(38), Ui.s(10), 0, 0, 0));
+        parent.addView(r, Ui.lpw(Ui.MATCH, 0, 1f));
     }
 
     /** Budilnik: vreme (−/+ 15 min), izvor (tap: kiša → stanice), radni dani, uključen/isključen. */

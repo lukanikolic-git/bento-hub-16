@@ -174,11 +174,34 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         return Palette.select(prefs.theme(), prefs.appearance(), n, prefs.amberClock(), hour);
     }
 
+    /** Iz Podešavanja: odmah prikaži čuvar ekrana (dodir ga gasi). */
+    public void showScreensaverNow() {
+        show(HUB);
+        showNightClock();
+    }
+
+    /** Noć po suncu iz prognoze (keš); bez prognoze 21:00–07:00. */
+    private boolean isNightTime() {
+        java.util.Calendar c = TimeFmt.now();
+        int now = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
+        int rise = 7 * 60, set = 21 * 60;
+        io.github.bentohub.weather.Forecast f = io.github.bentohub.weather.WeatherStore.current();
+        if (f != null && f.sunrise != null && f.sunrise.length() >= 5 && f.sunset != null && f.sunset.length() >= 5) {
+            try {
+                rise = Integer.parseInt(f.sunrise.substring(0, 2)) * 60 + Integer.parseInt(f.sunrise.substring(3, 5));
+                set = Integer.parseInt(f.sunset.substring(0, 2)) * 60 + Integer.parseInt(f.sunset.substring(3, 5)) + 30;
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return now >= set || now < rise;
+    }
+
     /** Ćilibar na crnom (spavaća soba) noću; inače čuvar ekrana u stilu teme. */
     private boolean amberSaver() {
         if ("night".equals(previewMode)) return true;
         if (previewMode != null) return false;
-        return pal != null && pal.night && (!pal.liquid || prefs.amberClock());
+        // noću (ručni/auto noćni režim ili po zalasku sunca) u spavaćoj sobi: ćilibar, bez plave i bele svetlosti
+        return pal != null && (pal.night || isNightTime()) && (!pal.liquid || prefs.amberClock());
     }
 
     /** Tema ili izgled su promenjeni u Podešavanjima: nova paleta, isti podaci. */
@@ -273,15 +296,9 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         shell.addView(audioBar, Ui.lpm(Ui.MATCH, Ui.s(72), Ui.s(16), 0, Ui.s(16), Ui.s(14)));
         root.addView(shell, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
 
-        nightClock = new NightClockView(this, pal, amberSaver());
-        nightClock.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                hideNightClock(true);
-            }
-        });
+        uiRoot = root;
+        makeNightClock();
         nightClock.setVisibility(clockShown ? View.VISIBLE : View.GONE);
-        root.addView(nightClock, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
         setContentView(root);
 
         shifter.attach(shell);
@@ -591,8 +608,27 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
 
     // ---------------------------------------------------------------- noć
 
+    private FrameLayout uiRoot;
+
+    /** Čuvar ekrana se pravi ponovo kad se promeni stil (ćilibar noću / tema danju); deli bitmap-e pozadine. */
+    private void makeNightClock() {
+        boolean amber = amberSaver();
+        if (nightClock != null && nightClock.getParent() == uiRoot && nightClock.isAmber() == amber) return;
+        if (nightClock != null && nightClock.getParent() == uiRoot) uiRoot.removeView(nightClock);
+        nightClock = new NightClockView(this, pal, amber);
+        nightClock.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                hideNightClock(true);
+            }
+        });
+        nightClock.setVisibility(View.GONE);
+        uiRoot.addView(nightClock, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
+    }
+
     private void showNightClock() {
         if (clockShown) return;
+        makeNightClock();
         clockShown = true;
         nightClock.update();
         nightClock.setAlpha(0f);
@@ -851,7 +887,8 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         Log.i(TAG, "idle 90s -> HUB");
         if (current != HUB) show(HUB);
         String ss = prefs.screensaver();
-        boolean isNight = (night.mode() != NightController.MANUAL && night.isNight()) || prefs.night();
+        // tablet nema senzor svetla: „Noću" = posle zalaska / pre izlaska sunca (ili ručni noćni režim)
+        boolean isNight = isNightTime() || prefs.night() || (night.mode() != NightController.MANUAL && night.isNight());
         if ("always".equals(ss) || ("night".equals(ss) && isNight)) showNightClock();
     }
 }

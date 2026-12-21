@@ -27,6 +27,14 @@ public class TopBar extends LinearLayout {
     }
 
     private static final String[] TABS = {"HUB", "ZADACI", "BELEŠKE", "AUDIO", "FOKUS"};
+    /** Liquid: nazivi kao na iPadOS-u (veliko samo prvo slovo) + ikonica i boja po tabu, kao Apple aplikacije. */
+    private static final String[] TABS_LQ = {"Hub", "Zadaci", "Beleške", "Audio", "Fokus"};
+    private static final int[] TAB_ICONS = {IconView.HUB, IconView.CHECK, IconView.NOTE, IconView.MUSIC, IconView.FOCUS};
+    // plava (Hub), narandžasta (Podsetnici), žuta (Beleške), roze (Muzika), indigo (Fokus)
+    private static final int[] TAB_LIGHT = {0xFF007AFF, 0xFFE07800, 0xFFB78A00, 0xFFE8264D, 0xFF5856D6};
+    private static final int[] TAB_DARK = {0xFF0A84FF, 0xFFFF9F0A, 0xFFFFD60A, 0xFFFF375F, 0xFF7D7AFF};
+    private final IconView[] tabIcons = new IconView[TABS.length];
+    private final View[] tabViews = new View[TABS.length];
 
     private final Palette p;
     private final TextView[] tabs = new TextView[TABS.length];
@@ -56,20 +64,38 @@ public class TopBar extends LinearLayout {
         group.setBackground(Ui.round(p.chip, p.liquid ? 0 : p.cardStroke, 22));
         group.setPadding(Ui.s(4), Ui.s(4), Ui.s(4), Ui.s(4));
         for (int i = 0; i < TABS.length; i++) {
-            TextView t = Ui.text(c, TABS[i], 13.5f, p.textDim, Ui.BOLD);
-            t.setGravity(Gravity.CENTER);
-            int hp = Ui.s(Ui.portrait ? 9 : 14);
-            t.setPadding(hp, Ui.s(9), hp, Ui.s(9));
             final int idx = i;
-            t.setOnClickListener(new OnClickListener() {
+            OnClickListener click = new OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     l.onTab(idx);
                 }
-            });
-            tabs[i] = t;
-            if (p.liquid) Ui.pressFx(t);
-            group.addView(t);
+            };
+            if (p.liquid) {
+                // ikonica u boji taba + naziv; uspravno neaktivni tabovi pokazuju samo ikonicu (kao kompaktni iPadOS)
+                LinearLayout tv = Ui.row(c);
+                tv.setGravity(Gravity.CENTER);
+                tv.setPadding(Ui.s(12), Ui.s(8), Ui.s(13), Ui.s(8));
+                IconView ic = new IconView(c, TAB_ICONS[i], tabColor(i));
+                tv.addView(ic, Ui.lp(Ui.s(18), Ui.s(18)));
+                TextView t = Ui.text(c, TABS_LQ[i], 14, p.lq.inkInactive, Ui.MEDIUM);
+                tv.addView(t, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(6), 0, 0, 0));
+                tv.setOnClickListener(click);
+                Ui.pressFx(tv);
+                tabs[i] = t;
+                tabIcons[i] = ic;
+                tabViews[i] = tv;
+                group.addView(tv);
+            } else {
+                TextView t = Ui.text(c, TABS[i], 13.5f, p.textDim, Ui.BOLD);
+                t.setGravity(Gravity.CENTER);
+                int hp = Ui.s(Ui.portrait ? 9 : 14);
+                t.setPadding(hp, Ui.s(9), hp, Ui.s(9));
+                t.setOnClickListener(click);
+                tabs[i] = t;
+                tabViews[i] = t;
+                group.addView(t);
+            }
         }
         addView(group);
 
@@ -120,14 +146,17 @@ public class TopBar extends LinearLayout {
         for (int i = 0; i < tabs.length; i++) {
             boolean a = i == screen;
             if (p.liquid) {
-                // tamno mastilo na beloj „kapi", svetlo na staklu
-                tabs[i].setTextColor(a ? p.lq.inkActive : p.lq.inkInactive);
+                // aktivni: naziv i ikonica u boji taba na „kapi"; neaktivni: prigušena ikonica u boji + sivo mastilo
+                int col = tabColor(i);
+                tabs[i].setTextColor(a ? (p.lq.mode == Palette.MODE_DARK ? 0xFFFFFFFF : col) : p.lq.inkInactive);
+                tabIcons[i].setColor(a ? col : Ui.alpha(col, 0xB8));
+                if (Ui.portrait) tabs[i].setVisibility(a ? VISIBLE : GONE);
             } else {
                 tabs[i].setBackground(a ? Ui.round(Ui.alpha(p.accent, 0x30), Ui.alpha(p.accent, 0x50), 18) : null);
                 tabs[i].setTextColor(a ? p.text : p.textDim);
             }
         }
-        if (p.liquid) group.moveTo(screen >= 0 && screen < tabs.length ? screen : -1);
+        if (p.liquid) group.moveTo(screen >= 0 && screen < tabs.length ? screen : -1, screen >= 0 && screen < tabs.length ? tabColor(screen) : 0);
         gear.setColor(screen == MainActivity.SETTINGS ? p.accent : p.textDim);
     }
 
@@ -165,6 +194,19 @@ public class TopBar extends LinearLayout {
 
     private TabGroup group;
 
+    private int tabColor(int i) {
+        if (p.lq.mode == Palette.MODE_AMBER) return p.accent;
+        return (p.lq.mode == Palette.MODE_DARK ? TAB_DARK : TAB_LIGHT)[i];
+    }
+
+    /** Linearno mešanje dve ARGB boje (bez alokacija). */
+    private static int mix(int a, int b, float f) {
+        int aa = a >>> 24, ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+        int ba = b >>> 24, br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+        return ((int) (aa + (ba - aa) * f) << 24) | ((int) (ar + (br - ar) * f) << 16)
+                | ((int) (ag + (bg - ag) * f) << 8) | (int) (ab + (bb - ab) * f);
+    }
+
     /**
      * Grupa tabova sa „tečnom kapi" (Liquid): bela kapsula iza aktivnog taba, ivice se kreću odvojeno
      * (vodeća usporava, zadnja kasni uz blag overshoot) ~240 ms. Bez canvas.scale i bez novih shadera.
@@ -199,8 +241,13 @@ public class TopBar extends LinearLayout {
             }
         }
 
-        void moveTo(int idx) {
+        void moveTo(int idx, int color) {
             target = idx;
+            if (idx >= 0 && p.liquid) {
+                // svetlo: bela kap sa daškom boje taba; tamno: obojeno staklo (boja taba ~25 %)
+                pill.setColor(p.lq.mode == Palette.MODE_DARK ? (color & 0x00FFFFFF) | 0x47000000
+                        : (p.lq.mode == Palette.MODE_AMBER ? p.lq.pill : mix(0xFFFFFFFF, color | 0xFF000000, 0.10f)));
+            }
             if (idx < 0 || getWidth() == 0) {
                 invalidate();
                 return;

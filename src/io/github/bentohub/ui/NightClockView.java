@@ -30,6 +30,10 @@ public class NightClockView extends FrameLayout {
     private final boolean amber;
     private BackgroundView bg;
 
+    public boolean isAmber() {
+        return amber;
+    }
+
     public NightClockView(Context c, Palette p, boolean amber) {
         super(c);
         this.amber = amber;

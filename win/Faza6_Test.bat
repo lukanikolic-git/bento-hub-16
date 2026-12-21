@@ -1,5 +1,5 @@
 @echo off
-rem Bento Hub 16 v0.6.1 - BRZ vizuelni test Liquid Glass (Light + Dark + Night Amber + Rustic), oko 2-3 minuta.
+rem Bento Hub 16 v0.6.2 - BRZ vizuelni test Liquid Glass (Light + Dark + Night Amber + Rustic), oko 2-3 minuta.
 rem Ne dira BentoBridge i ne testira radio. Ne upisuje nista u podesavanja aplikacije (preview_mode).
 rem Na kraju vraca rotaciju tableta kako je bila. Rezultati: folder out6.
 if /i not "%~1"=="run" (
@@ -17,10 +17,10 @@ set "PKG=io.github.bentohub"
 set "ACT=io.github.bentohub/.ui.MainActivity"
 echo [Faza6] %date% %time% > "%LOG%"
 echo.
-echo  Bento Hub 16 v0.6.1 - Liquid Glass test (~4 min). Ne diraj tablet.
+echo  Bento Hub 16 v0.6.2 - Liquid Glass test (~4 min). Ne diraj tablet.
 echo.
 
-echo [1/7] adb + Wi-Fi ADB...
+echo [1/7] adb + Wi-Fi ADB (ako Wi-Fi pukne, ukljuci USB kabl)...
 echo STEP 1 >> "%LOG%"
 call "%~dp0_adb.bat"
 if not defined ADB (

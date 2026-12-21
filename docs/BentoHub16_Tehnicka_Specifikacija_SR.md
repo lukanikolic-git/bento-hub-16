@@ -4,7 +4,7 @@
 |---|---|
 | Oznaka dokumenta | BH16-TS-001-SR |
 | Verzija dokumenta | 1.3 |
-| Verzija softvera | 0.6.1 (versionCode 14) |
+| Verzija softvera | 0.6.2 (versionCode 15) |
 | Datum | 21. decembar 2026. |
 | Status | Važeći; v0.5.1 čeka potvrdu na uređaju |
 | korisnik | lukanikolic-git |
@@ -357,6 +357,7 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.5.4 | Plejer na posebnoj niti (Amlogic AmSuperPlayer blokira), ikonice donje trake i FOKUS uspravno |
 | 0.6.0 | Liquid Glass: Light + Dark + Night Amber, Rustic ostaje; frost `BitmapShader`, „kap" tab, Control Center klizači, Tema/Izgled |
 | 0.6.1 | Apple boje, fontovi Inter / Manrope / JetBrains Mono NFM, čuvar ekrana u stilu teme |
+| 0.6.2 | Tabovi sa ikonicama i Apple bojama, obojena „kap", čuvar ekrana u Podešavanjima, noć po zalasku sunca (nema senzora svetla) |
 
 ## Dodatak B: Istorija dokumenta
 

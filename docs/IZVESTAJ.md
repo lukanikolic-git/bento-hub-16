@@ -1,6 +1,6 @@
 # Bento Hub 16: izveštaj o stanju
 
-*Stanje: 21. decembar 2026. · verzija **v0.6.1** · repo: https://github.com/lukanikolic-git/bento-hub-16*
+*Stanje: 21. decembar 2026. · verzija **v0.6.2** · repo: https://github.com/lukanikolic-git/bento-hub-16*
 *Tehnički detalji: [specifikacija (srpski)](BentoHub16_Tehnicka_Specifikacija_SR.md) · [English](BentoHub16_Technical_Specification_EN.md)*
 
 ## 1. Rezime
@@ -12,7 +12,8 @@
 | v0.5.3: budilnik, dnevna beleška jednim dodirom, Google Kalendar, rokovi, FOKUS nedelja | ✅ test prošao (kalendar čeka tvoj ICS link) |
 | **v0.5.4**: plejer na posebnoj niti, ikonice i FOKUS uspravno | 🟡 ide u sledeći test zajedno sa v0.6.0 |
 | Faza 6 (v0.6.0): Liquid Glass (Light + Dark + Night Amber, Rustic ostaje) | ✅ test prošao (0 rušenja, 13,6 MB PSS) |
-| **v0.6.1**: Apple boje, Inter / Manrope / JetBrains Mono NFM, čuvar ekrana u stilu teme | 🟡 čeka `Faza6_Test.bat` |
+| v0.6.1: Apple boje, Inter / Manrope / JetBrains Mono NFM, čuvar ekrana u stilu teme | ✅ test prošao (14,2 MB PSS; Wi-Fi ADB pukao usred testa) |
+| **v0.6.2**: tabovi sa ikonicama i bojama, čuvar ekrana u Podešavanjima, noć po zalasku sunca | 🟡 čeka `Faza6_Test.bat` |
 
 ## 2. Izmereno (v0.5.2, tablet CMX Aquila)
 | Stavka | Vrednost |
@@ -54,8 +55,8 @@
 
 ## 6. Čuvar ekrana (screensaver): kako radi
 1. Kad tablet 90 s niko ne dira, aplikacija se sama vrati na HUB.
-2. Ako je u Podešavanjima „Čuvar: Noću" (podrazumevano) i noć je (senzor svetla, zalazak ili ručni noćni režim), preko ekrana se pali veliki sat. „Uvek" ga pali i danju, „Isključen" nikad.
-3. Noću je sat ćilibarni na crnom (ekran 8 % svetline, bez plave i bele svetlosti). Danju je u stilu teme: Liquid fluid pozadina + staklena kapsula sa vremenom i „Sledeće", Rustic drvo; svetlina 35 %.
+2. Podešavanja → **Čuvar ekrana** (levo, ispod Noćnog režima): tap na „Noću" menja Noću → Uvek → Isključen; „Pokaži" ga odmah prikazuje. „Noću" = posle zalaska / pre izlaska sunca (iz prognoze; bez nje 21–07) ili kad je ručni noćni režim uključen. Tablet **nema senzor svetla**, pa „Auto: svetlo" ne postoji; za automatsku noćnu temu izaberi Noćni režim → „Auto: zalazak".
+3. Noću je sat uvek ćilibarni na crnom (ekran 8 % svetline, bez plave i bele svetlosti). Danju je u stilu teme: Liquid fluid pozadina + staklena kapsula sa vremenom i „Sledeće", Rustic drvo; svetlina 35 %.
 4. Sadržaj se pomera par piksela svakog minuta (zaštita ekrana). Dodir bilo gde ga gasi.
 
 ## 7. Bezbednost

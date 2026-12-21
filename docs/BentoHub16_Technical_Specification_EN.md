@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | BH16-TS-001-EN |
 | Document version | 1.3 |
-| Software version | 0.6.1 (versionCode 14) |
+| Software version | 0.6.2 (versionCode 15) |
 | Date | 21 December 2026 |
 | Status | Current; v0.5.1 awaiting on-device confirmation |
 | Author | developer (developer): all code, build, tests and documentation |
@@ -355,6 +355,7 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.5.4 | Player on a worker thread (Amlogic AmSuperPlayer blocks), bottom-bar icons and FOCUS in portrait |
 | 0.6.0 | Liquid Glass: Light + Dark + Night Amber, Rustic kept; frost `BitmapShader`, droplet tab, Control Center sliders, Theme/Appearance |
 | 0.6.1 | Apple colours, fonts Inter / Manrope / JetBrains Mono NFM, theme-matched screensaver |
+| 0.6.2 | Tabs with icons and Apple colours, tinted droplet, screensaver row in Settings, night by sunset (no light sensor) |
 
 ## Appendix B: Document history
 
