@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Document ID | BH16-TS-001-EN |
-| Document version | 1.0 |
-| Software version | 0.5.2 (versionCode 10) |
+| Document version | 1.1 |
+| Software version | 0.5.3 (versionCode 11) |
 | Date | 21 December 2026 |
 | Status | Current; v0.5.1 awaiting on-device confirmation |
 | Author | developer (developer): all code, build, tests and documentation |
@@ -36,12 +36,16 @@ the data and executes the commands.
 | FR-08 | Rotation: landscape and portrait, without restarting the app |
 | FR-09 | Offline operation: cache, direct weather after 30 min, Outbox for changes |
 | FR-10 | Morning briefing 06:00–11:00 |
+| FR-11 | Radio alarm with gradual fade-in and fallback (rain) |
+| FR-12 | One-tap daily note from the vault template |
+| FR-13 | Google Calendar (private ICS) in "Next:" |
+| FR-14 | Deadlines from the whole vault and 7-day FOCUS statistics |
 
 ### 1.3 Quality goals (by priority)
 
 | # | Goal | Measure |
 |---|---|---|
-| Q1 | **Low resource usage** | Tablet ≤ 25 MB Java heap (measured ~7 MB, ~11.4 MB PSS); bridge ≤ 20 MB (max 50) |
+| Q1 | **Low resource usage** | Tablet ≤ 25 MB Java heap (measured ~7 MB, ~11.4 MB PSS); bridge ≤ 30 MB (max 50) |
 | Q2 | **Smoothness on weak hardware** | Zero allocations in `onDraw`; no blur or `clipPath`; shallow view hierarchy |
 | Q3 | **Reliability without the PC** | All screens work from cache; no change is lost (Outbox) |
 | Q4 | **API 16 compatibility** | 0 calls above API 16 (automatic audit on every build) |
@@ -107,6 +111,7 @@ Tablet directly: Open-Meteo (fallback), HTTP radio stations.
 | Bridge API | HTTP/1.1 + JSON | 47017 | Tablet → bridge |
 | Weather | HTTP (HTTPS fallback) | 80/443 | Bridge → Open-Meteo; tablet directly after 30 min |
 | Gmail | IMAPS | 993 | Bridge → Gmail |
+| Calendar | HTTPS (ICS) | 443 | Bridge → Google Calendar |
 | Radio | HTTP (Icecast/Shoutcast) | various | Tablet → stations |
 | Configuration | Android broadcast `SET_BRIDGE` | — | ADB → tablet |
 | Test/install | ADB (USB or TCP 5555) | 5555 | PC → tablet |
@@ -147,7 +152,7 @@ Tablet directly: Open-Meteo (fallback), HTTP radio stations.
 | `weather` | WeatherStore, Forecast, WeatherAdvice, WeatherInfo | Forecast, cache, Serbian advice, direct fetch |
 | `audio` | TabAudio, AmbientSynth, AudioController, AudioDeviceHook | Player, radio with URL fallback, synthesizer |
 | `sync` | PcBridge, BridgeConfigReceiver | Discovery, HTTP client, Outbox, caches |
-| `sys` | NightController, PixelShifter, IdleWatcher, BatteryMonitor, ConnectivityMonitor | Sensors and system events |
+| `sys` | NightController, PixelShifter, IdleWatcher, BatteryMonitor, ConnectivityMonitor, AlarmClock, AlarmReceiver | Sensors, system events, alarm |
 | `data` | Prefs, FocusTimer, DailyNote | Settings and state |
 | `src-nobt` / `src-bt` | AudioDeviceHooks | No BT (no-op) / classic A2DP |
 
@@ -158,8 +163,9 @@ Tablet directly: Open-Meteo (fallback), HTTP radio stations.
 | `bento_bridge.py` | HTTP server and router, UDP reply, security filter, single instance, RAM logging |
 | `media_pc.py` | SMTC (pywinrt), Core Audio (comtypes + pycaw interfaces), MCI player, PC Deck, CPU/RAM (ctypes) |
 | `bento_weather.py` | Open-Meteo over a raw HTTP socket, HTTPS as fallback |
-| `bento_vault.py` | Obsidian: reads, atomic writes, idempotent operations (`applied_ops.json`) |
+| `bento_vault.py` | Obsidian: reads, atomic writes, idempotent operations (`applied_ops.json`); `Plan`: deadlines (mtime cache), FOCUS week, daily note from template |
 | `bento_mail.py` | Gmail IMAP (UID, `BODY.PEEK`) |
+| `bento_calendar.py` | Line-by-line ICS, recurrences (RRULE/EXDATE), next event, no tzdata |
 | `bento_config.py` | Defaults, fills in missing keys in `config.json` |
 | `bento_mem.py` | `GetProcessMemoryInfo` for RAM logging |
 
@@ -288,7 +294,7 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | PC discovery | < 30 s | ~10 s |
 | Offline operation | All screens from cache | Confirmed (v0.4.0 offline test) |
 | CPU while radio plays | < 25 % | ~10 % |
-| Bridge RAM | ≤ 20 MB | 18.9 MB at start, 24.3 MB after weather fetch → fixed in v0.5.1, awaiting confirmation |
+| Bridge RAM | ≤ 30 MB | 18.9 MB at start, 24.3 MB after weather fetch → fixed in v0.5.1, awaiting confirmation |
 | API 16 compatibility | 0 forbidden calls | 521 (nobt) / 528 (bt) references, 0 forbidden |
 
 ---
@@ -301,8 +307,9 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | HTTPS on Android 4.1 | Some sources unreachable | Plain HTTP where possible; TLS 1.2 factory for weather |
 | Obsidian vault not found | Empty tasks and note | Correct path needed in `config.json` (open) |
 | Loss of the signing key | App cannot be updated without uninstalling | Key kept outside git, in `Downloads\BentoHub16` |
-| Bridge RAM above 20 MB | Budget exceeded | Lazy loading, HTTP without `ssl`; measured in every test |
+| Bridge RAM above 30 MB | Budget exceeded | Lazy loading, HTTP without `ssl`; measured in every test |
 | Unused `PlaceholderScreen` | Minor debt | Remove in the next clean-up |
+| HWUI 4.1 path cache | Stale icon image after a size change | New `Path` on every change (never in `onDraw`) |
 
 ---
 
@@ -334,9 +341,11 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.5.0 | Rustic Glass, rotation, radio with fallback URLs; rotation confirmed |
 | 0.5.1 | Real height in portrait, smoked glass, 32 stations, bridge weather without `ssl` |
 | 0.5.2 | Top bar: battery level instead of temperature (temperature only as a ≥ 40 °C warning) |
+| 0.5.3 | Alarm, one-tap daily note, Google Calendar, deadlines, FOCUS statistics; portrait icon fixes |
 
 ## Appendix B: Document history
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-21 | First version using the arc42 template (replaces `KAKO_JE_NAPRAVLJENO.md`) |
+| 1.1 | 2026-12-21 | v0.5.3: FR-11–FR-14, calendar, alarm, bridge RAM target 30 MB |

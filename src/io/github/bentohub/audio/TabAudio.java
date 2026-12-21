@@ -304,6 +304,14 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
             st.dead = true;
             st.alt = 0;
             Log.w(TAG, "radio dead " + st.name);
+            if (alarm) { // budilnik ne sme da ćuti: rezerva je kiša
+                Log.i(TAG, "budilnik: stanica ne radi, palim kišu");
+                playing = preparing = false;
+                release();
+                src = SRC_NONE;
+                setAmbient(0.6f, 0.15f, 0f);
+                return true;
+            }
         }
         error = src == SRC_RADIO ? "Stanica trenutno ne radi" : "Fajl se ne može pustiti";
         playing = preparing = false;
@@ -321,6 +329,7 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
         }
         if (preparing) return;
         if (playing) {
+            stopAlarm();
             mp.pause();
             playing = false;
             releaseLocks();
@@ -362,6 +371,7 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
     }
 
     public void stopAll() {
+        stopAlarm();
         release();
         src = SRC_NONE;
         ambient.stop();
@@ -404,6 +414,63 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
         if (!ambient.audible()) setAmbient(0.6f, 0f, 0f);
         else ambient.start();
         notifyL();
+    }
+
+    // ------------------------------------------------------------ budilnik
+    private boolean alarm;
+    private long alarmStart;
+    private static final long ALARM_RAMP_MS = 120000, ALARM_MAX_MS = 60 * 60000L;
+
+    /** Postepeno pojačavanje 8 % → 100 % za 2 min (jedan Runnable na 3 s, bez alokacija). */
+    private final Runnable alarmTick = new Runnable() {
+        @Override
+        public void run() {
+            if (!alarm) return;
+            long t = System.currentTimeMillis() - alarmStart;
+            if (t >= ALARM_MAX_MS) {
+                Log.i(TAG, "budilnik: automatski stop posle 60 min");
+                stopAlarm();
+                stopAll();
+                ambientOff();
+                return;
+            }
+            float f = Math.min(1f, 0.08f + 0.92f * t / ALARM_RAMP_MS);
+            setFade(f);
+            h.postDelayed(this, f < 1f ? 3000 : 60000);
+        }
+    };
+
+    /** station ≥ 0 = radio stanica, -1 = kiša (ambijent). Jačina sistema se podiže na bar 60 %. */
+    public void startAlarm(int station, boolean raiseVolume) {
+        stopAll();
+        ambient.stop();
+        if (raiseVolume) try {
+            android.media.AudioManager am = (android.media.AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+            int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
+            int want = (int) Math.ceil(max * 0.6f);
+            if (am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) < want)
+                am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, want, 0);
+        } catch (Exception ignored) {
+        }
+        alarm = true;
+        alarmStart = System.currentTimeMillis();
+        setFade(0.08f);
+        if (station >= 0 && station < stations.size()) playRadio(station);
+        else setAmbient(0.6f, 0.15f, 0f);
+        h.removeCallbacks(alarmTick);
+        h.post(alarmTick);
+        Log.i(TAG, "budilnik: start " + (station >= 0 && station < stations.size() ? stations.get(station).name : "kiša"));
+    }
+
+    public void stopAlarm() {
+        if (!alarm) return;
+        alarm = false;
+        h.removeCallbacks(alarmTick);
+        setFade(1f);
+    }
+
+    public boolean alarmActive() {
+        return alarm;
     }
 
     // ------------------------------------------------------------ sleep tajmer

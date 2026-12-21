@@ -132,6 +132,7 @@ public class TasksScreen extends FrameLayout {
     private void renderTasks(boolean online) {
         Context c = getContext();
         taskList.removeAllViews();
+        renderDeadlines(c);
         JSONObject snoozed = prefsObj("task_snooze");
         long now = System.currentTimeMillis();
         int shown = 0;
@@ -155,6 +156,45 @@ public class TasksScreen extends FrameLayout {
         taskHead.setText("Zadaci · " + shown + (online ? "" : " (keš)"));
         if (shown == 0) empty(taskList, tasks.length() == 0 ? (online ? "Nema otvorenih zadataka u daily/ i inbox/."
                 : "Zadaci stižu sa PC-a (Obsidian).") : "Sve je odloženo ili urađeno.");
+    }
+
+    /** Rokovi iz celog vault-a (zadaci sa datumom: 📅 / due:: / rok:). Samo prikaz; štiklira se na PC-u. */
+    private void renderDeadlines(Context c) {
+        PcBridge.Hub h = PcBridge.hub();
+        if (h == null || h.dlDate.length == 0) return;
+        TextView t = Ui.text(c, "ROKOVI", 11, p.textFaint, Ui.BOLD);
+        taskList.addView(t, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(4), 0, 0, Ui.s(6)));
+        java.util.Calendar now = TimeFmt.now();
+        for (int i = 0; i < h.dlDate.length && i < 5; i++) {
+            int d = daysUntil(h.dlDate[i], now);
+            String when = d == Integer.MIN_VALUE ? h.dlDate[i] : d < 0 ? "kasni " + (-d) + " d" : d == 0 ? "danas"
+                    : d == 1 ? "sutra" : "za " + d + " d";
+            LinearLayout r = Ui.row(c);
+            r.setBackground(Ui.round(p.inner, p.cardStroke, 12));
+            r.setPadding(Ui.s(14), 0, Ui.s(14), 0);
+            TextView w = Ui.text(c, when, 13, d <= 0 && d != Integer.MIN_VALUE ? p.warn : (d <= 2 ? p.accent : p.textDim), Ui.BOLD);
+            r.addView(w, Ui.lp(Ui.s(78), Ui.WRAP));
+            r.addView(Ui.text(c, h.dlText[i], 15, p.text, Ui.MEDIUM), Ui.lpw(0, Ui.WRAP, 1f));
+            taskList.addView(r, Ui.lpm(Ui.MATCH, Ui.s(44), 0, 0, 0, Ui.s(6)));
+        }
+        TextView t2 = Ui.text(c, "DANAS", 11, p.textFaint, Ui.BOLD);
+        taskList.addView(t2, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(4), Ui.s(8), 0, Ui.s(6)));
+    }
+
+    /** Broj dana od danas do "YYYY-MM-DD" (negativno = prošlo), MIN_VALUE ako datum nije ispravan. */
+    private static int daysUntil(String iso, java.util.Calendar now) {
+        try {
+            java.util.Calendar d = (java.util.Calendar) now.clone();
+            d.set(Integer.parseInt(iso.substring(0, 4)), Integer.parseInt(iso.substring(5, 7)) - 1,
+                    Integer.parseInt(iso.substring(8, 10)), 12, 0, 0);
+            java.util.Calendar n = (java.util.Calendar) now.clone();
+            n.set(java.util.Calendar.HOUR_OF_DAY, 12);
+            n.set(java.util.Calendar.MINUTE, 0);
+            n.set(java.util.Calendar.SECOND, 0);
+            return Math.round((d.getTimeInMillis() - n.getTimeInMillis()) / 86400000f);
+        } catch (Exception e) {
+            return Integer.MIN_VALUE;
+        }
     }
 
     private void renderMail(boolean online) {
@@ -202,8 +242,7 @@ public class TasksScreen extends FrameLayout {
     private View rowFront(Context c, String title, String sub, String snippet) {
         LinearLayout f = Ui.col(c);
         f.setGravity(Gravity.CENTER_VERTICAL);
-        f.setBackground(Ui.round(0xFF1A2130, p.cardStroke, 12));
-        if (p.night) f.setBackground(Ui.round(0xFF1C1611, p.cardStroke, 12));
+        f.setBackground(Ui.round(p.inner, p.cardStroke, 12));
         f.setPadding(Ui.s(14), 0, Ui.s(14), 0);
         f.addView(Ui.text(c, title, 15.5f, p.text, Ui.MEDIUM));
         if (sub != null && sub.length() > 0) f.addView(Ui.text(c, sub, 13, p.textDim, Ui.REGULAR), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(4), 0, 0));

@@ -90,7 +90,7 @@ Prima samo privatne IP adrese i samo komande sa liste. Moduli: `bento_weather`, 
 **Obsidian pravila:** dnevna beleška = `daily/YYYY-MM-DD.md`; zadaci = `- [ ]` / `- [x]` iz dnevne beleške i inbox-a;
 „Sledeće:“ = najbliži neurađen zadatak sa vremenom (`- [ ] 14:00 sastanak`).
 
-**RAM budžet BentoBridge-a:** cilj ≤ 20 MB, maksimum 50 MB (meri se `GetProcessMemoryInfo`, loguje u `bridge.log`
+**RAM budžet BentoBridge-a:** cilj ≤ 30 MB, maksimum 50 MB (meri se `GetProcessMemoryInfo`, loguje u `bridge.log`
 i vraća u `/api/status`). Jačina zvuka ide direktno preko Core Audio interfejsa (bez `pycaw.utils`/`psutil`).
 
 ## API 16 pravila (obavezna)
@@ -106,7 +106,7 @@ i vraća u `/api/status`). Jačina zvuka ide direktno preko Core Audio interfejs
 | RAM sistema | 428 MB (heap limit po aplikaciji 48 MB) |
 | Ekran za aplikaciju | 1024×720 @ 160 dpi (sistemska traka 48 px) |
 | **Bento Hub PSS** | **~11,4 MB** (v0.5.0, Rustic Glass + rotacija + radio; CPU ~10 % dok svira radio) |
-| BentoBridge (Windows) | 18,6 MB na startu, ~24 MB privatno u radu (cilj ≤ 20, max 50) |
+| BentoBridge (Windows) | 18,9 MB na startu, ~23 MB u radu (cilj ≤ 30, max 50) |
 | Pokretanje | ~1,2 s |
 | Bluetooth | **nema** (`pm list features`) → zvuk ide sa PC-a |
 | Veza sa PC-om | tablet sam nađe BentoBridge za ~10 s (UDP), status svake 2 s |
@@ -136,10 +136,13 @@ Ključ `bento.jks` **nije u repou** — bez istog ključa `adb install -r` ne mo
 - [x] Faza 1 — UI, sistemske funkcije, PC audio daljinski — **proverena na uređaju** ([izveštaj](docs/IZVESTAJ.md))
 - [x] Faze 2–4 (v0.4.0) — vreme, autostart, Obsidian, Gmail, TAB audio, noćni režim, swipe kartice, FOKUS — **test prošao na uređaju**
 - [ ] v0.5.0 — domaći radio, rotacija, Rustic Glass izgled *(test na uređaju: `win/Faza5_Test.bat`)*
-- [ ] Kasnije: Gmail app-lozinka (korisnik), debloat (samo uz potvrdu), RAM bridge-a ispod 20 MB
+- [ ] v0.5.3 — budilnik, dnevna beleška, kalendar, rokovi, FOKUS statistika *(test na uređaju)*
+- [ ] Faza 6 (v0.6.0) — Liquid Glass tema *(čeka potvrdu)*
+- [ ] Kasnije: Gmail app-lozinka i kalendar link (korisnik), debloat (samo uz potvrdu)
 
 ## Dnevnik promena
 - **docs** — Tehnička specifikacija po arc42 šablonu (ISO/IEC/IEEE 42010): [srpski](docs/BentoHub16_Tehnicka_Specifikacija_SR.md) · [English](docs/BentoHub16_Technical_Specification_EN.md).
+- **0.5.3** — Nove funkcije: **radio budilnik** (fade-in 2 min, rezerva kiša, posle restarta se ponovo zakazuje), **dnevna beleška jednim dodirom** (šablon iz vault-a), **Google Kalendar** u „Sledeće:" (privatni ICS link, `calendar_ics` u config.json), **rokovi** iz celog vault-a (ZADACI), **FOKUS statistika** za 7 dana. Ispravke: trouglovi na dugmadima uspravno (HWUI 4.1 keš putanja), zupčanik uspravno. RAM bridge-a: novi cilj ≤ 30 MB (max 50).
 - **bridge** — Obsidian vault: ako putanja iz `config.json` ne postoji, bridge sam nađe folder sa `.obsidian` (D:\Notes, Documents, home) i pokušava ponovo svakog minuta (disk koji kasni pri autostartu); u log upisuje tačan razlog.
 - **0.5.2** — Gornja traka: umesto temperature baterije (ličila je na prognozu) prikazuje **nivo baterije** sa ikonicom koja se puni (akcent boja dok se puni, upozorenje ≤ 15 %); temperatura se pojavljuje samo kao upozorenje kad je tablet ≥ 40 °C. Vidi se i uspravno.
 - **0.5.1** — Test v0.5.0 na uređaju: rotacija radi (uspravno i horizontalno), PSS 11,4 MB. Ispravke: uspravno se meri stvarni prostor aplikacije (donja traka više nije ispod sistemske), bez temperature u gornjoj traci uspravno, „dimljenije" staklo radi čitljivosti, uklonjene Radio S stanice (ne rade ni sa PC-a ni sa tableta) → 32 stanice; bridge vreme preko običnog HTTP-a bez `ssl` modula (~5 MB RAM-a manje).

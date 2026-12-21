@@ -12,5 +12,8 @@
   "gmail": {
     "user": "",
     "app_password": ""
-  }
+  },
+  "calendar_ics": "",
+  "music_dir": "%USERPROFILE%\\Music",
+  "gmail_allow_mark_read": false
 }

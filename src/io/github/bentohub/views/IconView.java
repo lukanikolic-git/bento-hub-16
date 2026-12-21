@@ -33,8 +33,10 @@ public class IconView extends View {
 
     private final Paint st = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fl = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path path = new Path();
-    private final Path path2 = new Path();
+    // Nisu final: HWUI 4.1 PathCache ne primeti izmenu iste putanje (reset + nova geometrija) i crta staru
+    // teksturu. Zato rebuild() pravi nove objekte (samo pri promeni veličine/tipa, nikad u onDraw).
+    private Path path = new Path();
+    private Path path2 = new Path();
     private final RectF rf = new RectF();
     private int type;
     private int baseAlpha = 255;
@@ -94,8 +96,8 @@ public class IconView extends View {
     }
 
     private void rebuild() {
-        path.reset();
-        path2.reset();
+        path = new Path();
+        path2 = new Path();
         switch (type) {
             case BT:
                 path.moveTo(X(7), Y(7));

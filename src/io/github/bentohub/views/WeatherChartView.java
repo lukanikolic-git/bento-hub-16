@@ -22,8 +22,9 @@ public class WeatherChartView extends View {
     private final Paint bar = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mark = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path curve = new Path();
-    private final Path area = new Path();
+    // Nove putanje pri svakoj izmeni podataka/veličine (HWUI 4.1 PathCache greška); nikad u onDraw.
+    private Path curve = new Path();
+    private Path area = new Path();
     private final float[] px = new float[24], py = new float[24], barTop = new float[24];
     private final String[] detail = new String[24];
     private final String[] tick = new String[24];
@@ -73,8 +74,8 @@ public class WeatherChartView extends View {
     }
 
     private void rebuild() {
-        curve.reset();
-        area.reset();
+        curve = new Path();
+        area = new Path();
         int w = getWidth(), h = getHeight();
         if (n < 2 || w == 0) return;
         pad = text.getTextSize() * 0.4f;

@@ -16,6 +16,7 @@ import io.github.bentohub.BuildConfig;
 import io.github.bentohub.audio.TabAudio;
 import io.github.bentohub.data.Prefs;
 import io.github.bentohub.sync.PcBridge;
+import io.github.bentohub.sys.AlarmClock;
 import io.github.bentohub.sys.BatteryMonitor;
 import io.github.bentohub.sys.ConnectivityMonitor;
 import io.github.bentohub.sys.NightController;
@@ -93,6 +94,7 @@ public class SettingsScreen extends LinearLayout {
         nr.addView(nightMode, Ui.lp(Ui.WRAP, Ui.s(40)));
         left.addView(nr, Ui.lpw(Ui.MATCH, 0, 1f));
 
+        addAlarm(c, left);
         addToggle(c, left, prefs, l, Prefs.PIXEL_SHIFT, "Pixel-shift", "Pomera sadržaj 1–2 px svaka 3 minuta");
         addToggle(c, left, prefs, l, Prefs.AUTO_RETURN, "Auto-povratak u HUB", "Posle 90 s neaktivnosti (ne tokom FOKUS-a)");
         addToggle(c, left, prefs, l, Prefs.KEEP_ON, "Ekran uvek uključen", "FLAG_KEEP_SCREEN_ON dok je aplikacija otvorena");
@@ -177,6 +179,76 @@ public class SettingsScreen extends LinearLayout {
             imm.hideSoftInputFromWindow(radioUrl.getWindowToken(), 0);
             imm.hideSoftInputFromWindow(musicDir.getWindowToken(), 0);
         }
+    }
+
+    /** Budilnik: vreme (−/+ 15 min), izvor (tap: kiša → stanice), radni dani, uključen/isključen. */
+    private void addAlarm(final Context c, LinearLayout parent) {
+        final android.content.SharedPreferences sp = AlarmClock.sp(c);
+        parent.addView(Ui.divider(c, p.cardStroke), Ui.lp(Ui.MATCH, Ui.stroke()));
+        LinearLayout r = Ui.row(c);
+        LinearLayout t = Ui.col(c);
+        t.addView(Ui.text(c, "Budilnik", 17, p.text, Ui.MEDIUM));
+        final TextView sub = Ui.text(c, "", 13, p.accent2, Ui.MEDIUM);
+        sub.setPadding(0, Ui.s(5), Ui.s(8), Ui.s(5));
+        t.addView(sub);
+        r.addView(t, Ui.lpw(0, Ui.WRAP, 1f));
+        final TextView time = Ui.text(c, AlarmClock.label(c), 20, p.text, Ui.MEDIUM);
+        final Runnable refresh = new Runnable() {
+            @Override
+            public void run() {
+                int src = AlarmClock.source(c);
+                java.util.List<TabAudio.Station> st = TabAudio.get(c).stations();
+                String name = src >= 0 && src < st.size() ? st.get(src).name : "Kiša";
+                sub.setText(name + " · " + (AlarmClock.weekdays(c) ? "pon–pet" : "svaki dan") + "  (tapni)");
+                time.setText(AlarmClock.label(c));
+                AlarmClock.schedule(c);
+            }
+        };
+        sub.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // izvor: kiša (-1) → stanice redom; posle poslednje stanice menja pon–pet / svaki dan
+                int n = TabAudio.get(c).stations().size();
+                int src = AlarmClock.source(c) + 1;
+                android.content.SharedPreferences.Editor e = sp.edit();
+                if (src >= n) {
+                    src = -1;
+                    e.putBoolean(AlarmClock.K_WD, !AlarmClock.weekdays(c));
+                }
+                e.putInt(AlarmClock.K_SRC, src).apply();
+                refresh.run();
+            }
+        });
+        for (int k = 0; k < 2; k++) {
+            final int d = k == 0 ? -15 : 15;
+            TextView b = Ui.text(c, k == 0 ? "–" : "+", 20, p.text, Ui.MEDIUM);
+            b.setGravity(Gravity.CENTER);
+            b.setBackground(Ui.pill(p.chip, Ui.alpha(p.text, 0x30), p.cardStroke, 14));
+            b.setOnClickListener(new OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    int m = ((AlarmClock.minute(c) + d) % 1440 + 1440) % 1440;
+                    sp.edit().putInt(AlarmClock.K_MIN, m).apply();
+                    refresh.run();
+                }
+            });
+            if (k == 1) {
+                time.setGravity(Gravity.CENTER);
+                r.addView(time, Ui.lp(Ui.s(70), Ui.WRAP));
+            }
+            r.addView(b, Ui.lp(Ui.s(38), Ui.s(34)));
+        }
+        ToggleView tv = new ToggleView(c, AlarmClock.on(c), p.accent, Ui.alpha(p.text, 0x26), p.text);
+        tv.setListener(new ToggleView.Listener() {
+            @Override
+            public void onToggle(ToggleView v, boolean on) {
+                sp.edit().putBoolean(AlarmClock.K_ON, on).apply();
+                refresh.run();
+            }
+        });
+        r.addView(tv, Ui.lpm(Ui.s(54), Ui.s(30), Ui.s(12), 0, 0, 0));
+        parent.addView(r, Ui.lpw(Ui.MATCH, 0, 1f));
+        refresh.run();
     }
 
     private void addToggle(Context c, LinearLayout parent, Prefs prefs, final Listener l, final String key,

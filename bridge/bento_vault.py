@@ -305,3 +305,168 @@ class Vault:
             self._mark_applied(uuid)
         log.info("fokus upisan u inbox (nema '## Fokus' naslova)")
         return True, "inbox"
+
+
+# ---------------------------------------------------------------- v0.5.3: rokovi, FOKUS nedelja, dnevna iz šablona
+DUE = re.compile(r"(?:📅\s*|\[?due::\s*|\bdue:\s*|\brok:\s*|@)(\d{4}-\d{2}-\d{2})\]?", re.I)
+FOCUS_LINE = re.compile(r"^\s*-\s*\[f\]\s*(\d{1,3})\s*m\b", re.I)
+SKIP_DIRS = {"templates", "archive", "node_modules"}
+MONTHS_SR = ["januar", "februar", "mart", "april", "maj", "jun", "jul", "avgust", "septembar", "oktobar",
+             "novembar", "decembar"]
+DAYS_FULL_SR = ["ponedeljak", "utorak", "sreda", "četvrtak", "petak", "subota", "nedelja"]
+
+
+class Plan:
+    """Čitanje plana iz vault-a. Rokovi: keš po mtime-u fajla + skeniranje najviše jednom u 2 min."""
+    SCAN_S = 120
+
+    def __init__(self, vault):
+        self.v = vault
+        self.cache = {}
+        self.last = 0.0
+        self.items = []
+        self.lock = threading.Lock()
+
+    def deadlines(self, limit=8):
+        if not self.v.ok():
+            return []
+        with self.lock:
+            if time.time() - self.last >= self.SCAN_S:
+                self._scan()
+                self.last = time.time()
+            return self.items[:limit]
+
+    def _scan(self):
+        root = self.v.root
+        seen, out = set(), []
+        horizon = (dt.date.today() + dt.timedelta(days=45)).isoformat()
+        oldest = (dt.date.today() - dt.timedelta(days=60)).isoformat()  # davno zaboravljeni rokovi ne zatrpavaju listu
+        for d, dirs, files in os.walk(root):
+            dirs[:] = [x for x in dirs if not x.startswith(".") and x.lower() not in SKIP_DIRS]
+            for n in files:
+                if not n.lower().endswith(".md"):
+                    continue
+                p = os.path.join(d, n)
+                try:
+                    mt = os.path.getmtime(p)
+                except OSError:
+                    continue
+                seen.add(p)
+                c = self.cache.get(p)
+                if c is None or c[0] != mt:
+                    c = (mt, self._file_items(p, os.path.relpath(p, root).replace("\\", "/")))
+                    self.cache[p] = c
+                out.extend(i for i in c[1] if oldest <= i["date"] <= horizon)
+        for p in [k for k in self.cache if k not in seen]:
+            del self.cache[p]
+        out.sort(key=lambda i: (i["date"], i["text"]))
+        self.items = out
+
+    @staticmethod
+    def _file_items(path, rel):
+        items = []
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    m = TASK.match(line.rstrip("\r\n"))
+                    if not m or m.group(1) != " ":
+                        continue
+                    dm = DUE.search(m.group(2))
+                    if not dm:
+                        continue
+                    text = (m.group(2)[:dm.start()] + m.group(2)[dm.end():]).strip(" -–")
+                    text = re.sub(r"\s+", " ", text)[:90] or "Rok"
+                    items.append({"date": dm.group(1), "text": text, "file": rel})
+        except OSError:
+            pass
+        return items
+
+    def focus_week(self):
+        """Minuti fokusa za poslednjih 7 dana (najstariji → danas), iz dnevnih beleški i inbox/ rezerve.
+        Rezultat se kešira 60 s (hub se traži često, a čita se 14 malih fajlova)."""
+        fw = getattr(self, "_fw", None)
+        if fw and time.time() - fw[0] < 60 and fw[1] == dt.date.today():
+            return fw[2]
+        out = self._focus_week()
+        self._fw = (time.time(), dt.date.today(), out)
+        return out
+
+    def _focus_week(self):
+        out = []
+        today = dt.date.today()
+        for k in range(6, -1, -1):
+            day = today - dt.timedelta(days=k)
+            total = 0
+            if self.v.ok():
+                for p in (self.v.daily_path(day), self.v.inbox_path(day)):
+                    raw = self.v._read(p, limit=400_000)
+                    if raw:
+                        for line in raw.splitlines():
+                            m = FOCUS_LINE.match(line)
+                            if m:
+                                total += int(m.group(1))
+            out.append(total)
+        return out
+
+    def create_daily(self, op):
+        """Pravi današnju dnevnu belešku iz šablona; postojeću nikad ne menja."""
+        uuid = op.get("uuid", "")
+        if uuid and uuid in self.v._applied():
+            return True, "već primenjeno"
+        if not self.v.ok():
+            return False, "vault nije pronađen"
+        p = self.v.daily_path()
+        if os.path.exists(p):
+            if uuid:
+                self.v._mark_applied(uuid)
+            return True, "već postoji"
+        text, src = self._template()
+        today = dt.date.today()
+        now = dt.datetime.now()
+        repl = {
+            "{{date}}": today.isoformat(), "{{title}}": os.path.splitext(os.path.basename(p))[0],
+            "{{time}}": now.strftime("%H:%M"),
+            "{{date:YYYY-MM-DD}}": today.isoformat(),
+            "{{date:dddd}}": DAYS_FULL_SR[today.weekday()],
+        }
+        for k, v in repl.items():
+            text = text.replace(k, v)
+        with self.v.lock:
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            try:
+                with open(p, "x", encoding="utf-8", newline="") as f:
+                    f.write(text)
+            except FileExistsError:
+                return True, "već postoji"
+            if uuid:
+                self.v._mark_applied(uuid)
+        log.info("dnevna beleška napravljena (%s)", src)
+        return True, "napravljena"
+
+    def _template(self):
+        root = self.v.root
+        name = None
+        try:
+            with open(os.path.join(root, ".obsidian", "daily-notes.json"), encoding="utf-8") as f:
+                name = (json.load(f).get("template") or "").strip() or None
+        except (OSError, ValueError):
+            pass
+        cands = []
+        if name:
+            cands.append(os.path.join(root, name if name.lower().endswith(".md") else name + ".md"))
+        tdir = os.path.join(root, "templates")
+        try:
+            for n in sorted(os.listdir(tdir)):
+                low = n.lower()
+                if low.endswith(".md") and ("daily" in low or "dnev" in low):
+                    cands.append(os.path.join(tdir, n))
+        except OSError:
+            pass
+        for c in cands:
+            raw = self.v._read(c, limit=200_000)
+            if raw is not None:
+                return raw, os.path.relpath(c, root).replace("\\", "/")
+        t = dt.date.today()
+        body = ("---\ndate: %s\ntype: daily\n---\n\n# %s, %d. %s %d.\n\n## Zadaci\n\n- [ ] \n\n## Beleške\n\n## Fokus\n"
+                % (t.isoformat(), DAYS_FULL_SR[t.weekday()].capitalize(), t.day, MONTHS_SR[t.month - 1], t.year))
+        return body, "podrazumevani šablon"

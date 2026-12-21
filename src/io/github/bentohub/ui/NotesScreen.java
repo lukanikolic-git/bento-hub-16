@@ -22,7 +22,7 @@ public class NotesScreen extends LinearLayout {
     private final Palette p;
     private final PcBridge bridge;
     private final Runnable onTyping;
-    private final TextView file, body, status, quickList;
+    private final TextView file, body, status, quickList, create;
     private final EditText input;
     private final ScrollView scroll;
 
@@ -44,6 +44,21 @@ public class NotesScreen extends LinearLayout {
         Ui.flex(h);
         file = Ui.text(c, "", 13, p.textFaint, Ui.MEDIUM);
         h.addView(file, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(8), 0));
+        create = Ui.text(c, "+ Napravi današnju", 14, p.onAccent, Ui.BOLD);
+        create.setGravity(Gravity.CENTER);
+        create.setPadding(Ui.s(16), 0, Ui.s(16), 0);
+        create.setBackground(Ui.pill(p.accent2, Ui.alpha(p.accent2, 0xB0), 0, 14));
+        create.setVisibility(GONE);
+        create.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // Outbox (UUID): radi i kad je PC trenutno nedostupan; bridge postojeću belešku nikad ne menja
+                PcBridge.get(getContext()).enqueue("/api/daily/create", new org.json.JSONObject(), true);
+                create.setText("Pravim…");
+                create.setEnabled(false);
+            }
+        });
+        h.addView(create, Ui.lp(Ui.WRAP, Ui.s(38)));
         left.addView(h, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(14)));
         scroll = new ScrollView(c);
         scroll.setVerticalScrollBarEnabled(true);
@@ -138,8 +153,12 @@ public class NotesScreen extends LinearLayout {
             body.setText(n.exists ? render(n.text) : "Za danas još nema dnevne beleške (" + n.file + ").\n\n"
                     + "Brze beleške sa desne strane idu u inbox/ i pojavljuju se ovde u zadacima.");
             body.setTextColor(n.exists ? p.text : p.textDim);
+            create.setVisibility(n.exists ? GONE : VISIBLE);
+            create.setText("+ Napravi današnju");
+            create.setEnabled(true);
         } else {
             file.setText("");
+            create.setVisibility(GONE);
             body.setText(PcBridge.status().online() ? "Vault nije pronađen na PC-u (" + n.error + ")."
                     : "PC nije povezan. Dnevna beleška stiže sa računara.");
             body.setTextColor(p.textDim);

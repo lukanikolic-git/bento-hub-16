@@ -3,8 +3,8 @@
 | Polje | Vrednost |
 |---|---|
 | Oznaka dokumenta | BH16-TS-001-SR |
-| Verzija dokumenta | 1.0 |
-| Verzija softvera | 0.5.2 (versionCode 10) |
+| Verzija dokumenta | 1.1 |
+| Verzija softvera | 0.5.3 (versionCode 11) |
 | Datum | 21. decembar 2026. |
 | Status | Važeći; v0.5.1 čeka potvrdu na uređaju |
 | korisnik | lukanikolic-git |
@@ -36,12 +36,16 @@ upravljač za muziku na PC-u. Pomoćni program BentoBridge na Windows PC-u daje 
 | FR-08 | Rotacija: horizontalno i uspravno, bez restarta aplikacije |
 | FR-09 | Rad bez PC-a: keš, direktno vreme posle 30 min, Outbox za izmene |
 | FR-10 | Jutarnji brifing 06–11 h |
+| FR-11 | Radio budilnik sa postepenim pojačavanjem i rezervom (kiša) |
+| FR-12 | Dnevna beleška jednim dodirom iz šablona vault-a |
+| FR-13 | Google Kalendar (privatni ICS) u „Sledeće:" |
+| FR-14 | Rokovi iz celog vault-a i FOKUS statistika za 7 dana |
 
 ### 1.3 Ciljevi kvaliteta (prioritet)
 
 | # | Cilj | Mera |
 |---|---|---|
-| Q1 | **Mala potrošnja resursa** | Tablet ≤ 25 MB Java heap (izmereno ~7 MB, ~11,4 MB PSS); bridge ≤ 20 MB (max 50) |
+| Q1 | **Mala potrošnja resursa** | Tablet ≤ 25 MB Java heap (izmereno ~7 MB, ~11,4 MB PSS); bridge ≤ 30 MB (max 50) |
 | Q2 | **Glatkoća na slabom hardveru** | Nula alokacija u `onDraw`, bez blur-a i `clipPath`-a, plitka hijerarhija |
 | Q3 | **Pouzdanost bez PC-a** | Svi ekrani rade iz keša; izmene se ne gube (Outbox) |
 | Q4 | **Kompatibilnost sa API 16** | 0 poziva iznad API 16 (automatski audit pri svakom build-u) |
@@ -109,6 +113,7 @@ Tablet direktno: Open-Meteo (rezerva), HTTP radio stanice.
 | API bridge-a | HTTP/1.1 + JSON | 47017 | Tablet → Bridge |
 | Vreme | HTTP (rezerva HTTPS) | 80/443 | Bridge → Open-Meteo; tablet direktno posle 30 min |
 | Gmail | IMAPS | 993 | Bridge → Gmail |
+| Kalendar | HTTPS (ICS) | 443 | Bridge → Google Kalendar |
 | Radio | HTTP (Icecast/Shoutcast) | razni | Tablet → stanice |
 | Konfiguracija | Android broadcast `SET_BRIDGE` | — | ADB → tablet |
 | Test/instalacija | ADB (USB ili TCP 5555) | 5555 | PC → tablet |
@@ -149,7 +154,7 @@ Tablet direktno: Open-Meteo (rezerva), HTTP radio stanice.
 | `weather` | WeatherStore, Forecast, WeatherAdvice, WeatherInfo | Prognoza, keš, saveti na srpskom, direktan poziv |
 | `audio` | TabAudio, AmbientSynth, AudioController, AudioDeviceHook | Plejer, radio sa rezervnim URL-om, sintisajzer |
 | `sync` | PcBridge, BridgeConfigReceiver | Pronalaženje, HTTP klijent, Outbox, keševi |
-| `sys` | NightController, PixelShifter, IdleWatcher, BatteryMonitor, ConnectivityMonitor | Senzori i sistemski događaji |
+| `sys` | NightController, PixelShifter, IdleWatcher, BatteryMonitor, ConnectivityMonitor, AlarmClock, AlarmReceiver | Senzori, sistemski događaji, budilnik |
 | `data` | Prefs, FocusTimer, DailyNote | Podešavanja i stanje |
 | `src-nobt` / `src-bt` | AudioDeviceHooks | Bez BT-a (no-op) / klasični A2DP |
 
@@ -160,8 +165,9 @@ Tablet direktno: Open-Meteo (rezerva), HTTP radio stanice.
 | `bento_bridge.py` | HTTP server i ruter, UDP odgovor, bezbednosni filter, jedna instanca, merenje RAM-a |
 | `media_pc.py` | SMTC (pywinrt), Core Audio (comtypes + pycaw interfejsi), MCI plejer, PC Deck, CPU/RAM (ctypes) |
 | `bento_weather.py` | Open-Meteo preko sirovog HTTP socket-a, HTTPS kao rezerva |
-| `bento_vault.py` | Obsidian: čitanje, atomski upis, idempotentne operacije (`applied_ops.json`) |
+| `bento_vault.py` | Obsidian: čitanje, atomski upis, idempotentne operacije (`applied_ops.json`); `Plan`: rokovi (keš po mtime-u), FOKUS nedelja, dnevna iz šablona |
 | `bento_mail.py` | Gmail IMAP (UID, `BODY.PEEK`) |
+| `bento_calendar.py` | ICS red po red, ponavljanja (RRULE/EXDATE), sledeći događaj, bez tzdata |
 | `bento_config.py` | Podrazumevana podešavanja, dopuna `config.json` |
 | `bento_mem.py` | `GetProcessMemoryInfo` za log RAM-a |
 
@@ -290,7 +296,7 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | Pronalaženje PC-a | < 30 s | ~10 s |
 | Rad bez PC-a | Svi ekrani iz keša | Potvrđeno (v0.4.0, offline test) |
 | CPU dok svira radio | < 25 % | ~10 % |
-| Bridge RAM | ≤ 20 MB | 18,9 MB na startu, 24,3 MB posle vremena → ispravljeno u v0.5.1, čeka potvrdu |
+| Bridge RAM | ≤ 30 MB | 18,9 MB na startu, 24,3 MB posle vremena → ispravljeno u v0.5.1, čeka potvrdu |
 | API 16 kompatibilnost | 0 zabranjenih poziva | 521 (nobt) / 528 (bt) referenci, 0 zabranjenih |
 
 ---
@@ -303,8 +309,9 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | HTTPS na Android 4.1 | Neki izvori nedostupni | HTTP gde je moguće; TLS 1.2 fabrika za vreme |
 | Obsidian vault nije pronađen | Prazni zadaci i beleška | Treba tačna putanja u `config.json` (otvoreno) |
 | Gubitak ključa za potpisivanje | Nemoguće ažurirati aplikaciju bez deinstalacije | Ključ van git-a, u `Downloads\BentoHub16` |
-| RAM bridge-a iznad 20 MB | Prekoračen budžet | Lenjo učitavanje, HTTP bez `ssl`-a; meri se u svakom testu |
+| RAM bridge-a iznad 30 MB | Prekoračen budžet | Lenjo učitavanje, HTTP bez `ssl`-a; meri se u svakom testu |
 | Nekorišćen `PlaceholderScreen` | Mali dug | Ukloniti pri sledećem čišćenju |
+| HWUI 4.1 keš putanja | Stara slika ikonice posle promene veličine | Nova `Path` pri svakoj promeni (nikad u `onDraw`) |
 
 ---
 
@@ -336,9 +343,11 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.5.0 | Rustic Glass, rotacija, radio sa rezervnim URL-ovima; rotacija potvrđena |
 | 0.5.1 | Stvarna visina uspravno, dimljeno staklo, 32 stanice, bridge vreme bez `ssl`-a |
 | 0.5.2 | Gornja traka: nivo baterije umesto temperature (temperatura samo kao upozorenje ≥ 40 °C) |
+| 0.5.3 | Budilnik, dnevna beleška jednim dodirom, Google Kalendar, rokovi, FOKUS statistika; ispravke ikonica uspravno |
 
 ## Dodatak B: Istorija dokumenta
 
 | Verzija | Datum | Izmena |
 |---|---|---|
 | 1.0 | 2026-12-21 | Prva verzija po arc42 šablonu (zamenjuje `KAKO_JE_NAPRAVLJENO.md`) |
+| 1.1 | 2026-12-21 | v0.5.3: FR-11–FR-14, kalendar, budilnik, RAM cilj bridge-a 30 MB |

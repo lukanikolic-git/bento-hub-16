@@ -50,7 +50,8 @@ public class TopBar extends LinearLayout {
         for (int i = 0; i < TABS.length; i++) {
             TextView t = Ui.text(c, TABS[i], 13.5f, p.textDim, Ui.BOLD);
             t.setGravity(Gravity.CENTER);
-            t.setPadding(Ui.s(14), Ui.s(9), Ui.s(14), Ui.s(9));
+            int hp = Ui.s(Ui.portrait ? 9 : 14);
+            t.setPadding(hp, Ui.s(9), hp, Ui.s(9));
             final int idx = i;
             t.setOnClickListener(new OnClickListener() {
                 @Override
@@ -66,6 +67,7 @@ public class TopBar extends LinearLayout {
         Ui.flex(this);
 
         wifi = new Badge(c, IconView.WIFI, "Wi-Fi");
+        if (Ui.portrait) wifi.label.setVisibility(GONE); // uspravno samo ikonica, da stane zupčanik
         bt = new Badge(c, IconView.BT, "BT");
         temp = new Badge(c, IconView.BATTERY, "--%");
         pc = new Badge(c, IconView.PC, PcBridge.label());

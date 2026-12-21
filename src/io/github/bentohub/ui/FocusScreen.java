@@ -10,6 +10,7 @@ import android.widget.TextView;
 import io.github.bentohub.audio.TabAudio;
 import io.github.bentohub.data.FocusTimer;
 import io.github.bentohub.sync.PcBridge;
+import io.github.bentohub.views.FocusWeekView;
 import io.github.bentohub.views.RingView;
 import io.github.bentohub.views.TightText;
 
@@ -24,6 +25,7 @@ public class FocusScreen extends LinearLayout {
     private final TightText time;
     private final TextView status, startBtn;
     private final TextView[] presets = new TextView[3];
+    private final FocusWeekView week;
     private final TextView taskChip, ambRain, ambBrown;
     private int taskIdx;
     private static final int[] PRESET_MIN = {15, 25, 50};
@@ -112,7 +114,12 @@ public class FocusScreen extends LinearLayout {
         alp.leftMargin = Ui.s(10);
         amb.addView(ambBrown, alp);
         right.addView(amb, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(10), 0, 0));
-        Ui.flexV(right);
+        week = new FocusWeekView(c, p.accent, Ui.alpha(p.textDim, 0xB0), Ui.alpha(p.text, 0x14), p.textDim,
+                Ui.MEDIUM, Ui.BOLD, Ui.S);
+        PcBridge.Hub hb = PcBridge.hub();
+        week.setWeek(hb != null ? hb.focusWeek : null);
+        right.addView(week, Ui.lpm(Ui.MATCH, 0, 0, Ui.s(12), 0, Ui.s(10)));
+        ((LayoutParams) week.getLayoutParams()).weight = 1f;
         startBtn = Ui.text(c, "", 18, p.onAccent, Ui.BOLD);
         startBtn.setGravity(Gravity.CENTER);
         startBtn.setBackground(Ui.pill(p.accent, Ui.alpha(p.accent, 0xB0), 0, 16));
@@ -210,5 +217,10 @@ public class FocusScreen extends LinearLayout {
         v.setBackground(on ? Ui.round(Ui.alpha(p.ok, 0x30), Ui.alpha(p.ok, 0x80), 12)
                 : Ui.pill(p.chip, Ui.alpha(p.ok, 0x30), p.cardStroke, 12));
         v.setTextColor(on ? p.text : p.textDim);
+    }
+
+    /** Nedeljni FOKUS (minuti po danu) iz vault-a, stiže sa hub podacima. */
+    public void setWeek(int[] m) {
+        week.setWeek(m);
     }
 }

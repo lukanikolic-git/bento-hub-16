@@ -1,0 +1,85 @@
+package io.github.bentohub.sys;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.util.Log;
+
+import java.util.Calendar;
+
+import io.github.bentohub.ui.TimeFmt;
+
+/**
+ * Radio budilnik: jedan AlarmManager.set (RTC_WAKEUP, tačan na API 16) za sledeće buđenje.
+ * Podešavanja u prefs "bento": alarm_on, alarm_min (minut u danu), alarm_src (-1 = kiša, ≥ 0 = stanica),
+ * alarm_weekdays (samo pon–pet). Posle svakog okidanja i posle restarta tableta zakazuje se sledeće.
+ */
+public final class AlarmClock {
+    public static final String ACTION = "io.github.bentohub.ALARM";
+    public static final String K_ON = "alarm_on", K_MIN = "alarm_min", K_SRC = "alarm_src", K_WD = "alarm_weekdays";
+    private static final String TAG = "BentoHub";
+
+    private AlarmClock() {
+    }
+
+    public static SharedPreferences sp(Context c) {
+        return c.getSharedPreferences("bento", Context.MODE_PRIVATE);
+    }
+
+    public static boolean on(Context c) {
+        return sp(c).getBoolean(K_ON, false);
+    }
+
+    public static int minute(Context c) {
+        return sp(c).getInt(K_MIN, 7 * 60);
+    }
+
+    public static int source(Context c) {
+        return sp(c).getInt(K_SRC, 0);
+    }
+
+    public static boolean weekdays(Context c) {
+        return sp(c).getBoolean(K_WD, false);
+    }
+
+    /** Sledeće buđenje u ms (ili 0 ako je isključeno). */
+    public static long next(Context c) {
+        if (!on(c)) return 0;
+        int m = minute(c);
+        Calendar k = TimeFmt.now();
+        long now = k.getTimeInMillis();
+        k.set(Calendar.HOUR_OF_DAY, m / 60);
+        k.set(Calendar.MINUTE, m % 60);
+        k.set(Calendar.SECOND, 0);
+        k.set(Calendar.MILLISECOND, 0);
+        if (k.getTimeInMillis() <= now + 5000) k.add(Calendar.DAY_OF_YEAR, 1);
+        if (weekdays(c)) {
+            for (int i = 0; i < 7; i++) {
+                int d = k.get(Calendar.DAY_OF_WEEK);
+                if (d != Calendar.SATURDAY && d != Calendar.SUNDAY) break;
+                k.add(Calendar.DAY_OF_YEAR, 1);
+            }
+        }
+        return k.getTimeInMillis();
+    }
+
+    public static void schedule(Context c) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        PendingIntent pi = PendingIntent.getBroadcast(c, 7, new Intent(ACTION).setClass(c, AlarmReceiver.class),
+                PendingIntent.FLAG_UPDATE_CURRENT);
+        am.cancel(pi);
+        long t = next(c);
+        if (t > 0) {
+            am.set(AlarmManager.RTC_WAKEUP, t, pi);
+            Log.i(TAG, "budilnik zakazan za " + (t - System.currentTimeMillis()) / 60000 + " min");
+        }
+    }
+
+    public static String label(Context c) {
+        int m = minute(c);
+        return (m / 60 < 10 ? "0" : "") + m / 60 + ":" + (m % 60 < 10 ? "0" : "") + m % 60;
+    }
+}

@@ -1,63 +1,44 @@
-# Bento Hub 16 — izveštaj
+# Bento Hub 16: izveštaj o stanju
 
-*Stanje: 20. decembar 2026, 23:45 · verzija **v0.3.0** · repo: https://github.com/lukanikolic-git/bento-hub-16*
+*Stanje: 21. decembar 2026. · verzija **v0.5.3** · repo: https://github.com/lukanikolic-git/bento-hub-16*
+*Tehnički detalji: [specifikacija (srpski)](BentoHub16_Tehnicka_Specifikacija_SR.md) · [English](BentoHub16_Technical_Specification_EN.md)*
 
 ## 1. Rezime
 | Deo | Stanje |
 |---|---|
-| **Faza 1** — UI, sistemske funkcije, PC audio daljinski | ✅ **završena i proverena na tabletu** |
-| **Faza 2** — live vreme, autostart bridge-a, Obsidian, Gmail | 🟡 **napisana, buildovana i na GitHub-u — čeka test na uređaju i PC-u** |
-| Faza 2, stavka 5 (senzor svetla, ADB preko Wi-Fi-ja, debloat) | ⏸ nije odobrena |
+| Faza 1: UI, sistemske funkcije, PC audio daljinski | ✅ proveren na tabletu |
+| Faze 2–4 (v0.4.0): vreme, Obsidian, Gmail, TAB zvuk, noćni režim, swipe, FOKUS | ✅ test prošao |
+| v0.5.0–0.5.2: Rustic Glass, rotacija, 32 radio stanice, baterija u traci | ✅ test prošao |
+| **v0.5.3**: budilnik, dnevna beleška jednim dodirom, Google Kalendar, rokovi, FOKUS nedelja | 🟡 napisano i testirano lokalno, čeka test na tabletu |
+| Faza 6 (v0.6.0): Liquid Glass tema | ⏸ čeka tvoju potvrdu |
 
-Aplikacija radi na CMX Aquila 080-0508 (Android 4.1.1, API 16) sa **~9,8 MB RAM-a** (Java heap ~7 MB), bez grešaka.
-Pošto tablet **nema Bluetooth**, muzika svira sa PC-a, a tablet je daljinski preko servisa **BentoBridge**.
-
-## 2. Hardver i okruženje (izmereno)
+## 2. Izmereno (v0.5.2, tablet CMX Aquila)
 | Stavka | Vrednost |
 |---|---|
-| Tablet | Amlogic Meson6, 2× Cortex-A9, Mali-400, 428 MB RAM, heap limit 48 MB, 1024×720 za aplikaciju @ 160 dpi |
-| Senzori | akcelerometar, kompas, senzor svetla |
-| Bluetooth | **ne postoji** |
-| Mreža | Wi-Fi AirTies, tablet <lan-ip>, PC `PC-5` <lan-ip> |
-| PC | Windows, ADB ✔, Java 21, Python 3.12 (venv za bridge) + 3.14, Gradle 8.13/9.3.1, nema ffmpeg-a |
+| RAM aplikacije | 12,9 MB PSS (cilj < 30 MB, heap ≤ 25 MB) |
+| CPU | ~3 % u miru, ~10 % dok svira radio |
+| Rotacija | uspravno 768×976, horizontalno 1024×720; bez rušenja |
+| Obsidian | vault povezan (`D:\Notes\Notes`) |
+| Radio | 56/56 adresa odgovara sa PC-a; 7 stanica potvrđeno na tabletu |
+| BentoBridge RAM | 18,9 MB na startu, ~23 MB u radu (**novi cilj ≤ 30 MB**, max 50) |
 
-## 3. Faza 1 — završeno ✅
-- **Build bez Gradle-a** (aapt → javac Java 7 → dx → zipalign → apksigner v1+v2), APK ~190 KB; svaki build proveren `javap` listom — **nijedan poziv iznad API 16**.
-- **Modern Bento UI**: tamna pozadina po dobu dana (preračun 1× u minutu), zaobljene kartice, font Manrope (srpska latinica), proceduralne ikonice (sada 33), bez Holo izgleda.
-- **Ekrani**: HUB 2×2, AUDIO, FOKUS (15/25/50 min), BELEŠKE, Podešavanja; gornja traka sa bedževima; stalna donja audio traka.
-- **Sistem**: ekran uvek uključen, prikaz preko lock screen-a, pixel-shift 1–2 px / 3 min, upozorenje baterija > 40 °C, auto-povratak u HUB posle 90 s (ne tokom FOKUS-a), noćni režim, opcioni kiosk (HOME).
-- **PC audio daljinski** (BentoBridge): tablet sam nađe PC za ~10 s, prikazuje „Sada svira“ (proveren uživo sa YouTube-om u Chrome-u), jačina, mute, Spotify / YouTube / lokalna plejlista.
-- **Testovi na uređaju**: svi ekrani dan/noć ✔, auto-povratak 90 s ✔, „Sada svira“ ✔, 0 grešaka ✔, RAM 9,8 MB ✔.
-  ⏳ Ručno još nisu probane kontrole na dodir (play/pauza, jačina).
-
-## 4. Faza 2 — napisano, čeka test 🟡
-| # | Stavka | Šta je urađeno |
-|---|---|---|
-| 1 | **Live vreme za Beograd** | Bridge preuzima Open-Meteo na 10 min (HTTPS na PC-u); HUB: temperatura, opis, min/max, osećaj, vlaga, vetar, izlazak/zalazak, ikonica po vremenu (sunce, mesec, oblak, kiša, sneg, magla, oluja), oznaka starosti podatka; keš na tabletu kad je PC ugašen |
-| 2 | **Autostart BentoBridge-a** | `BentoBridge_Autostart_UKLJUCI.bat` (prečica u Startup, `pythonw` bez prozora), `…_ISKLJUCI.bat`, `BentoBridge_Zaustavi.bat`; uvek radi samo jedna kopija |
-| 3 | **Obsidian** | Čita `daily/YYYY-MM-DD.md` iz `D:\Notes\Notes`; BELEŠKE tab prikazuje celu belešku; **brza beleška** sa tableta ide u `inbox/YYYY-MM-DD-tablet.md` (sa frontmatter-om), a dok je PC ugašen čeka u redu na tabletu |
-| 4 | **„Sledeće:“, Gmail, zadaci** | „Sledeće:“ = najbliži neurađen zadatak sa vremenom (`- [ ] 14:00 …`); zadaci danas = `- [ ]`/`- [x]` iz dnevne beleške + inbox-a; Gmail preko IMAP-a (samo čitanje): broj nepročitanih + najnoviji naslov, osvežavanje na 3 min |
-| — | **RAM budžet bridge-a** | Cilj ≤ 20 MB, maksimum 50 MB. Merenje ugrađeno (log + `/api/status`). Jačina zvuka prebačena na direktan Core Audio (bez `psutil`, ~5 MB manje). **Prava vrednost na Windowsu još nije izmerena.** |
-
-**Bezbednost:** Gmail app-lozinka stoji samo u `bridge/config.json` na tvom PC-u (nije u git-u); bridge prima samo zahteve iz kućne mreže i samo komande sa liste; gašenje samo sa samog PC-a.
-
-## 5. Šta preostaje (kad ti odgovara)
-| # | Korak | Ko | Vreme |
-|---|---|---|---|
-| 1 | Zatvori stari prozor BentoBridge, pokreni `BentoBridge_Autostart_UKLJUCI.bat` | ti (2 klika) | ~1 min |
-| 2 | Pokreni `Test.bat` → ja proverim ekrane, vreme, Obsidian, **RAM bridge-a** | ti klik, ja analiza | ~2 min |
-| 3 | Gmail: app-lozinka (myaccount.google.com/apppasswords, zahteva 2-step) u `bridge\config.json`, restart bridge-a | ti | ~3 min |
-| 4 | Ako bridge pređe 20 MB: optimizacija (lenji import mejla/SSL-a, manje niti) | ja | ~20 min |
-| 5 | Probaj rukom: play/pauza/jačina sa tableta + jedna brza beleška | ti | ~1 min |
-
-## 6. Ideje za kasnije (nisu odobrene)
-- Auto noćni režim po **senzoru svetla** (tablet ga ima).
-- **ADB preko Wi-Fi-ja** — test i instalacija bez USB kabla.
-- **Debloat tableta** (Facebook, Twitter troše RAM u pozadini).
-- Prebaciti BentoBridge iz `Downloads` u stalnu lokaciju (da ga čišćenje Downloads-a ne obriše).
-
-## 7. Fajlovi
-| Gde | Šta |
+## 3. Novo u v0.5.3
+| Funkcija | Kako radi |
 |---|---|
-| `Downloads\BentoHub16\` | APK, `.bat` skripte, `bridge\` (Python), ključ `bento-signing.jks` (**čuvaj — nije u repou**), ovaj izveštaj |
-| GitHub `lukanikolic-git/bento-hub-16` | ceo kod, README (uvek ažuran), `developer.md` (pravila za ), `docs/IZVESTAJ.md` |
+| **Radio budilnik** | Podešavanja → Budilnik: vreme (–/+ 15 min), izvor (tap: stanica → … → Kiša, pa pon–pet / svaki dan), prekidač. Pali ekran, pojačava 8 % → 100 % za 2 min, sam se gasi posle 60 min. Ako stanica ne radi, pušta kišu. Preživljava restart tableta. |
+| **Dnevna beleška jednim dodirom** | BELEŠKE → „+ Napravi današnju" kad beleška ne postoji. Bridge koristi šablon iz `.obsidian/daily-notes.json` ili `templates/*daily*`, inače podrazumevani. Postojeću belešku nikad ne menja. |
+| **Google Kalendar** | U `config.json` upiši `calendar_ics` (Google Kalendar → Podešavanja kalendara → „Tajna adresa u iCal formatu"). „Sledeće:" bira najraniji od kalendara i današnjih zadataka sa vremenom. Osvežava se na 15 min. |
+| **Rokovi** | ZADACI → sekcija ROKOVI: otvoreni zadaci sa datumom iz celog vault-a (`📅 2026-12-24`, `due:: …`, `rok: …`), 60 dana unazad do 45 dana unapred; „kasni / danas / sutra" u boji. |
+| **FOKUS statistika** | FOKUS → stubići za 7 dana + zbir (iz `- [f] 25m …` u dnevnim beleškama). |
+| Ispravke | Trouglovi na dugmadima uspravno (HWUI 4.1 keš putanja), zupčanik uspravno, radio log se čuva odmah posle provere. |
+
+## 4. Šta ti treba da uradiš
+| # | Korak | Vreme |
+|---|---|---|
+| 1 | Dvoklik `Faza5_Test.bat` (instalira v0.5.3 + novi bridge, testira sve) | ~10 min |
+| 2 | Google Kalendar: tajni iCal link u `%LOCALAPPDATA%\BentoBridge\config.json` → `calendar_ics`, pa restart bridge-a | ~3 min |
+| 3 | Gmail app-lozinka u isti `config.json` (kad budeš hteo) | ~3 min |
+| 4 | Uključi budilnik u Podešavanjima i probaj ga za 2–3 minuta | ~5 min |
+
+## 5. Bezbednost
+`config.json` (Gmail lozinka, kalendar link) je samo na tvom PC-u, nije u git-u i ne loguje se. Bridge prima samo zahteve iz kućne mreže. Ključ za potpisivanje se ne menja, pa `adb install -r` čuva podatke aplikacije.

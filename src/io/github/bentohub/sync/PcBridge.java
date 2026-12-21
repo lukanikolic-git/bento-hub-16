@@ -72,6 +72,11 @@ public final class PcBridge {
         public final boolean vaultOk, noteExists;
         public final String noteFile, preview, taskTop, nextTime, nextText;
         public final int tasksOpen, tasksTotal, quickCount;
+        /** Rokovi (zadaci sa datumom iz celog vault-a), FOKUS minuti za 7 dana, kalendar danas. */
+        public final String[] dlDate, dlText;
+        public final int[] focusWeek = new int[7];
+        public final boolean calConfigured;
+        public final String calStatus;
 
         Hub(JSONObject j) {
             JSONObject w = j.optJSONObject("weather");
@@ -111,6 +116,21 @@ public final class PcBridge {
             nextTime = nx != null ? nx.optString("time", null) : null;
             nextText = nx != null ? nx.optString("text", "") : null;
             quickCount = vaultOk ? v.optInt("quick_count", 0) : 0;
+
+            JSONArray dl = j.optJSONArray("deadlines");
+            int n = dl != null ? Math.min(dl.length(), 8) : 0;
+            dlDate = new String[n];
+            dlText = new String[n];
+            for (int i = 0; i < n; i++) {
+                JSONObject o = dl.optJSONObject(i);
+                dlDate[i] = o != null ? o.optString("date", "") : "";
+                dlText[i] = o != null ? o.optString("text", "") : "";
+            }
+            JSONArray fw = j.optJSONArray("focus_week");
+            for (int i = 0; fw != null && i < 7 && i < fw.length(); i++) focusWeek[i] = fw.optInt(i, 0);
+            JSONObject cal = j.optJSONObject("calendar");
+            calConfigured = cal != null && cal.optBoolean("configured", false);
+            calStatus = cal != null ? cal.optString("status", "") : "";
         }
     }
 

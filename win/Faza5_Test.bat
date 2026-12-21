@@ -1,5 +1,5 @@
 @echo off
-rem Bento Hub 16 v0.5.2 - test: domaci radio (PC + tablet), rotacija (uspravno), Rustic Glass izgled. Oko 8 minuta.
+rem Bento Hub 16 v0.5.3 - test: domaci radio (PC + tablet), rotacija (uspravno), Rustic Glass izgled. Oko 8 minuta.
 rem Rezultati: folder out5. Na kraju vraca rotaciju tableta kako je bila.
 if /i not "%~1"=="run" (
   start "Bento Hub 16 - Faza 5 test" cmd /k ""%~f0" run"
@@ -19,7 +19,7 @@ set "ACT=io.github.bentohub/.ui.MainActivity"
 set "BR=%LOCALAPPDATA%\BentoBridge"
 echo [Faza5] %date% %time% > "%LOG%"
 echo.
-echo  Bento Hub 16 v0.5.2 - test (~8 min). Ne diraj tablet.
+echo  Bento Hub 16 v0.5.3 - test (~8 min). Ne diraj tablet.
 echo.
 
 echo [1/9] BentoBridge u stalnu lokaciju + autostart...
@@ -115,6 +115,8 @@ call :am --ez nightclock false
 
 echo [6/9] Domaci radio na tabletu (14 stanica, ~2.5 min)...
 echo STEP 6 >> "%LOG%"
+"%ADB%" !SEL! logcat -d -v time > "%OUT%\logcat_horizontalno.txt" 2>&1
+"%ADB%" !SEL! logcat -c
 call :am --es screen audio_tab
 call :radio 0
 call :radio 1
@@ -132,6 +134,12 @@ call :radio 12
 call :radio 13
 call :shot R1_radio_lista
 call :am --es tabplay stop
+"%ADB%" !SEL! logcat -d -v time > "%OUT%\radio_log.txt" 2>&1
+echo     budilnik (test, bez promene jacine)
+call :am --ez alarm true --ez alarmTest true
+call :wait 10
+call :shot A1_budilnik
+call :am --es tabplay stop --ez briefing false
 
 echo [7/9] Uspravno: svi ekrani...
 echo STEP 7 >> "%LOG%"

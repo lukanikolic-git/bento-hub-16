@@ -16,6 +16,7 @@ DEFAULTS = {
     "weather": {"lat": 44.8040, "lon": 20.4651, "tz": "Europe/Belgrade", "place": "Beograd"},
     "gmail": {"user": "", "app_password": ""},
     "gmail_allow_mark_read": False,
+    "calendar_ics": "",
 }
 
 

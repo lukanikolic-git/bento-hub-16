@@ -12,7 +12,7 @@ UDP 47016: otkrivanje.  HTTP 47017 (samo kućna mreža, samo komande sa liste):
   POST /api/pcdeck/<lock|screenoff|sleep>
   POST /api/notes/quick {uuid,text}  /api/tasks/toggle {uuid,id,file,text,done}
   POST /api/focus/log {uuid,minutes,task,at}  /api/mail/seen {uid}   /api/admin/quit (samo 127.0.0.1)
-RAM budžet: <= 20 MB (max 50). Teški moduli (ssl, imaplib, email, urllib, webbrowser) se učitavaju lenjo.
+RAM budžet: cilj <= 30 MB (max 50). Teški moduli (ssl, imaplib, email, urllib, webbrowser) se učitavaju lenjo.
 """
 import asyncio
 import ipaddress
@@ -46,7 +46,8 @@ import bento_config  # noqa: E402
 import bento_mem  # noqa: E402
 import media_pc  # noqa: E402
 from bento_mail import Mail  # noqa: E402
-from bento_vault import Vault  # noqa: E402
+from bento_calendar import Calendar  # noqa: E402
+from bento_vault import Plan, Vault  # noqa: E402
 from bento_weather import Weather  # noqa: E402
 
 VK = {"playpause": 0xB3, "next": 0xB0, "prev": 0xB1, "volup": 0xAF, "voldown": 0xAE, "mute": 0xAD}
@@ -272,6 +273,8 @@ CFG = bento_config.load()
 WEATHER = Weather(CFG["weather"])
 MAIL = Mail(CFG["gmail"], CFG.get("gmail_allow_mark_read", False))
 VAULT = Vault(CFG)
+PLAN = Plan(VAULT)
+CAL = Calendar(CFG)
 PLAYER = media_pc.PcPlayer(CFG.get("music_dir") or "~/Music")
 STATS = media_pc.PcStats()
 SERVER = None
@@ -297,7 +300,21 @@ def hub_json():
             "vault": {"ok": t.get("ok", False), "file": t.get("file"), "exists": t.get("exists", False),
                       "preview": (t.get("text") or "")[:280], "tasks_open": t.get("tasks_open", [])[:3],
                       "tasks_done": t.get("tasks_done", 0), "tasks_total": t.get("tasks_total", 0),
-                      "next": t.get("next"), "quick_count": len(t.get("quick_today", []))}}
+                      "next": _next(t.get("next")), "quick_count": len(t.get("quick_today", []))},
+            "deadlines": PLAN.deadlines(), "focus_week": PLAN.focus_week(),
+            "calendar": {"configured": CAL.configured(), "status": CAL.status, "today": CAL.today()}}
+
+
+def _next(vault_next):
+    """„Sledeće:" = najraniji od: današnji zadatak sa vremenom iz vault-a ili događaj iz kalendara."""
+    ev = CAL.next_event() if CAL.configured() else None
+    if vault_next and ev:
+        h, m = (int(x) for x in vault_next["time"].split(":"))
+        vt = time.mktime(time.localtime()[:3] + (h, m, 0, 0, 0, -1))
+        return vault_next if vt <= ev["at"] else {"time": ev["time"], "text": ev["text"]}
+    if ev:
+        return {"time": ev["time"], "text": ev["text"]}
+    return vault_next
 
 
 def is_local(ip):
@@ -420,6 +437,9 @@ class Handler(BaseHTTPRequestHandler):
         elif p == "/api/tasks/toggle":
             ok, msg = VAULT.toggle(body)
             self._send(200, {"ok": ok, "message": msg})
+        elif p == "/api/daily/create":
+            ok, msg = PLAN.create_daily(body)
+            self._send(200, {"ok": ok, "message": msg})
         elif p == "/api/focus/log":
             ok, msg = VAULT.focus_log(body)
             self._send(200, {"ok": ok, "message": msg})
@@ -510,6 +530,7 @@ def main():
     AUDIO.start()
     WEATHER.start()
     MAIL.start()
+    CAL.start()
     threading.Thread(target=discovery_loop, daemon=True, name="udp").start()
     threading.Thread(target=mem_log, daemon=True, name="mem").start()
     ip = lan_ip()

@@ -36,6 +36,7 @@ import io.github.bentohub.audio.TabAudio;
 import io.github.bentohub.data.FocusTimer;
 import io.github.bentohub.data.Prefs;
 import io.github.bentohub.sync.PcBridge;
+import io.github.bentohub.sys.AlarmClock;
 import io.github.bentohub.sys.BatteryMonitor;
 import io.github.bentohub.sys.ConnectivityMonitor;
 import io.github.bentohub.sys.IdleWatcher;
@@ -137,6 +138,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         bridge.setListener(this);
         tab = TabAudio.get(this);
         tab.setListener(this);
+        AlarmClock.schedule(this);
         night = new NightController(this, this);
         night.setMode(prefs.nightMode(), prefs.night());
         btHook = AudioDeviceHooks.create();
@@ -379,6 +381,15 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         if (i.hasExtra("nightclock")) {
             if (i.getBooleanExtra("nightclock", false)) showNightClock();
             else hideNightClock(false);
+        }
+        if (i.getBooleanExtra("alarm", false)) { // radio budilnik (AlarmReceiver ili test)
+            hideNightClock(false);
+            tab.startAlarm(AlarmClock.source(this), !i.getBooleanExtra("alarmTest", false)); // test ne dira jačinu
+            audioBar.setMode(true);
+            briefingShown = true;
+            briefing.update();
+            show(HUB);
+            ensureTicking();
         }
         if (i.hasExtra("briefing")) {
             if (i.getBooleanExtra("briefing", false)) {
@@ -734,6 +745,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     public void onHub(PcBridge.Hub hb) {
         if (hub == null) return;
         hub.setHub(hb, PcBridge.status().online());
+        if (focus != null) focus.setWeek(hb.focusWeek);
         if (clockShown) nightClock.update();
         if (briefingShown) briefing.update();
         Log.i(TAG, "hub vault=" + hb.vaultOk + " mail=" + hb.mailOk + " next=" + hb.nextTime);
