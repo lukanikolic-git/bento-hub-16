@@ -2,8 +2,8 @@
 <!-- Šablon: build.sh zamenjuje BT_PERMISSION (bt varijanta dobija BLUETOOTH, nobt ništa). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.bentohub"
-    android:versionCode="22"
-    android:versionName="0.8.2">
+    android:versionCode="23"
+    android:versionName="0.9.0">
 
     <uses-sdk android:minSdkVersion="16" android:targetSdkVersion="16" />
 

@@ -283,7 +283,7 @@ public class AudioScreen extends LinearLayout {
         tr.addView(sr, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(16), 0, 0));
 
         LinearLayout ah = Ui.row(c);
-        ah.addView(Ui.text(c, "AMBIJENT (bez fajlova)", 11.5f, p.textFaint, Ui.BOLD));
+        ah.addView(Ui.text(c, "AMBIJENT", 11.5f, p.textFaint, Ui.BOLD));
         Ui.flex(ah);
         ambLabel = smallButton(c, "Uključi", p.ok);
         ambLabel.setOnClickListener(new OnClickListener() {
@@ -524,6 +524,7 @@ public class AudioScreen extends LinearLayout {
         vol.setLevel(s.volume >= 0 ? s.volume / 100f : -1f);
         volText.setText(s.volume >= 0 ? (s.muted ? "mute" : s.volume + "%") : "—");
         pcSeek.setLevel(s.durMs > 0 ? Math.min(1f, s.posMs / (float) s.durMs) : -1f);
+        pcSeek.setVisibility(s.durMs > 0 ? VISIBLE : INVISIBLE); // traka napretka samo kad nešto svira
         deckStats.setText(on && s.pcCpu >= 0 ? "CPU " + s.pcCpu + "%  ·  RAM " + s.pcRam + "%" : (on ? "CPU —  ·  RAM —" : "PC offline"));
     }
 
@@ -572,6 +573,7 @@ public class AudioScreen extends LinearLayout {
 
     // ------------------------------------------------------------ TAB stanje
     public void setTab() {
+        tSeek.setVisibility(tab.progress() >= 0f ? VISIBLE : INVISIBLE);
         tTitle.setText(tab.title());
         tSub.setText(tab.subtitle());
         tSub.setTextColor(tab.error() != null ? p.warn : p.textDim);
@@ -587,7 +589,9 @@ public class AudioScreen extends LinearLayout {
 
     /** Pozicija pesme i sleep odbrojavanje (1 s tik dok tablet svira). */
     public void tick() {
-        tSeek.setLevel(tab.progress());
+        float pr = tab.progress();
+        tSeek.setLevel(pr);
+        tSeek.setVisibility(pr >= 0f ? VISIBLE : INVISIBLE); // traka napretka samo kad pesma svira
         long sl = tab.sleepLeftMs();
         sleepLeft.setText(sl > 0 ? "još " + TimeFmt.mmss(sl) : "");
     }

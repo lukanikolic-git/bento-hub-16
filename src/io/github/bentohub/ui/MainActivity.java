@@ -315,12 +315,14 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         }, new Runnable() {
             @Override
             public void run() {
+                Log.i(TAG, "budilnik: dodir Odloži");
                 tab.snoozeAlarm();
                 dismissBriefing();
             }
         }, new Runnable() {
             @Override
             public void run() { // „Ugasi": tišina, pa isti prozor pokazuje pregled dana
+                Log.i(TAG, "budilnik: dodir Ugasi");
                 tab.dismissAlarm();
                 briefing.update();
             }

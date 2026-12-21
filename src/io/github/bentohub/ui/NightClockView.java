@@ -55,7 +55,7 @@ public class NightClockView extends FrameLayout {
         box.addView(time, Ui.lp(Ui.MATCH, Ui.WRAP));
         date = Ui.text(c, "", 26, cDate, Ui.MEDIUM);
         date.setGravity(Gravity.CENTER);
-        box.addView(date, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(amber ? 30 : 14), 0, 0));
+        box.addView(date, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(Ui.SP_XL), 0, 0)); // ritam 24 / 24 (sat → datum → kapsula)
         line = Ui.text(c, "", 18, cLine, Ui.MEDIUM);
         line.setGravity(Gravity.CENTER);
         if (!amber) { // informacije u plutajućoj staklenoj kapsuli
@@ -63,7 +63,7 @@ public class NightClockView extends FrameLayout {
             line.setBackground(Ui.glassBar(p, Ui.s(24)));
             box.addView(line, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(24), 0, 0));
         } else {
-            box.addView(line, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(16), 0, 0));
+            box.addView(line, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(Ui.SP_XL), 0, 0));
         }
         addView(box, new LayoutParams(Ui.MATCH, Ui.WRAP, Gravity.CENTER));
         update();

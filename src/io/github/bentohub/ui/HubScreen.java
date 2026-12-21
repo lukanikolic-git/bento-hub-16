@@ -45,7 +45,7 @@ public class HubScreen extends LinearLayout {
 
         LinearLayout r1 = new LinearLayout(c);
         LinearLayout r2 = new LinearLayout(c);
-        addView(r1, Ui.lpw(Ui.MATCH, 0, Ui.portrait ? 1.9f : 1.18f));
+        addView(r1, Ui.lpw(Ui.MATCH, 0, Ui.portrait ? 2.4f : 1.18f));
         LayoutParams r2lp = Ui.lpw(Ui.MATCH, 0, 1f);
         r2lp.topMargin = gap;
         addView(r2, r2lp);
@@ -76,7 +76,7 @@ public class HubScreen extends LinearLayout {
         next.addView(nextText, Ui.lpw(0, Ui.WRAP, 1f));
         next.setOnClickListener(open(actions));
         clock.addView(next, Ui.lp(Ui.MATCH, Ui.s(44)));
-        r1.addView(clock, Ui.lpw(0, Ui.MATCH, 1.4f)); // mreža 7/5 na svim ekranima
+        r1.addView(clock, Ui.lpw(0, Ui.MATCH, Ui.portrait ? 1f : 1.4f)); // mreža 7/5; uspravno prognoza dobija ≥ polovinu
 
         // (2) Vreme Beograd
         LinearLayout weather = card(c);
@@ -91,7 +91,7 @@ public class HubScreen extends LinearLayout {
         weather.addView(wh, Ui.lp(Ui.MATCH, Ui.WRAP));
         Ui.flexV(weather);
         LinearLayout tw = Ui.row(c);
-        temp = new TightText(c, Ui.s(96), p.text, Ui.DISPLAY);
+        temp = new TightText(c, Ui.s(72), p.text, Ui.DISPLAY); // sat ~140 vodi, temperatura 72 (odnos 2:1)
         tw.addView(temp, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(16), 0));
         LinearLayout tc = Ui.col(c);
         cond = Ui.text(c, "", 18, p.textDim, Ui.MEDIUM);
@@ -108,8 +108,8 @@ public class HubScreen extends LinearLayout {
         chart = new WeatherChartView(c, p.lq.chart, p.lq.chart, p.textFaint, Ui.MEDIUM, Ui.s(11.5f));
         if (!p.bento) chart.setBackground(Ui.round(p.inner, 0, 12));
         chart.setPadding(Ui.s(8), Ui.s(4), Ui.s(8), Ui.s(2));
-        weather.addView(chart, Ui.lp(Ui.MATCH, Ui.s(86)));
-        LayoutParams wlp = Ui.lpw(0, Ui.MATCH, 1f);
+        weather.addView(chart, Ui.lp(Ui.MATCH, Ui.s(Ui.portrait ? 64 : 86))); // uspravno: grafikon ne guta karticu
+        LayoutParams wlp = Ui.lpw(0, Ui.MATCH, Ui.portrait ? 1.1f : 1f);
         wlp.leftMargin = gap;
         r1.addView(weather, wlp);
         Ui.flip(r1); // uspravno: sat iznad prognoze, obe preko cele širine (beleška i mejl ostaju u dve kolone)
@@ -145,7 +145,10 @@ public class HubScreen extends LinearLayout {
         mh.addView(new IconView(c, IconView.MAIL, p.accent), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(8), 0));
         mh.addView(Ui.text(c, "Danas", 20, p.text, Ui.MEDIUM)); // mejl, zadaci i FOKUS = „Danas"
         mail.addView(mh, Ui.lp(Ui.MATCH, Ui.WRAP));
+        int gmailFrom = mail.getChildCount();
         TextView[] mr = infoRow(c, mail, IconView.MAIL, "Gmail", Ui.s(12));
+        gmailViews = new View[mail.getChildCount() - gmailFrom];
+        for (int i = 0; i < gmailViews.length; i++) gmailViews[i] = mail.getChildAt(gmailFrom + i);
         mailVal = mr[0];
         mailSub = mr[1];
         TextView[] tr = infoRow(c, mail, IconView.CHECK, "Zadaci danas", Ui.s(8));
@@ -215,6 +218,8 @@ public class HubScreen extends LinearLayout {
     }
 
     /** Red sa ikonicom, nazivom, vrednošću i podnaslovom; vraća {vrednost, podnaslov}. */
+    private View[] gmailViews = new View[0];
+
     private TextView[] infoRow(Context c, LinearLayout parent, int icon, String k, int top) {
         LinearLayout r = Ui.row(c);
         if (p.bento) { // bez kutija: linija od 1 px iznad reda
@@ -312,9 +317,10 @@ public class HubScreen extends LinearLayout {
         } else {
             mailVal.setText("—");
             mailVal.setTextColor(p.textDim);
-            mailSub.setText(h != null && online && !h.mailConfigured ? "nije povezan · uputstvo u README"
-                    : (online ? (h != null && h.mailStatus != null && h.mailStatus.length() > 0 ? h.mailStatus : "povezujem…") : "čeka PC"));
+            mailSub.setText(online ? (h != null && h.mailStatus != null && h.mailStatus.length() > 0 ? h.mailStatus : "povezujem…") : "čeka PC");
         }
+        boolean showGmail = !(h != null && online && !h.mailConfigured); // nepovezan Gmail = red se ne prikazuje
+        for (View v : gmailViews) v.setVisibility(showGmail ? VISIBLE : GONE);
     }
 
     /** Vreme iz WeatherStore-a (PC ili direktno sa Open-Meteo kada PC nije dostupan > 30 min). */

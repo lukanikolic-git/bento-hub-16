@@ -43,9 +43,14 @@ public class AudioBar extends LinearLayout {
             }
         });
         addView(srcChip, Ui.lpm(Ui.s(56), Ui.s(48), 0, 0, Ui.s(12), 0));
+        if (Ui.portrait) srcChip.setVisibility(GONE); // uspravno: mesto za naslov (izvor se vidi u naslovu)
 
         LinearLayout info = Ui.col(c);
         title = Ui.text(c, "", 16, p.text, Ui.MEDIUM);
+        if (Ui.portrait) { // uspravno je dok uži: naslov do 2 reda umesto „Tablet: ništa ne s…"
+            title.setSingleLine(false);
+            title.setMaxLines(2);
+        }
         info.addView(title);
         sub = Ui.text(c, "", 12.5f, p.textDim, Ui.REGULAR);
         info.addView(sub, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(4), 0, 0));

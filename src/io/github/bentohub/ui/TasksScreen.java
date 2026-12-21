@@ -237,7 +237,7 @@ public class TasksScreen extends FrameLayout {
         if (shown == 0) {
             String st = mail.optString("status", "");
             empty(mailList, !mail.optBoolean("configured", true) || "nije podešen".equals(st)
-                    ? "Gmail još nije povezan. Kad dodaš app-lozinku u config.json na PC-u, mejlovi se pojavljuju ovde."
+                    ? "Gmail još nije povezan.\nPovezuje se na PC-u (BentoBridge), uputstvo je u README-u."
                     : (mail.optBoolean("ok", false) ? "Inbox je čist." : (online ? "Gmail: " + st : "Mejlovi stižu sa PC-a.")));
         }
     }
@@ -316,7 +316,7 @@ public class TasksScreen extends FrameLayout {
         final String uid = m.optString("uid");
         if (right && !mail.optBoolean("allow_mark_read", false)) {
             row.settle();
-            showInfo("Označavanje je isključeno (gmail_allow_mark_read = false u config.json)");
+            showInfo("Označavanje kao pročitano je isključeno na PC-u");
             return;
         }
         pending.add("m" + uid);

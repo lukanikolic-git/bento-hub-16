@@ -92,7 +92,7 @@ public class TopBar extends LinearLayout {
         Ui.flex(this);
 
         wifi = new Badge(c, IconView.WIFI, "Wi-Fi");
-        if (Ui.portrait) wifi.label.setVisibility(GONE); // uspravno samo ikonica, da stane zupčanik
+        wifi.label.setVisibility(GONE); // v0.9: Wi-Fi samo ikonica (nivo signala je u ikonici) // uspravno samo ikonica, da stane zupčanik
         bt = new Badge(c, IconView.BT, "BT");
         temp = new Badge(c, IconView.BATTERY, "--%");
         pc = new Badge(c, IconView.PC, PcBridge.label());
@@ -156,7 +156,8 @@ public class TopBar extends LinearLayout {
     }
 
     public void setBridge(PcBridge.Status s) {
-        int col = s.online() ? p.accent : (s.state == PcBridge.SEARCHING ? p.textDim : p.textFaint);
+        // mirna traka: boja samo za izuzetak (PC offline = upozorenje)
+        int col = s.online() || s.state == PcBridge.SEARCHING ? p.textDim : p.warn;
         pc.set(PcBridge.label(), col, false);
     }
 
@@ -173,7 +174,7 @@ public class TopBar extends LinearLayout {
             temp.set("--%", p.textDim, false);
             return;
         }
-        temp.set(b.level + "%", b.charging ? p.accent : (b.level <= 15 ? p.warn : p.textDim), false);
+        temp.set(b.level + "%", b.level <= 15 && !b.charging ? p.warn : p.textDim, false);
     }
 
     public void setConnectivity(ConnectivityMonitor m) {

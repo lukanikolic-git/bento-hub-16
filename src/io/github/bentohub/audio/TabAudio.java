@@ -632,7 +632,8 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
         if (src == SRC_LOCAL) return "Tablet · " + (idx + 1) + " / " + tracks.size() + (shuffle ? " · nasumično" : "");
         if (ambient.isRunning()) return "Kiša / braon šum / vetar";
         // prazno stanje: bez „0 pesama" — ponudi ono što zaista postoji
-        if (tracks.isEmpty()) return stations.size() + " radio stanica · pritisni ▶";
+        if (tracks.isEmpty()) // ime stanice koja će zasvirati na ▶ (bez uputstva)
+            return stations.isEmpty() ? "Radio" : "Radio · " + stations.get(radioIdx >= 0 && radioIdx < stations.size() ? radioIdx : 0).name;
         return tracks.size() + " pesama · " + stations.size() + " radio stanica";
     }
 

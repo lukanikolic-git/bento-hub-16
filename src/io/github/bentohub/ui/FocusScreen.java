@@ -94,7 +94,7 @@ public class FocusScreen extends LinearLayout {
             pr.addView(t, plp);
         }
         right.addView(pr, Ui.lp(Ui.MATCH, Ui.WRAP));
-        right.addView(Ui.text(c, "SADA (tapni za sledeći zadatak)", 11, p.textFaint, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(20), 0, Ui.s(8)));
+        right.addView(Ui.text(c, "SADA", 11, p.textFaint, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(20), 0, Ui.s(8)));
         taskChip = Ui.text(c, "", 16, p.text, Ui.MEDIUM);
         taskChip.setPadding(Ui.s(16), 0, Ui.s(16), 0);
         taskChip.setGravity(Gravity.CENTER_VERTICAL);
@@ -204,13 +204,13 @@ public class FocusScreen extends LinearLayout {
         if (run2) status.setText("U toku · " + FocusTimer.minutes() + " min");
         else if (rem == 0) status.setText("Gotovo. Odmori 5 min.");
         else if (rem < FocusTimer.duration()) status.setText("Pauzirano");
-        else status.setText("Prevuci prsten · " + FocusTimer.minutes() + " min");
+        else status.setText(FocusTimer.minutes() + " min");
         startBtn.setText(run2 ? "Pauza" : (rem < FocusTimer.duration() && rem > 0 ? "Nastavi" : "Start"));
         reset.setVisibility(run2 || rem < FocusTimer.duration() ? VISIBLE : INVISIBLE); // Reset samo kad ima šta da se poništi
         for (int i = 0; i < 3; i++) {
             boolean a = PRESET_MIN[i] == FocusTimer.minutes();
-            presets[i].setBackground(a ? Ui.round(Ui.alpha(p.accent, 0x30), Ui.alpha(p.accent, 0x70), 14)
-                    : Ui.pill(p.chip, Ui.alpha(p.accent, 0x40), p.cardStroke, 14));
+            presets[i].setBackground(a ? Ui.round(p.accent, 0, 14) : Ui.pill(p.chip, Ui.alpha(p.accent, 0x40), p.cardStroke, 14));
+            presets[i].setTextColor(a ? p.onAccent : p.text); // izabrano: puna akcent boja (WCAG 1.4.11 ≥ 3:1)
             presets[i].setTextColor(a ? p.text : p.textDim);
         }
     }

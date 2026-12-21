@@ -161,6 +161,7 @@ public class SettingsScreen extends LinearLayout {
         sc.setOverScrollMode(OVER_SCROLL_NEVER);
         sc.setFadingEdgeLength(Ui.s(Ui.SP_XL));
         sc.setVerticalFadingEdgeEnabled(true);
+        content.setPadding(content.getPaddingLeft(), content.getPaddingTop(), Ui.s(Ui.SP_M), content.getPaddingBottom()); // mesto za traku
         sc.addView(content, new android.widget.FrameLayout.LayoutParams(Ui.MATCH, Ui.WRAP));
         return sc;
     }
@@ -460,7 +461,7 @@ public class SettingsScreen extends LinearLayout {
     private TextView info(Context c, LinearLayout parent, String k, String v) {
         if (p.bento) parent.addView(Ui.hairline(c, p), Ui.lp(Ui.MATCH, 1));
         LinearLayout r = Ui.row(c);
-        r.addView(Ui.text(c, k, 14, p.textFaint, Ui.MEDIUM), Ui.lp(Ui.s(100), Ui.WRAP));
+        r.addView(Ui.text(c, k, 14, p.textFaint, Ui.MEDIUM), Ui.lp(Ui.s(96), Ui.WRAP));
         TextView val = Ui.text(c, v, 14, p.text, Ui.MEDIUM);
         val.setGravity(Gravity.RIGHT);
         r.addView(val, Ui.lpw(0, Ui.WRAP, 1f));

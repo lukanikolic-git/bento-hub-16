@@ -123,7 +123,7 @@ public class NotesScreen extends LinearLayout {
         right.addView(input, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(16), 0, 0));
         status = Ui.text(c, "", 13, p.textFaint, Ui.MEDIUM);
         right.addView(status, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
-        right.addView(Ui.text(c, "DANAS SA TABLETA → inbox/", 11, p.textFaint, Ui.BOLD),
+        right.addView(Ui.text(c, "DANAS SA TABLETA", 11, p.textFaint, Ui.BOLD),
                 Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(24), 0, Ui.s(8)));
         quickList = Ui.para(c, "", 15, p.textDim, 8);
         right.addView(quickList, Ui.lp(Ui.MATCH, Ui.WRAP));
