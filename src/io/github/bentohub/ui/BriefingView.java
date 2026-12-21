@@ -28,18 +28,18 @@ public class BriefingView extends FrameLayout {
         setClickable(true);
         LinearLayout card = Ui.col(c);
         card.setBackground(p.liquid ? Ui.glassBar(p, Ui.s(24)) : Ui.round(p.night ? 0xFF1A130E : 0xFF141C2B, Ui.alpha(p.accent, 0x70), 22));
-        card.setPadding(Ui.s(34), Ui.s(28), Ui.s(34), Ui.s(26));
+        card.setPadding(Ui.s(32), Ui.s(24), Ui.s(32), Ui.s(24));
         LinearLayout hd = Ui.row(c);
-        hd.addView(new IconView(c, IconView.SUN, p.accent), Ui.lpm(Ui.s(30), Ui.s(30), 0, 0, Ui.s(14), 0));
+        hd.addView(new IconView(c, IconView.SUN, p.accent), Ui.lpm(Ui.s(30), Ui.s(30), 0, 0, Ui.s(12), 0));
         title = Ui.text(c, "Dobro jutro", 30, p.text, Ui.MEDIUM);
         hd.addView(title);
         card.addView(hd);
         weather = Ui.para(c, "", 20, p.text, 2);
-        card.addView(weather, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(22), 0, 0));
+        card.addView(weather, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(24), 0, 0));
         next = Ui.text(c, "", 18, p.textDim, Ui.MEDIUM);
-        card.addView(next, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(14), 0, 0));
+        card.addView(next, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(16), 0, 0));
         counts = Ui.text(c, "", 18, p.textDim, Ui.MEDIUM);
-        card.addView(counts, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(10), 0, 0));
+        card.addView(counts, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
         TextView ok = Ui.text(c, "U redu", 17, p.onAccent, Ui.BOLD);
         ok.setGravity(Gravity.CENTER);
         ok.setBackground(Ui.pill(p.accent, Ui.alpha(p.accent, 0xB0), 0, 16));
@@ -49,7 +49,7 @@ public class BriefingView extends FrameLayout {
                 onDismiss.run();
             }
         });
-        card.addView(ok, Ui.lpm(Ui.s(200), Ui.s(52), 0, Ui.s(26), 0, 0));
+        card.addView(ok, Ui.lpm(Ui.s(200), Ui.s(48), 0, Ui.s(24), 0, 0));
         addView(card, new LayoutParams(Ui.s(620), Ui.WRAP, Gravity.CENTER));
         update();
     }

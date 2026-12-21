@@ -34,7 +34,7 @@ public class FocusScreen extends LinearLayout {
         super(c);
         p = pal;
         setOrientation(HORIZONTAL);
-        setPadding(Ui.s(16), Ui.s(10), Ui.s(16), Ui.s(16));
+        Ui.padScreen(this);
 
         FrameLayout left = new FrameLayout(c);
         left.setBackground(p.bento ? null : Ui.card(p)); // Bento: prsten bez kutije, iznad pozadine
@@ -60,7 +60,7 @@ public class FocusScreen extends LinearLayout {
         center.addView(lbl, Ui.lp(Ui.MATCH, Ui.WRAP));
         time = new TightText(c, Ui.s(92), p.text, p.liquid ? Ui.DISPLAY : Ui.LIGHT);
         time.setGravity(Gravity.CENTER_HORIZONTAL);
-        center.addView(time, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(14), 0, Ui.s(14)));
+        center.addView(time, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(16), 0, Ui.s(16)));
         status = Ui.text(c, "", 15, p.textDim, Ui.MEDIUM);
         status.setGravity(Gravity.CENTER);
         center.addView(status, Ui.lp(Ui.MATCH, Ui.WRAP));
@@ -70,11 +70,11 @@ public class FocusScreen extends LinearLayout {
 
         LinearLayout right = Ui.col(c);
         right.setBackground(Ui.card(p));
-        right.setPadding(Ui.s(28), Ui.s(26), Ui.s(28), Ui.s(26));
+        Ui.padCard(right);
         right.addView(Ui.text(c, "Duboki rad", 30, p.text, Ui.MEDIUM));
         right.addView(Ui.para(c, "Jedan zadatak, bez prekida. Dok tajmer traje, ekran se ne vraća automatski u HUB.",
-                16, p.textDim, 3), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(10), 0, 0));
-        right.addView(Ui.text(c, "TRAJANJE", 11, p.textFaint, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(28), 0, Ui.s(10)));
+                16, p.textDim, 3), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
+        right.addView(Ui.text(c, "TRAJANJE", 11, p.textFaint, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(24), 0, Ui.s(12)));
         LinearLayout pr = Ui.row(c);
         for (int i = 0; i < 3; i++) {
             TextView t = Ui.text(c, PRESET_MIN[i] + " min", 15, p.text, Ui.BOLD);
@@ -90,13 +90,13 @@ public class FocusScreen extends LinearLayout {
             });
             presets[i] = t;
             LayoutParams plp = Ui.lpw(0, Ui.s(46), 1f);
-            if (i > 0) plp.leftMargin = Ui.s(10);
+            if (i > 0) plp.leftMargin = Ui.s(12);
             pr.addView(t, plp);
         }
         right.addView(pr, Ui.lp(Ui.MATCH, Ui.WRAP));
         right.addView(Ui.text(c, "SADA (tapni za sledeći zadatak)", 11, p.textFaint, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(20), 0, Ui.s(8)));
         taskChip = Ui.text(c, "", 16, p.text, Ui.MEDIUM);
-        taskChip.setPadding(Ui.s(14), 0, Ui.s(14), 0);
+        taskChip.setPadding(Ui.s(16), 0, Ui.s(16), 0);
         taskChip.setGravity(Gravity.CENTER_VERTICAL);
         taskChip.setBackground(Ui.pill(p.inner, Ui.alpha(p.accent, 0x30), p.cardStroke, 12));
         taskChip.setOnClickListener(new OnClickListener() {
@@ -112,14 +112,14 @@ public class FocusScreen extends LinearLayout {
         ambBrown = ambChip(c, "Braon šum", 1);
         amb.addView(ambRain, Ui.lpw(0, Ui.s(40), 1f));
         LayoutParams alp = Ui.lpw(0, Ui.s(40), 1f);
-        alp.leftMargin = Ui.s(10);
+        alp.leftMargin = Ui.s(12);
         amb.addView(ambBrown, alp);
-        right.addView(amb, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(10), 0, 0));
+        right.addView(amb, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
         week = new FocusWeekView(c, p.accent, Ui.alpha(p.textDim, 0xB0), Ui.alpha(p.text, 0x14), p.textDim,
                 Ui.MEDIUM, Ui.BOLD, Ui.S);
         PcBridge.Hub hb = PcBridge.hub();
         week.setWeek(hb != null ? hb.focusWeek : null);
-        right.addView(week, Ui.lpm(Ui.MATCH, 0, 0, Ui.s(12), 0, Ui.s(10)));
+        right.addView(week, Ui.lpm(Ui.MATCH, 0, 0, Ui.s(12), 0, Ui.s(12)));
         ((LayoutParams) week.getLayoutParams()).weight = 1f;
         startBtn = Ui.text(c, "", 18, p.onAccent, Ui.BOLD);
         startBtn.setGravity(Gravity.CENTER);
@@ -145,9 +145,9 @@ public class FocusScreen extends LinearLayout {
                 l.onFocusChanged();
             }
         });
-        right.addView(reset, Ui.lpm(Ui.MATCH, Ui.s(50), 0, Ui.s(10), 0, 0));
+        right.addView(reset, Ui.lpm(Ui.MATCH, Ui.s(48), 0, Ui.s(12), 0, 0));
         LayoutParams rlp2 = Ui.lpw(0, Ui.MATCH, 1f);
-        rlp2.leftMargin = Ui.s(14);
+        rlp2.leftMargin = Ui.gutter();
         addView(right, rlp2);
 
         update();

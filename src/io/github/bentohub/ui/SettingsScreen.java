@@ -50,18 +50,18 @@ public class SettingsScreen extends LinearLayout {
         p = pal;
         night = nc;
         setOrientation(HORIZONTAL);
-        setPadding(Ui.s(16), Ui.s(10), Ui.s(16), Ui.s(16));
+        Ui.padScreen(this);
 
         LinearLayout left = Ui.col(c);
         left.setBackground(Ui.hero(p)); // Bento: nivo 1 (glavna grupa podešavanja)
-        left.setPadding(Ui.s(26), Ui.s(20), Ui.s(26), Ui.s(12));
+        Ui.padCard(left);
         LinearLayout head = Ui.row(c);
         head.addView(new IconView(c, IconView.GEAR, p.accent), Ui.lpm(Ui.s(26), Ui.s(26), 0, 0, Ui.s(12), 0));
         head.addView(Ui.text(c, "Podešavanja", 26, p.text, Ui.MEDIUM));
         Ui.flex(head);
         LinearLayout back = Ui.row(c);
         back.setBackground(Ui.pill(p.chip, Ui.alpha(p.accent, 0x40), p.cardStroke, 16));
-        back.setPadding(Ui.s(10), 0, Ui.s(16), 0);
+        back.setPadding(Ui.s(12), 0, Ui.s(16), 0);
         back.addView(new IconView(c, IconView.BACK, p.text), Ui.lp(Ui.s(20), Ui.s(20)));
         back.addView(Ui.text(c, "HUB", 14, p.text, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(4), 0, 0, 0));
         back.setOnClickListener(new OnClickListener() {
@@ -71,18 +71,18 @@ public class SettingsScreen extends LinearLayout {
             }
         });
         head.addView(back, Ui.lp(Ui.WRAP, Ui.s(38)));
-        left.addView(head, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(6)));
+        left.addView(head, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(8)));
         section(c, left, "IZGLED I EKRAN");
 
         LinearLayout nr = Ui.row(c);
         LinearLayout nt = Ui.col(c);
         nt.addView(Ui.text(c, "Noćni režim", 17, p.text, Ui.MEDIUM));
         nt.addView(Ui.text(c, nc.hasLightSensor() ? "Tapni: Ručno → Auto: svetlo → Auto: zalazak" : "Ručno ili Auto: zalazak (nema senzora svetla)",
-                13, p.textDim, Ui.REGULAR), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(5), 0, 0));
+                13, p.textDim, Ui.REGULAR), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(4), 0, 0));
         nr.addView(nt, Ui.lpw(0, Ui.WRAP, 1f));
         nightMode = Ui.text(c, NightController.label(nc.mode()), 14, p.accent, Ui.BOLD);
         nightMode.setGravity(Gravity.CENTER);
-        nightMode.setPadding(Ui.s(14), 0, Ui.s(14), 0);
+        nightMode.setPadding(Ui.s(16), 0, Ui.s(16), 0);
         nightMode.setBackground(Ui.pill(Ui.alpha(p.accent, 0x1A), Ui.alpha(p.accent, 0x45), Ui.alpha(p.accent, 0x60), 14));
         nightMode.setOnClickListener(new OnClickListener() {
             @Override
@@ -114,7 +114,7 @@ public class SettingsScreen extends LinearLayout {
 
         LinearLayout right = Ui.col(c);
         right.setBackground(Ui.card(p));
-        right.setPadding(Ui.s(24), Ui.s(20), Ui.s(24), Ui.s(16));
+        Ui.padCard(right);
         addThemeRow(c, right, prefs);
         section(c, right, "DIJAGNOSTIKA");
         info(c, right, "Android", Build.VERSION.RELEASE + " · API " + Build.VERSION.SDK_INT + " · " + BuildConfig.FLAVOR);
@@ -143,14 +143,14 @@ public class SettingsScreen extends LinearLayout {
         Ui.flexV(right);
         right.addView(Ui.text(c, "Bento Hub 16 · v" + BuildConfig.VERSION + " · " + BuildConfig.FLAVOR, 12, p.textFaint, Ui.MEDIUM));
         LayoutParams rlp = Ui.lpw(0, Ui.MATCH, 1f);
-        rlp.leftMargin = Ui.s(14);
+        rlp.leftMargin = Ui.gutter();
         addView(right, rlp);
     }
 
     private EditText input(Context c, LinearLayout parent, String value, String hint, final Saver saver) {
         LinearLayout r = Ui.row(c);
         r.setBackground(Ui.round(p.inner, p.cardStroke, 12));
-        r.setPadding(Ui.s(10), 0, Ui.s(6), 0);
+        r.setPadding(Ui.s(12), 0, Ui.s(8), 0);
         final EditText e = new EditText(c);
         e.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.s(14));
         e.setTypeface(Ui.REGULAR);
@@ -189,14 +189,14 @@ public class SettingsScreen extends LinearLayout {
         }
     }
 
-    /** Tema (Liquid Glass / Rustic Glass) i izgled (Auto / Svetli / Tamni); tap menja i odmah primenjuje. */
+    /** Tema (Bento Glass / Liquid Glass / Mocha) i izgled (Auto / Svetli / Tamni); tap menja i odmah primenjuje. */
     private void addThemeRow(final Context c, LinearLayout parent, final Prefs prefs) {
         LinearLayout r = Ui.row(c);
         final String th = prefs.theme();
-        final boolean liquid = !"rustic".equals(th); // izgled (svetlo/tamno) važi za Bento i Liquid
-        // Bento Glass (Alabaster svetlo / Graphite tamno) → Liquid Glass → Rustic Glass → …
+        final boolean liquid = !"rustic".equals(th); // izgled (svetlo/tamno) važi za Bento i Liquid; Mocha je uvek tamna
+        // Bento Glass (Alabaster svetlo / Graphite tamno) → Liquid Glass → Mocha → …
         final String nextTheme = "bento".equals(th) ? "liquid" : ("liquid".equals(th) ? "rustic" : "bento");
-        TextView theme = chip(c, "Tema: " + ("bento".equals(th) ? "Bento Glass" : ("liquid".equals(th) ? "Liquid Glass" : "Rustic Glass")));
+        TextView theme = chip(c, "Tema: " + ("bento".equals(th) ? "Bento Glass" : ("liquid".equals(th) ? "Liquid Glass" : "Mocha")));
         theme.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -220,7 +220,7 @@ public class SettingsScreen extends LinearLayout {
             }
         });
         LinearLayout.LayoutParams lp = Ui.lpw(0, Ui.s(40), 1f);
-        lp.leftMargin = Ui.s(10);
+        lp.leftMargin = Ui.s(12);
         r.addView(look, lp);
         parent.addView(r, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(8)));
 
@@ -237,7 +237,7 @@ public class SettingsScreen extends LinearLayout {
             }
         });
         r2.addView(font, Ui.lpw(0, Ui.s(40), 1f));
-        parent.addView(r2, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(14)));
+        parent.addView(r2, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(16)));
     }
 
     private TextView chip(Context c, String text) {
@@ -254,10 +254,10 @@ public class SettingsScreen extends LinearLayout {
         LinearLayout t = Ui.col(c);
         t.addView(Ui.text(c, "Čuvar ekrana", 17, p.text, Ui.MEDIUM));
         t.addView(Ui.text(c, "Posle 90 s bez dodira: sat preko teme; dodir ga gasi", 13, p.textDim, Ui.REGULAR),
-                Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(5), 0, 0));
+                Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(4), 0, 0));
         r.addView(t, Ui.lpw(0, Ui.WRAP, 1f));
         TextView show = chip(c, "Pokaži");
-        show.setPadding(Ui.s(14), 0, Ui.s(14), 0);
+        show.setPadding(Ui.s(16), 0, Ui.s(16), 0);
         show.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -269,7 +269,7 @@ public class SettingsScreen extends LinearLayout {
         final String nss = "night".equals(ss) ? "always" : ("always".equals(ss) ? "off" : "night");
         TextView mode = Ui.text(c, "always".equals(ss) ? "Uvek" : ("off".equals(ss) ? "Isključen" : "Noću"), 14, p.accent, Ui.BOLD);
         mode.setGravity(Gravity.CENTER);
-        mode.setPadding(Ui.s(14), 0, Ui.s(14), 0);
+        mode.setPadding(Ui.s(16), 0, Ui.s(16), 0);
         mode.setBackground(Ui.pill(Ui.alpha(p.accent, 0x1A), Ui.alpha(p.accent, 0x45), Ui.alpha(p.accent, 0x60), 14));
         mode.setOnClickListener(new OnClickListener() {
             @Override
@@ -278,7 +278,7 @@ public class SettingsScreen extends LinearLayout {
                 ((MainActivity) getContext()).onAppearanceChanged();
             }
         });
-        r.addView(mode, Ui.lpm(Ui.WRAP, Ui.s(38), Ui.s(10), 0, 0, 0));
+        r.addView(mode, Ui.lpm(Ui.WRAP, Ui.s(40), Ui.s(12), 0, 0, 0));
         parent.addView(r, Ui.lpw(Ui.MATCH, 0, 1f));
     }
 
@@ -290,7 +290,7 @@ public class SettingsScreen extends LinearLayout {
         LinearLayout t = Ui.col(c);
         t.addView(Ui.text(c, "Budilnik", 17, p.text, Ui.MEDIUM));
         final TextView sub = Ui.text(c, "", 13, p.accent2, Ui.MEDIUM);
-        sub.setPadding(0, Ui.s(5), Ui.s(8), Ui.s(5));
+        sub.setPadding(0, Ui.s(4), Ui.s(8), Ui.s(4));
         t.addView(sub);
         r.addView(t, Ui.lpw(0, Ui.WRAP, 1f));
         final TextView time = Ui.text(c, AlarmClock.label(c), 20, p.text, Ui.MEDIUM);
@@ -358,7 +358,7 @@ public class SettingsScreen extends LinearLayout {
         LinearLayout r = Ui.row(c);
         LinearLayout t = Ui.col(c);
         t.addView(Ui.text(c, title, 17, p.text, Ui.MEDIUM));
-        t.addView(Ui.text(c, sub, 13, p.textDim, Ui.REGULAR), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(5), 0, 0));
+        t.addView(Ui.text(c, sub, 13, p.textDim, Ui.REGULAR), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(4), 0, 0));
         r.addView(t, Ui.lpw(0, Ui.WRAP, 1f));
         ToggleView tv = new ToggleView(c, prefs.get(key), p.accent, Ui.alpha(p.text, 0x26), knob());
         tv.setListener(new ToggleView.Listener() {
@@ -378,7 +378,7 @@ public class SettingsScreen extends LinearLayout {
 
     /** Naslov kategorije (mala slova u verzalu, prigušeno). */
     private void section(Context c, LinearLayout parent, String t) {
-        parent.addView(Ui.text(c, t, 11, p.textFaint, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(10), 0, Ui.s(4)));
+        parent.addView(Ui.text(c, t, 11, p.textFaint, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(12), 0, Ui.s(4)));
     }
 
     /** Specifikacija uređaja: naziv levo, vrednost desno (tabularne cifre), linija od 1 px u Bento temi. */
@@ -389,7 +389,7 @@ public class SettingsScreen extends LinearLayout {
         TextView val = Ui.text(c, v, 14, p.text, Ui.MEDIUM);
         val.setGravity(Gravity.RIGHT);
         r.addView(val, Ui.lpw(0, Ui.WRAP, 1f));
-        parent.addView(r, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(5), 0, Ui.s(5)));
+        parent.addView(r, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(4), 0, Ui.s(4)));
         return val;
     }
 

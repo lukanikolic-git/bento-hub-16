@@ -162,7 +162,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
 
     // ---------------------------------------------------------------- UI
 
-    /** Samo za snimke ekrana (Faza6_Test): light | dark | night | rustic. Nikad se ne upisuje u prefs. */
+    /** Samo za snimke ekrana (Faza6_Test): light | dark | night | mocha | alabaster | graphite. Nikad se ne upisuje u prefs. */
     private String previewMode;
 
     private Palette choosePalette() {
@@ -171,7 +171,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         if ("light".equals(previewMode)) return Palette.liquidLight();
         if ("dark".equals(previewMode)) return Palette.liquidDark(false);
         if ("night".equals(previewMode)) return Palette.nightAmber();
-        if ("rustic".equals(previewMode)) return Palette.day();
+        if ("rustic".equals(previewMode) || "mocha".equals(previewMode)) return Palette.mocha(false);
         if ("alabaster".equals(previewMode)) return Palette.bentoAlabaster();
         if ("graphite".equals(previewMode)) return Palette.bentoGraphite(false);
         return Palette.select(prefs.theme(), prefs.appearance(), n, prefs.amberClock(), hour);
@@ -245,9 +245,9 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
 
         warnStrip = Ui.text(this, "", 14, pal.warn, Ui.BOLD);
         warnStrip.setBackground(Ui.round(Ui.alpha(pal.warn, 0x1E), Ui.alpha(pal.warn, 0x70), 12));
-        warnStrip.setPadding(Ui.s(14), Ui.s(9), Ui.s(14), Ui.s(9));
+        warnStrip.setPadding(Ui.s(16), Ui.s(8), Ui.s(16), Ui.s(8));
         warnStrip.setVisibility(View.GONE);
-        shell.addView(warnStrip, Ui.lpm(Ui.MATCH, Ui.WRAP, Ui.s(16), Ui.s(6), Ui.s(16), 0));
+        shell.addView(warnStrip, Ui.lpm(Ui.MATCH, Ui.WRAP, Ui.s(16), Ui.s(8), Ui.s(16), 0));
 
         FrameLayout content = new FrameLayout(this);
         hub = new HubScreen(this, pal, this);
@@ -297,12 +297,13 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
             }
         });
         // Bento: tanji dok (60 + margine ≤ visina iz v0.5.1)
-        shell.addView(audioBar, Ui.lpm(Ui.MATCH, Ui.s(pal.bento ? 60 : 72), Ui.s(16), 0, Ui.s(16), Ui.s(pal.bento ? 12 : 14)));
+        shell.addView(audioBar, Ui.lpm(Ui.MATCH, Ui.s(pal.bento ? 56 : 72), Ui.s(16), 0, Ui.s(16), Ui.s(16)));
         root.addView(shell, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
 
         uiRoot = root;
         makeNightClock();
         nightClock.setVisibility(clockShown ? View.VISIBLE : View.GONE);
+        getWindow().setFormat(android.graphics.PixelFormat.RGBA_8888); // 32-bitna površina: glatki prelazi bez traka
         setContentView(root);
 
         shifter.attach(shell);

@@ -51,7 +51,7 @@ public class TopBar extends LinearLayout {
             int ih = Ui.s(62) - Ui.s(6) - Ui.s(2);
             setBackground(new android.graphics.drawable.InsetDrawable(Ui.glassBar(p, ih / 2), Ui.s(8), Ui.s(6), Ui.s(8), Ui.s(2)));
         }
-        setPadding(Ui.s(p.liquid ? 20 : 16), Ui.s(8), Ui.s(p.liquid ? 18 : 16), Ui.s(4));
+        setPadding(Ui.s(p.bento ? 16 : 20), Ui.s(8), Ui.s(p.bento ? 16 : 20), Ui.s(4)); // Bento: poravnato sa ivicom kartica
 
         // Brend
         View dot = new View(c);
@@ -75,11 +75,11 @@ public class TopBar extends LinearLayout {
                 // ikonica u boji taba + naziv; uspravno neaktivni tabovi pokazuju samo ikonicu (kao kompaktni iPadOS)
                 LinearLayout tv = Ui.row(c);
                 tv.setGravity(Gravity.CENTER);
-                tv.setPadding(Ui.s(p.bento ? 11 : 12), Ui.s(8), Ui.s(p.bento ? 11 : 13), Ui.s(8));
+                tv.setPadding(Ui.s(12), Ui.s(8), Ui.s(12), Ui.s(8));
                 IconView ic = new IconView(c, TAB_ICONS[i], tabColor(i));
                 tv.addView(ic, Ui.lp(Ui.s(18), Ui.s(18)));
                 TextView t = Ui.text(c, TABS_LQ[i], 14, p.lq.inkInactive, Ui.MEDIUM);
-                tv.addView(t, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(6), 0, 0, 0));
+                tv.addView(t, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(8), 0, 0, 0));
                 tv.setOnClickListener(click);
                 Ui.pressFx(tv);
                 tabs[i] = t;
@@ -89,8 +89,8 @@ public class TopBar extends LinearLayout {
             } else {
                 TextView t = Ui.text(c, TABS[i], 13.5f, p.textDim, Ui.BOLD);
                 t.setGravity(Gravity.CENTER);
-                int hp = Ui.s(Ui.portrait ? 9 : 14);
-                t.setPadding(hp, Ui.s(9), hp, Ui.s(9));
+                int hp = Ui.s(Ui.portrait ? 8 : 16);
+                t.setPadding(hp, Ui.s(8), hp, Ui.s(8));
                 t.setOnClickListener(click);
                 tabs[i] = t;
                 tabViews[i] = t;
@@ -118,7 +118,7 @@ public class TopBar extends LinearLayout {
                 l.onNightToggle();
             }
         });
-        addView(moon, Ui.lpm(Ui.s(40), Ui.s(40), Ui.s(6), 0, 0, 0));
+        addView(moon, Ui.lpm(Ui.s(40), Ui.s(40), Ui.s(8), 0, 0, 0));
 
         gear = circleButton(c, IconView.GEAR, p.textDim);
         gear.setOnClickListener(new OnClickListener() {
@@ -131,7 +131,7 @@ public class TopBar extends LinearLayout {
     }
 
     private LayoutParams badgeLp() {
-        return Ui.lpm(Ui.WRAP, Ui.s(32), Ui.s(6), 0, 0, 0);
+        return Ui.lpm(Ui.WRAP, Ui.s(32), Ui.s(8), 0, 0, 0);
     }
 
     private IconView circleButton(Context c, int type, int color) {
@@ -327,10 +327,10 @@ public class TopBar extends LinearLayout {
             super(c);
             setOrientation(HORIZONTAL);
             setGravity(Gravity.CENTER_VERTICAL);
-            setPadding(Ui.s(10), 0, Ui.s(12), 0);
+            setPadding(Ui.s(12), 0, Ui.s(12), 0);
             if (!p.bento) setBackground(Ui.round(p.chip, p.cardStroke, 16)); // Bento: status kao običan tekst
             icon = new IconView(c, iconType, p.textDim);
-            addView(icon, Ui.lpm(Ui.s(16), Ui.s(16), 0, 0, Ui.s(6), 0));
+            addView(icon, Ui.lpm(Ui.s(16), Ui.s(16), 0, 0, Ui.s(8), 0));
             label = Ui.text(c, text, 12.5f, p.textDim, Ui.MEDIUM);
             addView(label);
         }

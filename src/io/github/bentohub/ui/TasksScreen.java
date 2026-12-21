@@ -46,7 +46,7 @@ public class TasksScreen extends FrameLayout {
         sp = c.getSharedPreferences("bento", Context.MODE_PRIVATE);
         LinearLayout row = Ui.row(c);
         row.setGravity(Gravity.TOP);
-        row.setPadding(Ui.s(16), Ui.s(10), Ui.s(16), Ui.s(16));
+        Ui.padScreen(row);
         addView(row, new LayoutParams(Ui.MATCH, Ui.MATCH));
 
         LinearLayout left = column(c);
@@ -58,7 +58,7 @@ public class TasksScreen extends FrameLayout {
         mailHead = header(c, right, IconView.MAIL, "Gmail", "→ pročitano   ← sakrij");
         mailList = list(c, right);
         LinearLayout.LayoutParams rlp = Ui.lpw(0, Ui.MATCH, 1.1f);
-        rlp.leftMargin = Ui.s(14);
+        rlp.leftMargin = Ui.gutter();
         row.addView(right, rlp);
         Ui.flip(row);
 
@@ -69,7 +69,7 @@ public class TasksScreen extends FrameLayout {
         undoBar.addView(undoText, Ui.lpw(0, Ui.WRAP, 1f));
         undoBtn = Ui.text(c, "PONIŠTI", 15, p.accent, Ui.BOLD);
         undoBtn.setGravity(Gravity.CENTER);
-        undoBtn.setPadding(Ui.s(18), 0, Ui.s(18), 0);
+        undoBtn.setPadding(Ui.s(16), 0, Ui.s(16), 0);
         undoBtn.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -79,20 +79,20 @@ public class TasksScreen extends FrameLayout {
         undoBar.addView(undoBtn, Ui.lp(Ui.WRAP, Ui.MATCH));
         undoBar.setVisibility(GONE);
         LayoutParams ulp = new LayoutParams(Ui.s(560), Ui.s(54), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        ulp.bottomMargin = Ui.s(26);
+        ulp.bottomMargin = Ui.s(24);
         addView(undoBar, ulp);
     }
 
     private LinearLayout column(Context c) {
         LinearLayout l = Ui.col(c);
         l.setBackground(Ui.cardDense(p));
-        l.setPadding(Ui.s(18), Ui.s(16), Ui.s(18), Ui.s(12));
+        Ui.padCard(l);
         return l;
     }
 
     private TextView header(Context c, LinearLayout parent, int icon, String title, String hint) {
         LinearLayout hd = Ui.row(c);
-        hd.addView(new IconView(c, icon, p.accent), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(10), 0));
+        hd.addView(new IconView(c, icon, p.accent), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(8), 0));
         TextView t = Ui.text(c, title, 20, p.text, Ui.MEDIUM);
         hd.addView(t);
         Ui.flex(hd);
@@ -150,7 +150,7 @@ public class TasksScreen extends FrameLayout {
                     onTaskSwiped((JSONObject) row.tag2, right);
                 }
             });
-            taskList.addView(r, Ui.lpm(Ui.MATCH, Ui.s(66), 0, 0, 0, Ui.s(8)));
+            taskList.addView(r, Ui.lpm(Ui.MATCH, Ui.s(64), 0, 0, 0, Ui.s(8)));
             shown++;
         }
         taskHead.setText("Zadaci · " + shown + (online ? "" : " (keš)"));
@@ -163,7 +163,7 @@ public class TasksScreen extends FrameLayout {
         PcBridge.Hub h = PcBridge.hub();
         if (h == null || h.dlDate.length == 0) return;
         TextView t = Ui.text(c, "ROKOVI", 11, p.textFaint, Ui.BOLD);
-        taskList.addView(t, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(4), 0, 0, Ui.s(6)));
+        taskList.addView(t, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(4), 0, 0, Ui.s(8)));
         java.util.Calendar now = TimeFmt.now();
         for (int i = 0; i < h.dlDate.length && i < 5; i++) {
             int d = daysUntil(h.dlDate[i], now);
@@ -172,14 +172,14 @@ public class TasksScreen extends FrameLayout {
             LinearLayout r = Ui.row(c);
             if (p.bento) taskList.addView(Ui.hairline(c, p), Ui.lp(Ui.MATCH, 1)); // rokovi bez kutija
             else r.setBackground(Ui.round(p.inner, p.cardStroke, 12));
-            r.setPadding(Ui.s(14), 0, Ui.s(14), 0);
+            r.setPadding(Ui.s(16), 0, Ui.s(16), 0);
             TextView w = Ui.text(c, when, 13, d <= 0 && d != Integer.MIN_VALUE ? p.warn : (d <= 2 ? p.accent : p.textDim), Ui.BOLD);
             r.addView(w, Ui.lp(Ui.s(78), Ui.WRAP));
             r.addView(Ui.text(c, h.dlText[i], 15, p.text, Ui.MEDIUM), Ui.lpw(0, Ui.WRAP, 1f));
-            taskList.addView(r, Ui.lpm(Ui.MATCH, Ui.s(44), 0, 0, 0, Ui.s(6)));
+            taskList.addView(r, Ui.lpm(Ui.MATCH, Ui.s(44), 0, 0, 0, Ui.s(8)));
         }
         TextView t2 = Ui.text(c, "DANAS", 11, p.textFaint, Ui.BOLD);
-        taskList.addView(t2, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(4), Ui.s(8), 0, Ui.s(6)));
+        taskList.addView(t2, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(4), Ui.s(8), 0, Ui.s(8)));
     }
 
     /** Broj dana od danas do "YYYY-MM-DD" (negativno = prošlo), MIN_VALUE ako datum nije ispravan. */
@@ -220,7 +220,7 @@ public class TasksScreen extends FrameLayout {
                         onMailSwiped(row, (JSONObject) row.tag2, right);
                     }
                 });
-                mailList.addView(r, Ui.lpm(Ui.MATCH, Ui.s(84), 0, 0, 0, Ui.s(8)));
+                mailList.addView(r, Ui.lpm(Ui.MATCH, Ui.s(80), 0, 0, 0, Ui.s(8)));
                 shown++;
             }
         }
@@ -236,7 +236,7 @@ public class TasksScreen extends FrameLayout {
 
     private void empty(LinearLayout l, String msg) {
         TextView t = Ui.para(getContext(), msg, 15, p.textFaint, 3);
-        t.setPadding(Ui.s(6), Ui.s(10), 0, 0);
+        t.setPadding(Ui.s(8), Ui.s(12), 0, 0);
         l.addView(t);
     }
 
@@ -244,7 +244,7 @@ public class TasksScreen extends FrameLayout {
         LinearLayout f = Ui.col(c);
         f.setGravity(Gravity.CENTER_VERTICAL);
         f.setBackground(Ui.round(p.inner, p.bento ? 0 : p.cardStroke, 12)); // Bento: ravna podloga (potrebna za prevlačenje)
-        f.setPadding(Ui.s(14), 0, Ui.s(14), 0);
+        f.setPadding(Ui.s(16), 0, Ui.s(16), 0);
         f.addView(Ui.text(c, title, 15.5f, p.text, Ui.MEDIUM));
         if (sub != null && sub.length() > 0) f.addView(Ui.text(c, sub, 13, p.textDim, Ui.REGULAR), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(4), 0, 0));
         if (snippet != null && snippet.length() > 0) f.addView(Ui.text(c, snippet, 12, p.textFaint, Ui.REGULAR), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(3), 0, 0));
@@ -254,11 +254,11 @@ public class TasksScreen extends FrameLayout {
     private SwipeRow swipe(Context c, View front, String rightLabel, int rightColor, String leftLabel, int leftColor) {
         TextView r = Ui.text(c, rightLabel, 15, rightColor, Ui.BOLD);
         r.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
-        r.setPadding(Ui.s(18), 0, 0, 0);
+        r.setPadding(Ui.s(16), 0, 0, 0);
         r.setBackground(Ui.round(Ui.alpha(rightColor, 0x30), 0, 12));
         TextView l = Ui.text(c, leftLabel, 15, leftColor, Ui.BOLD);
         l.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
-        l.setPadding(0, 0, Ui.s(18), 0);
+        l.setPadding(0, 0, Ui.s(16), 0);
         l.setBackground(Ui.round(Ui.alpha(leftColor, 0x30), 0, 12));
         return new SwipeRow(c, r, l, front);
     }

@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Document ID | BH16-TS-001-EN |
-| Document version | 1.4 |
-| Software version | 0.7.0 (versionCode 18) |
+| Document version | 1.5 |
+| Software version | 0.7.1 (versionCode 19) |
 | Date | 21 December 2026 |
 | Status | Current; v0.5.1 awaiting on-device confirmation |
 | Author | developer (developer): all code, build, tests and documentation |
@@ -251,6 +251,11 @@ The factor comes from the real size of the root view.
 - **Navigation and dock:** text + icon tabs, active with a 2 px accent underline; status (Wi-Fi, battery, PC) as plain text; 60-unit bottom dock, play without disc, thin slider.
 - **Screens:** HUB (boxless clock, glass weather, hairline mail/tasks), AUDIO (player as hero), Settings (categories + spec-sheet diagnostics), FOCUS (boxless ring).
 
+### 8.2c v0.7.1: backdrop, spacing, Mocha
+- **Backdrop:** 256×192 fluid and 64×64 frost are ARGB_8888 without dithering; window `RGBA_8888`; orb falloff (1 − d²/r²)³. (565 + Bayer pattern showed as dots when upscaled 4×.)
+- **Spacing (4-pt grid):** 4 · 8 · 12 · 16 · 20 · 24 · 32. Screen margin = card gutter = 16; card padding 20; title → content 12; rows 8; icon → text 8/12. Helpers `Ui.padScreen`, `Ui.padCard`, `Ui.gutter`.
+- **Mocha** replaces Rustic (wood): `#2B211B`→`#15100D`, text `#F3E9DC`/`#C2B2A1`, copper accent `#D08A5C`, sage `#9DB48A`; Bento tiers.
+
 ### 8.3 Drawing performance
 Zero allocations in `onDraw`; icon paths are built in `onSizeChanged` in pixel space; no `canvas.scale`
 (HWUI 4.1), no blur and no `clipPath`.
@@ -366,6 +371,7 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.6.2 | Tabs with icons and Apple colours, tinted droplet, screensaver row in Settings, night by sunset (no light sensor) |
 | 0.6.3 | Fullscreen with root (SystemUI), less bridge internet traffic (20/10/30 min, gzip, 304, byte counter) |
 | 0.6.4 | Test: tablet has no root (bar stays); sliders ≤ 24 units, blue fill in light appearance |
+| 0.7.1 | Smooth backdrop (ARGB_8888), single spacing scale, Mocha replaces wood |
 | 0.7.0 | Bento Glass (Alabaster + Graphite), 3 surface tiers, calm navigation and dock, reorganised Settings |
 
 ## Appendix B: Document history
@@ -376,4 +382,5 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 1.1 | 2026-12-21 | v0.5.3: FR-11–FR-14, calendar, alarm, bridge RAM target 30 MB |
 | 1.2 | 2026-12-21 | v0.6.0: Liquid Glass (8.2a), ADR-10, `PlaceholderScreen` removed |
 | 1.3 | 2026-12-21 | v0.6.1: Apple colours, fonts, screensaver |
+| 1.5 | 2026-12-21 | v0.7.1 (8.2c) |
 | 1.4 | 2026-12-21 | v0.7.0: Bento Glass (8.2b) |

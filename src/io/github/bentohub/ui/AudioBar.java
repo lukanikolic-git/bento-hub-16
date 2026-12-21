@@ -42,13 +42,13 @@ public class AudioBar extends LinearLayout {
                 if (onModeToggle != null) onModeToggle.run();
             }
         });
-        addView(srcChip, Ui.lpm(Ui.s(58), Ui.s(46), 0, 0, Ui.s(12), 0));
+        addView(srcChip, Ui.lpm(Ui.s(56), Ui.s(48), 0, 0, Ui.s(12), 0));
 
         LinearLayout info = Ui.col(c);
         title = Ui.text(c, "", 16, p.text, Ui.MEDIUM);
         info.addView(title);
         sub = Ui.text(c, "", 12.5f, p.textDim, Ui.REGULAR);
-        info.addView(sub, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(5), 0, 0));
+        info.addView(sub, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(4), 0, 0));
         info.setOnClickListener(openAudio);
         addView(info, Ui.lpw(0, Ui.WRAP, 1.3f));
 
@@ -56,7 +56,7 @@ public class AudioBar extends LinearLayout {
         play = (IconView) control(c, IconView.PLAY, true, 1);
         View next = control(c, IconView.NEXT, false, 2);
         addView(prev, Ui.lp(Ui.s(44), Ui.s(44)));
-        addView(play, Ui.lpm(Ui.s(52), Ui.s(52), Ui.s(10), 0, Ui.s(10), 0));
+        addView(play, Ui.lpm(Ui.s(48), Ui.s(48), Ui.s(12), 0, Ui.s(12), 0));
         addView(next, Ui.lp(Ui.s(44), Ui.s(44)));
         Ui.flex(this);
 
@@ -74,7 +74,7 @@ public class AudioBar extends LinearLayout {
                 } else bridge.command("mute");
             }
         });
-        addView(speaker, Ui.lpm(Ui.s(38), Ui.s(38), 0, 0, Ui.s(6), 0));
+        addView(speaker, Ui.lpm(Ui.s(40), Ui.s(40), 0, 0, Ui.s(8), 0));
         vol = new LevelBar(c, Ui.alpha(p.text, 0x22), p.textDim, -1);
         Ui.slider(vol, p);
         vol.setListener(new LevelBar.Listener() {

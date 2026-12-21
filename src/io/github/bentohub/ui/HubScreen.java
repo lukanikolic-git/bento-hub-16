@@ -39,8 +39,8 @@ public class HubScreen extends LinearLayout {
         super(c);
         p = pal;
         setOrientation(VERTICAL);
-        setPadding(Ui.s(16), Ui.s(10), Ui.s(16), Ui.s(16));
-        int gap = Ui.s(14);
+        Ui.padScreen(this);
+        int gap = Ui.gutter();
 
         LinearLayout r1 = new LinearLayout(c);
         LinearLayout r2 = new LinearLayout(c);
@@ -67,9 +67,9 @@ public class HubScreen extends LinearLayout {
         LinearLayout next = Ui.row(c);
         if (!p.bento) {
             next.setBackground(Ui.round(p.inner, 0, 14));
-            next.setPadding(Ui.s(14), 0, Ui.s(14), 0);
+            next.setPadding(Ui.s(16), 0, Ui.s(16), 0);
         } else next.setPadding(Ui.s(4), 0, 0, 0);
-        next.addView(new IconView(c, IconView.CAL, p.accent), Ui.lpm(Ui.s(20), Ui.s(20), 0, 0, Ui.s(10), 0));
+        next.addView(new IconView(c, IconView.CAL, p.accent), Ui.lpm(Ui.s(20), Ui.s(20), 0, 0, Ui.s(8), 0));
         next.addView(Ui.text(c, "Sledeće:", 15, p.text, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(8), 0));
         nextText = Ui.text(c, "", 15, p.textDim, Ui.REGULAR);
         next.addView(nextText, Ui.lpw(0, Ui.WRAP, 1f));
@@ -82,7 +82,7 @@ public class HubScreen extends LinearLayout {
         if (p.bento) weather.setBackground(Ui.hero(p)); // nivo 1: jedina staklena zona na HUB-u
         LinearLayout wh = Ui.row(c);
         wIcon = new IconView(c, IconView.PARTLY, p.accent);
-        wh.addView(wIcon, Ui.lpm(Ui.s(24), Ui.s(24), 0, 0, Ui.s(10), 0));
+        wh.addView(wIcon, Ui.lpm(Ui.s(24), Ui.s(24), 0, 0, Ui.s(12), 0));
         wh.addView(Ui.text(c, "Vreme · " + WeatherInfo.PLACE, 17, p.text, Ui.MEDIUM));
         Ui.flex(wh);
         wChip = chip(c, "");
@@ -91,20 +91,20 @@ public class HubScreen extends LinearLayout {
         Ui.flexV(weather);
         LinearLayout tw = Ui.row(c);
         temp = new TightText(c, Ui.s(96), p.text, p.liquid ? Ui.DISPLAY : Ui.LIGHT);
-        tw.addView(temp, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(18), 0));
+        tw.addView(temp, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(16), 0));
         LinearLayout tc = Ui.col(c);
         cond = Ui.text(c, "", 18, p.textDim, Ui.MEDIUM);
         tc.addView(cond);
         feels = Ui.text(c, "", 13.5f, p.textFaint, Ui.REGULAR);
-        tc.addView(feels, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(5), 0, 0));
+        tc.addView(feels, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(4), 0, 0));
         advice = Ui.text(c, "", 15, p.accent, Ui.BOLD);
-        tc.addView(advice, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(6), 0, 0));
+        tc.addView(advice, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(8), 0, 0));
         tw.addView(tc, Ui.lpw(0, Ui.WRAP, 1f));
         weather.addView(tw, Ui.lp(Ui.MATCH, Ui.WRAP));
         Ui.flexV(weather);
         chart = new WeatherChartView(c, p.liquid ? p.lq.chart : p.accent, p.liquid ? p.lq.chart : p.accent2, p.textFaint, Ui.MEDIUM, Ui.s(11.5f));
         if (!p.bento) chart.setBackground(Ui.round(p.inner, 0, 12));
-        chart.setPadding(Ui.s(6), Ui.s(4), Ui.s(6), Ui.s(2));
+        chart.setPadding(Ui.s(8), Ui.s(4), Ui.s(8), Ui.s(2));
         weather.addView(chart, Ui.lp(Ui.MATCH, Ui.s(86)));
         LayoutParams wlp = Ui.lpw(0, Ui.MATCH, 1f);
         wlp.leftMargin = gap;
@@ -113,14 +113,14 @@ public class HubScreen extends LinearLayout {
         // (3) Obsidian / Dnevna beleška
         LinearLayout note = card(c);
         LinearLayout nh = Ui.row(c);
-        nh.addView(new IconView(c, IconView.NOTE, p.accent2), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(10), 0));
+        nh.addView(new IconView(c, IconView.NOTE, p.accent2), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(8), 0));
         nh.addView(Ui.text(c, "Dnevna beleška", 17, p.text, Ui.MEDIUM));
         Ui.flex(nh);
         noteFile = Ui.text(c, "", 13, p.textFaint, Ui.MEDIUM);
         nh.addView(noteFile);
         note.addView(nh, Ui.lp(Ui.MATCH, Ui.WRAP));
         noteState = Ui.text(c, "", 13, p.accent2, Ui.BOLD);
-        note.addView(noteState, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(14), 0, 0));
+        note.addView(noteState, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(16), 0, 0));
         noteBody = Ui.para(c, "", 16, p.textDim, 3);
         note.addView(noteBody, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(8), 0, 0));
         Ui.flexV(note);
@@ -138,7 +138,7 @@ public class HubScreen extends LinearLayout {
         // (4) Mejlovi & Zadaci + brzi FOKUS
         LinearLayout mail = card(c);
         LinearLayout mh = Ui.row(c);
-        mh.addView(new IconView(c, IconView.MAIL, p.accent), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(10), 0));
+        mh.addView(new IconView(c, IconView.MAIL, p.accent), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(8), 0));
         mh.addView(Ui.text(c, "Mejlovi & Zadaci", 17, p.text, Ui.MEDIUM));
         mail.addView(mh, Ui.lp(Ui.MATCH, Ui.WRAP));
         TextView[] mr = infoRow(c, mail, IconView.MAIL, "Gmail", Ui.s(12));
@@ -154,9 +154,9 @@ public class HubScreen extends LinearLayout {
             focus.setPadding(Ui.s(2), 0, Ui.s(2), 0);
         } else {
             focus.setBackground(Ui.pill(Ui.alpha(p.accent, 0x2A), Ui.alpha(p.accent, 0x55), Ui.alpha(p.accent, 0x60), 14));
-            focus.setPadding(Ui.s(14), 0, Ui.s(16), 0);
+            focus.setPadding(Ui.s(16), 0, Ui.s(16), 0);
         }
-        focus.addView(new IconView(c, IconView.FOCUS, p.accent), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(10), 0));
+        focus.addView(new IconView(c, IconView.FOCUS, p.accent), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(8), 0));
         focusLabel = Ui.text(c, "FOKUS", 15, p.text, Ui.BOLD);
         focus.addView(focusLabel);
         Ui.flex(focus);
@@ -190,14 +190,14 @@ public class HubScreen extends LinearLayout {
     private LinearLayout card(Context c) {
         LinearLayout l = Ui.col(c);
         l.setBackground(Ui.card(p));
-        l.setPadding(Ui.s(20), Ui.s(18), Ui.s(20), Ui.s(18));
+        Ui.padCard(l);
         return l;
     }
 
     private TextView chip(Context c, String t) {
         TextView v = Ui.text(c, t, 10.5f, p.textFaint, Ui.BOLD);
         if (!p.bento) v.setBackground(Ui.round(p.inner, 0, 10));
-        v.setPadding(Ui.s(8), Ui.s(5), Ui.s(8), Ui.s(5));
+        v.setPadding(Ui.s(8), Ui.s(4), Ui.s(8), Ui.s(4));
         return v;
     }
 
@@ -205,7 +205,7 @@ public class HubScreen extends LinearLayout {
         LinearLayout l = Ui.col(c);
         l.addView(Ui.text(c, k, 10.5f, p.textFaint, Ui.BOLD));
         TextView v = Ui.text(c, "—", 17, p.text, Ui.MEDIUM);
-        l.addView(v, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(5), 0, 0));
+        l.addView(v, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(4), 0, 0));
         parent.addView(l, Ui.lpw(0, Ui.WRAP, k.length() > 8 ? 1.5f : 1f));
         return v;
     }
@@ -219,9 +219,9 @@ public class HubScreen extends LinearLayout {
             r.setPadding(Ui.s(2), 0, Ui.s(2), 0);
         } else {
             r.setBackground(Ui.round(p.inner, 0, 12));
-            r.setPadding(Ui.s(12), 0, Ui.s(14), 0);
+            r.setPadding(Ui.s(12), 0, Ui.s(16), 0);
         }
-        r.addView(new IconView(c, icon, p.textDim), Ui.lpm(Ui.s(18), Ui.s(18), 0, 0, Ui.s(10), 0));
+        r.addView(new IconView(c, icon, p.textDim), Ui.lpm(Ui.s(18), Ui.s(18), 0, 0, Ui.s(8), 0));
         LinearLayout col = Ui.col(c);
         LinearLayout line = Ui.row(c);
         line.addView(Ui.text(c, k, 15, p.text, Ui.MEDIUM));
@@ -232,7 +232,7 @@ public class HubScreen extends LinearLayout {
         TextView sub = Ui.text(c, "", 12.5f, p.textFaint, Ui.REGULAR);
         col.addView(sub, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(4), 0, 0));
         r.addView(col, Ui.lpw(0, Ui.WRAP, 1f));
-        parent.addView(r, Ui.lpm(Ui.MATCH, Ui.s(54), 0, top, 0, 0));
+        parent.addView(r, Ui.lpm(Ui.MATCH, Ui.s(56), 0, top, 0, 0));
         return new TextView[]{v, sub};
     }
 
@@ -240,7 +240,7 @@ public class HubScreen extends LinearLayout {
     private TextView link(Context c, String t) {
         TextView b = Ui.text(c, t, 15, p.accent, Ui.MEDIUM);
         b.setGravity(Gravity.CENTER_VERTICAL);
-        b.setPadding(Ui.s(2), 0, Ui.s(10), 0);
+        b.setPadding(Ui.s(2), 0, Ui.s(12), 0);
         b.setBackground(Ui.pressable(Ui.round(0, 0, 10), Ui.round(p.chip, 0, 10)));
         return b;
     }
@@ -248,7 +248,7 @@ public class HubScreen extends LinearLayout {
     TextView button(Context c, String t, boolean primary) {
         TextView b = Ui.text(c, t, 15, primary ? p.onAccent : p.text, Ui.BOLD);
         b.setGravity(Gravity.CENTER);
-        b.setPadding(Ui.s(20), 0, Ui.s(22), 0);
+        b.setPadding(Ui.s(20), 0, Ui.s(24), 0);
         if (primary) b.setBackground(Ui.pill(p.accent2, Ui.alpha(p.accent2, 0xB0), 0, 14));
         else b.setBackground(Ui.pill(p.chip, Ui.alpha(p.accent, 0x40), p.cardStroke, 14));
         return b;

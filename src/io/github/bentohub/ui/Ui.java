@@ -265,6 +265,29 @@ public final class Ui {
         return l;
     }
 
+    // ---------------------------------------------------------------- Razmaci (v0.7.1)
+    /**
+     * Jedna skala za celu aplikaciju (4-pt mreža): 4 · 8 · 12 · 16 · 20 · 24 · 32.
+     * Pravila: margina ekrana = razmak između kartica = 16; unutrašnji razmak svake kartice = 20;
+     * naslov → sadržaj 12; redovi liste 8; ikonica → tekst 8 (mala) ili 12 (naslovna); nova sekcija 24.
+     */
+    public static final int SP_XS = 4, SP_S = 8, SP_M = 12, SP_L = 16, SP_CARD = 20, SP_XL = 24, SP_XXL = 32;
+
+    /** Razmak između kartica/kolona (isti kao margina ekrana). */
+    public static int gutter() {
+        return s(SP_L);
+    }
+
+    /** Koren ekrana: margina 16 levo/desno/dole, 8 ispod gornje trake. */
+    public static void padScreen(View v) {
+        v.setPadding(s(SP_L), s(SP_S), s(SP_L), s(SP_L));
+    }
+
+    /** Unutrašnji razmak kartice (svi nivoi, sve teme). */
+    public static void padCard(View v) {
+        v.setPadding(s(SP_CARD), s(SP_CARD), s(SP_CARD), s(SP_CARD));
+    }
+
     public static LinearLayout.LayoutParams lp(int w, int h) {
         return new LinearLayout.LayoutParams(w, h);
     }

@@ -71,7 +71,7 @@ public class AudioScreen extends LinearLayout {
         tab = TabAudio.get(c);
         onTyping = typing;
         setOrientation(VERTICAL);
-        setPadding(Ui.s(16), Ui.s(6), Ui.s(16), Ui.s(16));
+        Ui.padScreen(this);
 
         LinearLayout seg = Ui.row(c);
         segPc = segButton(c, "PC  ·  računar", false);
@@ -80,7 +80,7 @@ public class AudioScreen extends LinearLayout {
         seg.addView(segTab, Ui.lpm(Ui.s(190), Ui.s(40), Ui.s(8), 0, 0, 0));
         Ui.flex(seg);
         seg.addView(Ui.text(c, "Tablet radi i kad je PC ugašen (3,5 mm / zvučnik)", 12.5f, p.textFaint, Ui.MEDIUM));
-        addView(seg, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(10)));
+        addView(seg, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.gutter()));
 
         FrameLayout body = new FrameLayout(c);
         addView(body, Ui.lpw(Ui.MATCH, 0, 1f));
@@ -89,10 +89,10 @@ public class AudioScreen extends LinearLayout {
         LinearLayout pcRow = new LinearLayout(c);
         LinearLayout left = card(c);
         left.addView(Ui.text(c, "Izvori na PC-u", 17, p.text, Ui.MEDIUM));
-        left.addView(sourceRow(c, IconView.WAVE, SPOTIFY_GREEN, "Spotify", "spotify"), Ui.lpm(Ui.MATCH, Ui.s(50), 0, Ui.s(10), 0, 0));
+        left.addView(sourceRow(c, IconView.WAVE, SPOTIFY_GREEN, "Spotify", "spotify"), Ui.lpm(Ui.MATCH, Ui.s(48), 0, Ui.s(12), 0, 0));
         LinearLayout yt = Ui.row(c);
         yt.setBackground(Ui.round(p.inner, 0, 12));
-        yt.setPadding(Ui.s(10), 0, Ui.s(6), 0);
+        yt.setPadding(Ui.s(12), 0, Ui.s(8), 0);
         yt.addView(new IconView(c, IconView.PLAY, YT_RED), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(8), 0));
         ytQuery = edit(c, "YouTube: traži i pusti na PC-u");
         yt.addView(ytQuery, Ui.lpw(0, Ui.s(44), 1f));
@@ -107,7 +107,7 @@ public class AudioScreen extends LinearLayout {
             }
         });
         yt.addView(go, Ui.lp(Ui.WRAP, Ui.s(38)));
-        left.addView(yt, Ui.lpm(Ui.MATCH, Ui.s(52), 0, Ui.s(8), 0, 0));
+        left.addView(yt, Ui.lpm(Ui.MATCH, Ui.s(48), 0, Ui.s(8), 0, 0));
         LinearLayout ph = Ui.row(c);
         ph.addView(Ui.text(c, "PC muzika (music_dir)", 13, p.textFaint, Ui.BOLD));
         Ui.flex(ph);
@@ -119,7 +119,7 @@ public class AudioScreen extends LinearLayout {
             }
         });
         ph.addView(all, Ui.lp(Ui.WRAP, Ui.s(34)));
-        left.addView(ph, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, Ui.s(6)));
+        left.addView(ph, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, Ui.s(8)));
         pcList = scrollList(c, left);
         pcRow.addView(left, Ui.lpw(0, Ui.MATCH, p.bento ? 0.8f : 0.9f));
 
@@ -137,7 +137,7 @@ public class AudioScreen extends LinearLayout {
         title.setMaxLines(2);
         now.addView(title, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
         artist = Ui.text(c, "", 15, p.textDim, Ui.MEDIUM);
-        now.addView(artist, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(6), 0, 0));
+        now.addView(artist, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(8), 0, 0));
         Ui.flexV(now);
         LinearLayout ctl = Ui.row(c);
         ctl.addView(round(c, IconView.PREV, false, 50, cmd("prev")), Ui.lp(Ui.s(50), Ui.s(50)));
@@ -153,19 +153,19 @@ public class AudioScreen extends LinearLayout {
             }
         });
         LayoutParams sk = Ui.lpw(0, Ui.s(30), 1f);
-        sk.leftMargin = Ui.s(18);
+        sk.leftMargin = Ui.s(16);
         ctl.addView(pcSeek, sk);
         now.addView(ctl, Ui.lp(Ui.MATCH, Ui.WRAP));
         LinearLayout vr = Ui.row(c);
         vr.setBackground(Ui.round(p.inner, 0, 14));
-        vr.setPadding(Ui.s(8), 0, Ui.s(14), 0);
+        vr.setPadding(Ui.s(8), 0, Ui.s(16), 0);
         mute = new IconView(c, IconView.SPEAKER, p.textDim);
         mute.setBackground(Ui.pressable(Ui.oval(0), Ui.oval(p.chip)));
         int mp = Ui.s(10);
         mute.setPadding(mp, mp, mp, mp);
         mute.setOnClickListener(cmd("mute"));
         vr.addView(mute, Ui.lp(Ui.s(42), Ui.s(42)));
-        vr.addView(round(c, IconView.MINUS, false, 36, cmd("voldown")), Ui.lpm(Ui.s(36), Ui.s(36), Ui.s(4), 0, Ui.s(6), 0));
+        vr.addView(round(c, IconView.MINUS, false, 36, cmd("voldown")), Ui.lpm(Ui.s(36), Ui.s(36), Ui.s(4), 0, Ui.s(8), 0));
         vol = new LevelBar(c, Ui.alpha(p.text, 0x22), p.accent, -1);
         Ui.slider(vol, p);
         vol.setListener(new LevelBar.Listener() {
@@ -175,16 +175,16 @@ public class AudioScreen extends LinearLayout {
             }
         });
         vr.addView(vol, Ui.lpw(0, Ui.s(34), 1f));
-        vr.addView(round(c, IconView.PLUS, false, 36, cmd("volup")), Ui.lpm(Ui.s(36), Ui.s(36), Ui.s(6), 0, Ui.s(8), 0));
+        vr.addView(round(c, IconView.PLUS, false, 36, cmd("volup")), Ui.lpm(Ui.s(36), Ui.s(36), Ui.s(8), 0, Ui.s(8), 0));
         volText = Ui.text(c, "—", 14, p.text, Ui.BOLD);
         volText.setGravity(Gravity.RIGHT);
         vr.addView(volText, Ui.lp(Ui.s(46), Ui.WRAP));
-        now.addView(vr, Ui.lpm(Ui.MATCH, Ui.s(54), 0, Ui.s(12), 0, 0));
+        now.addView(vr, Ui.lpm(Ui.MATCH, Ui.s(56), 0, Ui.s(12), 0, 0));
         rcol.addView(now, Ui.lpw(Ui.MATCH, 0, 1.75f));
 
         LinearLayout deck = card(c);
         LinearLayout dh = Ui.row(c);
-        dh.addView(new IconView(c, IconView.PC, p.accent), Ui.lpm(Ui.s(20), Ui.s(20), 0, 0, Ui.s(10), 0));
+        dh.addView(new IconView(c, IconView.PC, p.accent), Ui.lpm(Ui.s(20), Ui.s(20), 0, 0, Ui.s(8), 0));
         dh.addView(Ui.text(c, "Mini PC Deck", 16, p.text, Ui.MEDIUM));
         Ui.flex(dh);
         deckStats = Ui.text(c, "CPU —  ·  RAM —", 14, p.textDim, Ui.BOLD);
@@ -199,12 +199,12 @@ public class AudioScreen extends LinearLayout {
         }
         deck.addView(db, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
         sleepConfirm = Ui.text(c, "", 12.5f, p.warn, Ui.MEDIUM);
-        deck.addView(sleepConfirm, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(6), 0, 0));
+        deck.addView(sleepConfirm, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(8), 0, 0));
         LayoutParams dlp = Ui.lpw(Ui.MATCH, 0, 1f);
-        dlp.topMargin = Ui.s(12);
+        dlp.topMargin = Ui.gutter();
         rcol.addView(deck, dlp);
         LayoutParams rclp = Ui.lpw(0, Ui.MATCH, 1.4f);
-        rclp.leftMargin = Ui.s(14);
+        rclp.leftMargin = Ui.gutter();
         pcRow.addView(rcol, rclp);
         Ui.flip(pcRow);
         pcView = pcRow;
@@ -228,10 +228,10 @@ public class AudioScreen extends LinearLayout {
                 }
             });
             LayoutParams lp = Ui.lpw(0, Ui.s(36), 1f);
-            if (i > 0) lp.leftMargin = Ui.s(6);
+            if (i > 0) lp.leftMargin = Ui.s(8);
             ts.addView(tabSegs[i], lp);
         }
-        tl.addView(ts, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(10)));
+        tl.addView(ts, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(12)));
         tabList = scrollList(c, tl);
         tabRow.addView(tl, Ui.lpw(0, Ui.MATCH, p.bento ? 0.8f : 0.9f));
 
@@ -239,17 +239,17 @@ public class AudioScreen extends LinearLayout {
         if (p.bento) tr.setBackground(Ui.hero(p)); // plejer na tabletu je heroj (nivo 1)
         tr.addView(Ui.text(c, "SVIRA NA TABLETU", 11.5f, p.textFaint, Ui.BOLD));
         tTitle = Ui.text(c, "", 24, p.text, Ui.MEDIUM);
-        tr.addView(tTitle, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(10), 0, 0));
+        tr.addView(tTitle, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
         tSub = Ui.text(c, "", 14, p.textDim, Ui.MEDIUM);
-        tr.addView(tSub, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(5), 0, 0));
+        tr.addView(tSub, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(4), 0, 0));
         LinearLayout tc = Ui.row(c);
         tc.addView(round(c, IconView.PREV, false, 48, tabCmd(0)), Ui.lp(Ui.s(48), Ui.s(48)));
         tPlay = (IconView) round(c, IconView.PLAY, true, 60, tabCmd(1));
-        tc.addView(tPlay, Ui.lpm(Ui.s(60), Ui.s(60), Ui.s(14), 0, Ui.s(14), 0));
+        tc.addView(tPlay, Ui.lpm(Ui.s(64), Ui.s(64), Ui.s(16), 0, Ui.s(16), 0));
         tc.addView(round(c, IconView.NEXT, false, 48, tabCmd(2)), Ui.lp(Ui.s(48), Ui.s(48)));
         shuffleBtn = smallButton(c, "Nasumično", p.accent2);
         shuffleBtn.setOnClickListener(tabCmd(3));
-        tc.addView(shuffleBtn, Ui.lpm(Ui.WRAP, Ui.s(36), Ui.s(14), 0, 0, 0));
+        tc.addView(shuffleBtn, Ui.lpm(Ui.WRAP, Ui.s(36), Ui.s(16), 0, 0, 0));
         tSeek = new LevelBar(c, Ui.alpha(p.text, 0x22), p.accent, -1);
         Ui.slider(tSeek, p);
         tSeek.setListener(new LevelBar.Listener() {
@@ -259,7 +259,7 @@ public class AudioScreen extends LinearLayout {
             }
         });
         LayoutParams tsk = Ui.lpw(0, Ui.s(30), 1f);
-        tsk.leftMargin = Ui.s(14);
+        tsk.leftMargin = Ui.s(16);
         tc.addView(tSeek, tsk);
         tr.addView(tc, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
 
@@ -275,12 +275,12 @@ public class AudioScreen extends LinearLayout {
                     tab.sleep(m);
                 }
             });
-            sr.addView(s, Ui.lpm(Ui.WRAP, Ui.s(34), i == 0 ? 0 : Ui.s(6), 0, 0, 0));
+            sr.addView(s, Ui.lpm(Ui.WRAP, Ui.s(34), i == 0 ? 0 : Ui.s(8), 0, 0, 0));
         }
         Ui.flex(sr);
         sleepLeft = Ui.text(c, "", 14, p.accent, Ui.BOLD);
         sr.addView(sleepLeft);
-        tr.addView(sr, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(14), 0, 0));
+        tr.addView(sr, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(16), 0, 0));
 
         LinearLayout ah = Ui.row(c);
         ah.addView(Ui.text(c, "AMBIJENT (bez fajlova)", 11.5f, p.textFaint, Ui.BOLD));
@@ -294,12 +294,12 @@ public class AudioScreen extends LinearLayout {
             }
         });
         ah.addView(ambLabel, Ui.lp(Ui.WRAP, Ui.s(32)));
-        tr.addView(ah, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(14), 0, Ui.s(4)));
+        tr.addView(ah, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(16), 0, Ui.s(4)));
         ambRain = ambRow(c, tr, "Kiša");
         ambBrown = ambRow(c, tr, "Braon šum");
         ambWind = ambRow(c, tr, "Vetar");
         LayoutParams trlp = Ui.lpw(0, Ui.MATCH, 1.4f);
-        trlp.leftMargin = Ui.s(14);
+        trlp.leftMargin = Ui.gutter();
         tabRow.addView(tr, trlp);
         Ui.flip(tabRow);
         tabView = tabRow;
@@ -346,7 +346,7 @@ public class AudioScreen extends LinearLayout {
     private LinearLayout card(Context c) {
         LinearLayout l = Ui.col(c);
         l.setBackground(Ui.cardDense(p));
-        l.setPadding(Ui.s(18), Ui.s(16), Ui.s(18), Ui.s(14));
+        Ui.padCard(l);
         return l;
     }
 
@@ -365,7 +365,7 @@ public class AudioScreen extends LinearLayout {
 
     private TextView chip(Context c, String t, int color) {
         TextView v = Ui.text(c, t, 11.5f, color, Ui.BOLD);
-        v.setPadding(Ui.s(10), Ui.s(5), Ui.s(10), Ui.s(5));
+        v.setPadding(Ui.s(12), Ui.s(4), Ui.s(12), Ui.s(4));
         v.setBackground(Ui.round(Ui.alpha(color, 0x1A), Ui.alpha(color, 0x45), 12));
         return v;
     }
@@ -447,8 +447,8 @@ public class AudioScreen extends LinearLayout {
     private View sourceRow(Context c, int icon, int color, String name, final String src) {
         LinearLayout r = Ui.row(c);
         r.setBackground(Ui.pill(p.inner, Ui.alpha(color, 0x30), 0, 12));
-        r.setPadding(Ui.s(10), 0, Ui.s(12), 0);
-        r.addView(new IconView(c, icon, color), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(10), 0));
+        r.setPadding(Ui.s(12), 0, Ui.s(12), 0);
+        r.addView(new IconView(c, icon, color), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(8), 0));
         r.addView(Ui.text(c, name, 16, p.text, Ui.MEDIUM), Ui.lpw(0, Ui.WRAP, 1f));
         r.addView(new IconView(c, IconView.ARROW, p.textFaint), Ui.lp(Ui.s(18), Ui.s(18)));
         r.setOnClickListener(new OnClickListener() {

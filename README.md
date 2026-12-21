@@ -15,9 +15,9 @@ FOKUS tajmer, a tablet je i daljinski za muziku na PC-u (Spotify, YouTube, lokal
 ## Šta radi
 
 > **v0.7.0 — Bento Glass (podrazumevano):** dve nove mirne teme bez plave i ljubičaste — **Bento Alabaster** (topli kamen
-> i mastilo, akcent žalfija) i **Bento Graphite** (dimljeni grafit i mesing). Hijerarhija u 3 nivoa: staklo samo za
+> i mastilo, akcent žalfija) i **Bento Graphite** (dimljeni grafit i mesing); treća tema je **Mocha** (v0.7.1, umesto drveta). Hijerarhija u 3 nivoa: staklo samo za
 > glavne zone (vreme, plejer, grupa podešavanja), ravne površine za sekundarno, a sve ostalo bez okvira (tekst + linija
-> od 1 px). Tema se bira u Podešavanjima: Bento Glass → Liquid Glass → Rustic Glass; fontovi ostaju izborni.
+> od 1 px). Tema se bira u Podešavanjima: Bento Glass → Liquid Glass → Mocha; fontovi ostaju izborni.
 >
 > **v0.6.0 — Liquid Glass:** nova podrazumevana tema po uzoru na iPadOS 26 / macOS Tahoe, u **svetlom i tamnom** izgledu
 > (Podešavanja → Izgled: Auto / Svetli / Tamni) plus **Night Amber** za spavaću sobu. Fluid pozadina sa orbovima
@@ -153,6 +153,7 @@ Ključ `bento.jks` **nije u repou** — bez istog ključa `adb install -r` ne mo
 
 ## Dnevnik promena
 - **docs** — Tehnička specifikacija po arc42 šablonu (ISO/IEC/IEEE 42010): [srpski](docs/BentoHub16_Tehnicka_Specifikacija_SR.md) · [English](docs/BentoHub16_Technical_Specification_EN.md).
+- **0.7.1** — Pozadina bez tačkica: fluid i mraz su sada ARGB_8888 bez Bayer dithera (565 + šara se pri uvećanju 4× videla kao tačke), prozor RGBA_8888, orbovi sa mekšim opadanjem (1 − d²/r²)³; Bento/Mocha blaži orbovi. **Razmaci po jednoj skali** (4-pt mreža 4/8/12/16/20/24/32): margina ekrana = razmak kartica = 16, unutrašnji razmak svih kartica 20 (`Ui.padScreen/padCard/gutter`), ikonica → tekst 8/12, visine redova na mreži od 8. **Drvo uklonjeno**: tema „Rustic" je sada **Mocha** (tamna kafa/kakao, krem tekst, bakarni akcenat, Bento nivoi); vrednost u prefs ostaje `rustic`. Teme: Bento Glass → Liquid Glass → Mocha. `preview_mode mocha`.
 - **0.7.0** — Bento Glass: teme **Alabaster** (svetlo) i **Graphite** (tamno), Auto ih menja po danu/noći (noću u vreme spavanja Night Amber). Nivoi: `Ui.hero` (staklo), `Ui.flat` (ravno), `Ui.hairline` (linija). TopBar bez pilula: tekst + podvlaka 2 px, status kao običan tekst; donja traka kao tanak dok (60 umesto 72), plej bez diska, tanak klizač. HUB: sat bez kutije, vreme jedino staklo, „Sledeće" i „+ Brza beleška" kao tekst, mejl/zadaci sa linijama umesto kutija. AUDIO: plejer je heroj, leva kolona uža. Podešavanja: kategorije (Izgled i ekran / Zvuk i budilnik / Sistem), dijagnostika kao specifikacija sa linijama, manji prekidači sa belom ručicom. FOKUS: prsten bez kutije. Liquid, Rustic, Night Amber i svi fontovi ostaju. `preview_mode alabaster|graphite`.
 - **0.6.4** — Test v0.6.3: 0 grešaka, 16 MB PSS, 1 % CPU; tabovi sa ikonicama i bojama rade u obe orijentacije. **Tablet nema root** (`su` ne postoji), pa Android traka ostaje (zatamnjena); prekidač „Pun ekran" to i piše. Ispravke: klizači najviše 24 jedinice debljine; u svetlom izgledu plava ispuna na sivoj traci (kao iOS), u tamnom bela (Control Center).
 - **0.6.3** — **Pun ekran:** Podešavanja → „Pun ekran (sakrij Android traku)". Android 4.1 tablet traka ne može da se sakrije iz aplikacije (immersive postoji tek od 4.4), pa se uz **root** zaustavlja SystemUI (vraća se istim prekidačem ili restartom; posle restarta aplikacija je sama ponovo sakrije). Bez root-a prekidač se vraća i objašnjava zašto. **Manje interneta na PC-u:** vreme na 20 min (bez TLS-a), mejl na 10 min, kalendar na 30 min uz gzip i uslovni GET (304 = 0 KB); `bridge.log` beleži „internet danas X KB".

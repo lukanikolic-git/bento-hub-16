@@ -1,5 +1,5 @@
 @echo off
-rem Bento Hub 16 v0.7.0 - BRZ vizuelni test Bento Glass (Alabaster + Graphite) + Liquid/Rustic A/B + Night, oko 2-3 minuta.
+rem Bento Hub 16 v0.7.1 - BRZ vizuelni test Bento Glass (Alabaster + Graphite) + Mocha + Liquid + Night, oko 2-3 minuta.
 rem Ne dira BentoBridge i ne testira radio. Ne upisuje nista u podesavanja aplikacije (preview_mode).
 rem Na kraju vraca rotaciju tableta kako je bila. Rezultati: folder out6.
 if /i not "%~1"=="run" (
@@ -17,7 +17,7 @@ set "PKG=io.github.bentohub"
 set "ACT=io.github.bentohub/.ui.MainActivity"
 echo [Faza6] %date% %time% > "%LOG%"
 echo.
-echo  Bento Hub 16 v0.7.0 - Liquid Glass test (~4 min). Ne diraj tablet.
+echo  Bento Hub 16 v0.7.1 - Bento/Mocha test (~4 min). Ne diraj tablet.
 echo.
 
 echo [1/7] adb + Wi-Fi ADB (ako Wi-Fi pukne, ukljuci USB kabl)...
@@ -137,16 +137,16 @@ call :am --es screen settings
 call :wait 3
 call :shot PG_podesavanja
 
-echo [5/7] Night Amber, Rustic A/B i brifing...
+echo [5/7] Night Amber, Mocha, Liquid i brifing...
 echo STEP 5 >> "%LOG%"
 call :rot 0 1
 call :wait 5
 call :am --es preview_mode night
 call :wait 5
 call :shot N_nocni_sat
-call :am --es preview_mode rustic --ez nightclock false --es screen hub
+call :am --es preview_mode mocha --ez nightclock false --es screen hub
 call :wait 5
-call :shot R_rustic_hub
+call :shot M_mocha_hub
 call :am --es preview_mode light --es screen hub
 call :wait 5
 call :shot Q_liquid_hub

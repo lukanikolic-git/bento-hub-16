@@ -32,12 +32,12 @@ public class NotesScreen extends LinearLayout {
         bridge = b;
         onTyping = typing;
         setOrientation(HORIZONTAL);
-        setPadding(Ui.s(16), Ui.s(10), Ui.s(16), Ui.s(16));
+        Ui.padScreen(this);
 
         // Levo: dnevna beleška
         LinearLayout left = Ui.col(c);
         left.setBackground(Ui.cardDense(p));
-        left.setPadding(Ui.s(24), Ui.s(20), Ui.s(16), Ui.s(18));
+        Ui.padCard(left);
         LinearLayout h = Ui.row(c);
         h.addView(new IconView(c, IconView.NOTE, p.accent2), Ui.lpm(Ui.s(24), Ui.s(24), 0, 0, Ui.s(12), 0));
         h.addView(Ui.text(c, "Dnevna beleška", 22, p.text, Ui.MEDIUM));
@@ -62,12 +62,12 @@ public class NotesScreen extends LinearLayout {
             }
         });
         h.addView(create, Ui.lp(Ui.WRAP, Ui.s(38)));
-        left.addView(h, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(14)));
+        left.addView(h, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(16)));
         scroll = new ScrollView(c);
         scroll.setVerticalScrollBarEnabled(true);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         body = Ui.para(c, "", 17, p.textDim, 400);
-        body.setPadding(0, 0, Ui.s(10), Ui.s(10));
+        body.setPadding(0, 0, Ui.s(12), Ui.s(12));
         scroll.addView(body);
         left.addView(scroll, Ui.lpw(Ui.MATCH, 0, 1f));
         addView(left, Ui.lpw(0, Ui.MATCH, 1.3f));
@@ -75,13 +75,13 @@ public class NotesScreen extends LinearLayout {
         // Desno: brza beleška
         LinearLayout right = Ui.col(c);
         right.setBackground(Ui.cardDense(p));
-        right.setPadding(Ui.s(22), Ui.s(20), Ui.s(22), Ui.s(18));
+        Ui.padCard(right);
         LinearLayout qh = Ui.row(c);
         qh.addView(Ui.text(c, "Brza beleška", 20, p.text, Ui.MEDIUM));
         Ui.flex(qh);
         TextView save = Ui.text(c, "Sačuvaj", 15, p.onAccent, Ui.BOLD);
         save.setGravity(Gravity.CENTER);
-        save.setPadding(Ui.s(18), 0, Ui.s(18), 0);
+        save.setPadding(Ui.s(16), 0, Ui.s(16), 0);
         save.setBackground(Ui.pill(p.accent2, Ui.alpha(p.accent2, 0xB0), 0, 14));
         save.setOnClickListener(new OnClickListener() {
             @Override
@@ -105,7 +105,7 @@ public class NotesScreen extends LinearLayout {
                 | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         input.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN);
         input.setBackground(Ui.round(p.inner, p.cardStroke, 14));
-        input.setPadding(Ui.s(14), Ui.s(12), Ui.s(14), Ui.s(12));
+        input.setPadding(Ui.s(16), Ui.s(12), Ui.s(16), Ui.s(12));
         input.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int a, int b, int d) {
@@ -120,15 +120,15 @@ public class NotesScreen extends LinearLayout {
             public void afterTextChanged(Editable e) {
             }
         });
-        right.addView(input, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(14), 0, 0));
+        right.addView(input, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(16), 0, 0));
         status = Ui.text(c, "", 13, p.textFaint, Ui.MEDIUM);
-        right.addView(status, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(10), 0, 0));
+        right.addView(status, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
         right.addView(Ui.text(c, "DANAS SA TABLETA → inbox/", 11, p.textFaint, Ui.BOLD),
-                Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(22), 0, Ui.s(8)));
+                Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(24), 0, Ui.s(8)));
         quickList = Ui.para(c, "", 15, p.textDim, 8);
         right.addView(quickList, Ui.lp(Ui.MATCH, Ui.WRAP));
         LayoutParams rlp = Ui.lpw(0, Ui.MATCH, 1f);
-        rlp.leftMargin = Ui.s(14);
+        rlp.leftMargin = Ui.gutter();
         addView(right, rlp);
 
         body.setText("Učitavam…");

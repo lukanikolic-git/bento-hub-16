@@ -17,7 +17,7 @@ import io.github.bentohub.weather.WeatherStore;
 
 /**
  * Čuvar ekrana (screensaver) u stilu teme. Ćilibar na crnom za spavaću sobu (noć); danju sat iznad pozadine teme:
- * Liquid (fluid + staklena kapsula), Rustic (drvo). Pomera se par piksela svakog minuta (zaštita panela). Dodir = sakrij.
+ * Bento, Liquid i Mocha (fluid + staklena kapsula). Pomera se par piksela svakog minuta (zaštita panela). Dodir = sakrij.
  * Pozadina deli iste bitmap-e kao glavni ekran (bez dodatne memorije).
  */
 public class NightClockView extends FrameLayout {
@@ -59,12 +59,12 @@ public class NightClockView extends FrameLayout {
         line = Ui.text(c, "", 18, cLine, Ui.MEDIUM);
         line.setGravity(Gravity.CENTER);
         if (!amber) { // informacije u plutajućoj staklenoj kapsuli (Liquid) ili na rustic staklu
-            line.setPadding(Ui.s(22), Ui.s(12), Ui.s(22), Ui.s(12));
+            line.setPadding(Ui.s(24), Ui.s(12), Ui.s(24), Ui.s(12));
             android.graphics.drawable.Drawable d = p.liquid ? Ui.glassBar(p, Ui.s(24)) : Ui.card(p);
             line.setBackground(d);
-            box.addView(line, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(26), 0, 0));
+            box.addView(line, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(24), 0, 0));
         } else {
-            box.addView(line, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(18), 0, 0));
+            box.addView(line, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(16), 0, 0));
         }
         addView(box, new LayoutParams(Ui.MATCH, Ui.WRAP, Gravity.CENTER));
         update();
