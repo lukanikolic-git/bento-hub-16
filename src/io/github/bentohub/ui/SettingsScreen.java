@@ -53,7 +53,7 @@ public class SettingsScreen extends LinearLayout {
         setPadding(Ui.s(16), Ui.s(10), Ui.s(16), Ui.s(16));
 
         LinearLayout left = Ui.col(c);
-        left.setBackground(Ui.card(p));
+        left.setBackground(Ui.hero(p)); // Bento: nivo 1 (glavna grupa podešavanja)
         left.setPadding(Ui.s(26), Ui.s(20), Ui.s(26), Ui.s(12));
         LinearLayout head = Ui.row(c);
         head.addView(new IconView(c, IconView.GEAR, p.accent), Ui.lpm(Ui.s(26), Ui.s(26), 0, 0, Ui.s(12), 0));
@@ -72,6 +72,7 @@ public class SettingsScreen extends LinearLayout {
         });
         head.addView(back, Ui.lp(Ui.WRAP, Ui.s(38)));
         left.addView(head, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(6)));
+        section(c, left, "IZGLED I EKRAN");
 
         LinearLayout nr = Ui.row(c);
         LinearLayout nt = Ui.col(c);
@@ -96,24 +97,26 @@ public class SettingsScreen extends LinearLayout {
         left.addView(nr, Ui.lpw(Ui.MATCH, 0, 1f));
 
         addSaver(c, left, prefs);
-        addAlarm(c, left);
         addToggle(c, left, prefs, l, Prefs.PIXEL_SHIFT, "Pixel-shift", "Pomera sadržaj 1–2 px svaka 3 minuta");
-        addToggle(c, left, prefs, l, Prefs.AUTO_RETURN, "Auto-povratak u HUB", "Posle 90 s neaktivnosti (ne tokom FOKUS-a)");
-        addToggle(c, left, prefs, l, Prefs.KEEP_ON, "Ekran uvek uključen", "FLAG_KEEP_SCREEN_ON dok je aplikacija otvorena");
-        addToggle(c, left, prefs, l, Prefs.KIOSK, "Kiosk / početni ekran", "Posle uključivanja pritisni Home i izaberi Bento Hub");
+        addToggle(c, left, prefs, l, Prefs.KEEP_ON, "Ekran uvek uključen", "Dok je aplikacija otvorena");
         addToggle(c, left, prefs, l, Prefs.HIDE_BAR, "Pun ekran (sakrij Android traku)",
-                SystemBar.hasRoot() ? "Bez trake: Nazad/Home se vraćaju ovim prekidačem" : "Potreban root; ovaj tablet ga trenutno nema");
+                SystemBar.hasRoot() ? "Bez trake: Nazad/Home se vraćaju ovim prekidačem" : "Potreban root; ovaj tablet ga nema");
+        section(c, left, "ZVUK I BUDILNIK");
+        addAlarm(c, left);
         if (BuildConfig.HAS_BLUETOOTH) {
             addToggle(c, left, prefs, l, Prefs.BT_RESUME, "Nastavi muziku kad se zvučnik spoji", "Bluetooth A2DP (TAB plejer)");
             addToggle(c, left, prefs, l, Prefs.BT_PAUSE, "Pauziraj kad se zvučnik odspoji", "Bluetooth A2DP (TAB plejer)");
         }
+        section(c, left, "SISTEM");
+        addToggle(c, left, prefs, l, Prefs.AUTO_RETURN, "Auto-povratak u HUB", "Posle 90 s neaktivnosti (ne tokom FOKUS-a)");
+        addToggle(c, left, prefs, l, Prefs.KIOSK, "Kiosk / početni ekran", "Posle uključivanja pritisni Home i izaberi Bento Hub");
         addView(left, Ui.lpw(0, Ui.MATCH, 1.35f));
 
         LinearLayout right = Ui.col(c);
         right.setBackground(Ui.card(p));
         right.setPadding(Ui.s(24), Ui.s(20), Ui.s(24), Ui.s(16));
         addThemeRow(c, right, prefs);
-        right.addView(Ui.text(c, "Uređaj", 20, p.text, Ui.MEDIUM), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 0, Ui.s(8)));
+        section(c, right, "DIJAGNOSTIKA");
         info(c, right, "Android", Build.VERSION.RELEASE + " · API " + Build.VERSION.SDK_INT + " · " + BuildConfig.FLAVOR);
         info(c, right, "Ekran", Ui.screenW + "×" + Ui.screenH + " · " + Ui.densityDpi + " dpi");
         vHeap = info(c, right, "Java heap", "—");
@@ -122,7 +125,7 @@ public class SettingsScreen extends LinearLayout {
         vPc = info(c, right, "PC Bridge", "—");
         vLux = info(c, right, "Svetlo", "—");
         vWeather = info(c, right, "Vreme", "—");
-        right.addView(Ui.text(c, "SVOJ RADIO STREAM (http://…)", 11, p.textFaint, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(12), 0, Ui.s(6)));
+        section(c, right, "ZVUK: SVOJ RADIO STREAM (http://…)");
         radioUrl = input(c, right, c.getSharedPreferences("bento", Context.MODE_PRIVATE).getString("radio_custom", ""),
                 "http://primer.rs:8000/stream.mp3", new Saver() {
                     @Override
@@ -130,7 +133,7 @@ public class SettingsScreen extends LinearLayout {
                         TabAudio.get(getContext()).setCustomStream(v);
                     }
                 });
-        right.addView(Ui.text(c, "MUZIKA NA TABLETU (folder)", 11, p.textFaint, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(10), 0, Ui.s(6)));
+        section(c, right, "ZVUK: MUZIKA NA TABLETU (folder)");
         musicDir = input(c, right, TabAudio.get(c).musicDir().getAbsolutePath(), "/sdcard/Music/Bento", new Saver() {
             @Override
             public void save(String v) {
@@ -189,19 +192,24 @@ public class SettingsScreen extends LinearLayout {
     /** Tema (Liquid Glass / Rustic Glass) i izgled (Auto / Svetli / Tamni); tap menja i odmah primenjuje. */
     private void addThemeRow(final Context c, LinearLayout parent, final Prefs prefs) {
         LinearLayout r = Ui.row(c);
-        final boolean liquid = !"rustic".equals(prefs.theme());
-        TextView theme = chip(c, "Tema: " + (liquid ? "Liquid Glass" : "Rustic Glass"));
+        final String th = prefs.theme();
+        final boolean liquid = !"rustic".equals(th); // izgled (svetlo/tamno) važi za Bento i Liquid
+        // Bento Glass (Alabaster svetlo / Graphite tamno) → Liquid Glass → Rustic Glass → …
+        final String nextTheme = "bento".equals(th) ? "liquid" : ("liquid".equals(th) ? "rustic" : "bento");
+        TextView theme = chip(c, "Tema: " + ("bento".equals(th) ? "Bento Glass" : ("liquid".equals(th) ? "Liquid Glass" : "Rustic Glass")));
         theme.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-                prefs.setString(Prefs.THEME, liquid ? "rustic" : "liquid");
+                prefs.setString(Prefs.THEME, nextTheme);
                 ((MainActivity) getContext()).onAppearanceChanged();
             }
         });
         r.addView(theme, Ui.lpw(0, Ui.s(40), 1f));
         String a = prefs.appearance();
         final String next = "auto".equals(a) ? "light" : ("light".equals(a) ? "dark" : "auto");
-        TextView look = chip(c, "Izgled: " + ("light".equals(a) ? "Svetli" : ("dark".equals(a) ? "Tamni" : "Auto")));
+        boolean b = "bento".equals(th);
+        TextView look = chip(c, "Izgled: " + ("light".equals(a) ? (b ? "Alabaster" : "Svetli")
+                : ("dark".equals(a) ? (b ? "Graphite" : "Tamni") : "Auto")));
         look.setEnabled(liquid);
         look.setAlpha(liquid ? 1f : 0.45f);
         look.setOnClickListener(new OnClickListener() {
@@ -331,7 +339,7 @@ public class SettingsScreen extends LinearLayout {
             }
             r.addView(b, Ui.lp(Ui.s(38), Ui.s(34)));
         }
-        ToggleView tv = new ToggleView(c, AlarmClock.on(c), p.accent, Ui.alpha(p.text, 0x26), p.text);
+        ToggleView tv = new ToggleView(c, AlarmClock.on(c), p.accent, Ui.alpha(p.text, 0x26), knob());
         tv.setListener(new ToggleView.Listener() {
             @Override
             public void onToggle(ToggleView v, boolean on) {
@@ -339,7 +347,7 @@ public class SettingsScreen extends LinearLayout {
                 refresh.run();
             }
         });
-        r.addView(tv, Ui.lpm(Ui.s(54), Ui.s(30), Ui.s(12), 0, 0, 0));
+        r.addView(tv, Ui.lpm(Ui.s(p.bento ? 44 : 54), Ui.s(p.bento ? 24 : 30), Ui.s(12), 0, 0, 0));
         parent.addView(r, Ui.lpw(Ui.MATCH, 0, 1f));
         refresh.run();
     }
@@ -352,18 +360,30 @@ public class SettingsScreen extends LinearLayout {
         t.addView(Ui.text(c, title, 17, p.text, Ui.MEDIUM));
         t.addView(Ui.text(c, sub, 13, p.textDim, Ui.REGULAR), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(5), 0, 0));
         r.addView(t, Ui.lpw(0, Ui.WRAP, 1f));
-        ToggleView tv = new ToggleView(c, prefs.get(key), p.accent, Ui.alpha(p.text, 0x26), p.text);
+        ToggleView tv = new ToggleView(c, prefs.get(key), p.accent, Ui.alpha(p.text, 0x26), knob());
         tv.setListener(new ToggleView.Listener() {
             @Override
             public void onToggle(ToggleView v, boolean on) {
                 l.onSetting(key, on);
             }
         });
-        r.addView(tv, Ui.lpm(Ui.s(54), Ui.s(30), Ui.s(16), 0, 0, 0));
+        r.addView(tv, Ui.lpm(Ui.s(p.bento ? 44 : 54), Ui.s(p.bento ? 24 : 30), Ui.s(16), 0, 0, 0)); // Bento: manji, mirniji
         parent.addView(r, Ui.lpw(Ui.MATCH, 0, 1f));
     }
 
+    /** Ručica prekidača: bela u svetlim temama (kao iOS), inače boja teksta. */
+    private int knob() {
+        return p.liquid && !p.darkUi ? 0xFFFFFFFF : p.text;
+    }
+
+    /** Naslov kategorije (mala slova u verzalu, prigušeno). */
+    private void section(Context c, LinearLayout parent, String t) {
+        parent.addView(Ui.text(c, t, 11, p.textFaint, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(10), 0, Ui.s(4)));
+    }
+
+    /** Specifikacija uređaja: naziv levo, vrednost desno (tabularne cifre), linija od 1 px u Bento temi. */
     private TextView info(Context c, LinearLayout parent, String k, String v) {
+        if (p.bento) parent.addView(Ui.hairline(c, p), Ui.lp(Ui.MATCH, 1));
         LinearLayout r = Ui.row(c);
         r.addView(Ui.text(c, k, 14, p.textFaint, Ui.MEDIUM), Ui.lp(Ui.s(100), Ui.WRAP));
         TextView val = Ui.text(c, v, 14, p.text, Ui.MEDIUM);

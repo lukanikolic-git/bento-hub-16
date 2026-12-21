@@ -53,7 +53,7 @@ public final class Prefs {
     }
 
     public String theme() {
-        return sp.getString(THEME, "liquid");
+        return sp.getString(THEME, "bento"); // v0.7.0: Bento Glass je podrazumevan (Liquid i Rustic ostaju)
     }
 
     public String appearance() {

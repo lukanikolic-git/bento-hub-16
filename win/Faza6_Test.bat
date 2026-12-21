@@ -1,5 +1,5 @@
 @echo off
-rem Bento Hub 16 v0.6.4 - BRZ vizuelni test Liquid Glass (Light + Dark + Night Amber + Rustic), oko 2-3 minuta.
+rem Bento Hub 16 v0.7.0 - BRZ vizuelni test Bento Glass (Alabaster + Graphite) + Liquid/Rustic A/B + Night, oko 2-3 minuta.
 rem Ne dira BentoBridge i ne testira radio. Ne upisuje nista u podesavanja aplikacije (preview_mode).
 rem Na kraju vraca rotaciju tableta kako je bila. Rezultati: folder out6.
 if /i not "%~1"=="run" (
@@ -17,7 +17,7 @@ set "PKG=io.github.bentohub"
 set "ACT=io.github.bentohub/.ui.MainActivity"
 echo [Faza6] %date% %time% > "%LOG%"
 echo.
-echo  Bento Hub 16 v0.6.4 - Liquid Glass test (~4 min). Ne diraj tablet.
+echo  Bento Hub 16 v0.7.0 - Liquid Glass test (~4 min). Ne diraj tablet.
 echo.
 
 echo [1/7] adb + Wi-Fi ADB (ako Wi-Fi pukne, ukljuci USB kabl)...
@@ -59,7 +59,7 @@ if errorlevel 1 (
 )
 
 "%ADB%" !SEL! shell ls -l /system/xbin/su /system/bin/su /sbin/su > "%OUT%\root_provera.txt" 2>&1
-echo [3/7] Horizontalno: Liquid Light i Liquid Dark, svih 6 ekrana...
+echo [3/7] Horizontalno: Bento Alabaster i Bento Graphite, svih 6 ekrana...
 echo STEP 3 >> "%LOG%"
 "%ADB%" !SEL! shell content query --uri content://settings/system > "%OUT%\rot_before.txt" 2>&1
 set "AROT=1"
@@ -71,71 +71,71 @@ call :rot 0 1
 "%ADB%" !SEL! logcat -c
 "%ADB%" !SEL! shell input keyevent 82
 "%ADB%" !SEL! shell am force-stop %PKG%
-call :am --es preview_mode light --es screen hub
+call :am --es preview_mode alabaster --es screen hub
 call :wait 14
-call :shot LL_hub
+call :shot BA_hub
 call :am --es screen tasks
 call :wait 6
-call :shot LL_zadaci
+call :shot BA_zadaci
 call :am --es screen notes
 call :wait 3
-call :shot LL_beleske
+call :shot BA_beleske
 call :am --es screen audio_tab
 call :wait 3
-call :shot LL_audio
+call :shot BA_audio
 call :am --es screen focus
 call :wait 3
-call :shot LL_fokus
+call :shot BA_fokus
 call :am --es screen settings
 call :wait 3
-call :shot LL_podesavanja
-call :am --es preview_mode dark --es screen hub
+call :shot BA_podesavanja
+call :am --es preview_mode graphite --es screen hub
 call :wait 6
-call :shot LD_hub
+call :shot BG_hub
 call :am --es screen tasks
 call :wait 3
-call :shot LD_zadaci
+call :shot BG_zadaci
 call :am --es screen notes
 call :wait 3
-call :shot LD_beleske
+call :shot BG_beleske
 call :am --es screen audio_tab
 call :wait 3
-call :shot LD_audio
+call :shot BG_audio
 call :am --es screen focus
 call :wait 3
-call :shot LD_fokus
+call :shot BG_fokus
 call :am --es screen settings
 call :wait 3
-call :shot LD_podesavanja
+call :shot BG_podesavanja
 
-echo [4/7] Uspravno: Light i Dark (HUB, AUDIO, ZADACI, PODESAVANJA)...
+echo [4/7] Uspravno: Alabaster i Graphite (HUB, AUDIO, ZADACI, PODESAVANJA)...
 echo STEP 4 >> "%LOG%"
 call :rot 0 0
 call :wait 6
-call :am --es preview_mode light --es screen hub
+call :am --es preview_mode alabaster --es screen hub
 call :wait 6
-call :shot PL_hub
+call :shot PA_hub
 call :am --es screen audio_tab
 call :wait 3
-call :shot PL_audio
+call :shot PA_audio
 call :am --es screen tasks
 call :wait 3
-call :shot PL_zadaci
+call :shot PA_zadaci
 call :am --es screen settings
 call :wait 3
-call :shot PL_podesavanja
-call :am --es preview_mode dark --es screen hub
+call :shot PA_podesavanja
+call :am --es preview_mode graphite --es screen hub
 call :wait 6
-call :shot PD_hub
+call :shot PG_hub
 call :am --es screen audio_tab
 call :wait 3
-call :shot PD_audio
+call :shot PG_audio
 call :am --es screen tasks
 call :wait 3
-call :shot PD_zadaci
+call :shot PG_zadaci
 call :am --es screen settings
 call :wait 3
-call :shot PD_podesavanja
+call :shot PG_podesavanja
 
 echo [5/7] Night Amber, Rustic A/B i brifing...
 echo STEP 5 >> "%LOG%"
@@ -147,25 +147,28 @@ call :shot N_nocni_sat
 call :am --es preview_mode rustic --ez nightclock false --es screen hub
 call :wait 5
 call :shot R_rustic_hub
+call :am --es preview_mode light --es screen hub
+call :wait 5
+call :shot Q_liquid_hub
 call :am --es preview_mode light --ez briefing true
 call :wait 4
 call :shot B_brifing
 echo     cuvar ekrana (svetli, tamni) i fontovi (Manrope, JetBrains Mono NFM)...
-call :am --ez briefing false --es preview_mode light --ez nightclock true
+call :am --ez briefing false --es preview_mode alabaster --ez nightclock true
 call :wait 5
 call :shot S_cuvar_svetli
-call :am --ez nightclock false --es preview_mode dark
+call :am --ez nightclock false --es preview_mode graphite
 call :wait 4
 call :am --ez nightclock true
 call :wait 5
 call :shot S_cuvar_tamni
-call :am --ez nightclock false --es preview_font manrope --es preview_mode light --es screen hub
+call :am --ez nightclock false --es preview_font manrope --es preview_mode alabaster --es screen hub
 call :wait 6
 call :shot F_manrope_hub
-call :am --es preview_font jetbrains --es preview_mode light --es screen hub
+call :am --es preview_font jetbrains --es preview_mode graphite --es screen hub
 call :wait 6
 call :shot F_jetbrains_hub
-call :am --es preview_font off --es preview_mode light --es screen settings
+call :am --es preview_font off --es preview_mode alabaster --es screen settings
 call :wait 5
 call :shot F_inter_podesavanja
 call :am --ez briefing false --es preview_font off --es preview_mode off --es screen hub --ez heap true

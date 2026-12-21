@@ -46,7 +46,7 @@ public class TopBar extends LinearLayout {
         p = pal;
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        if (p.liquid) {
+        if (p.liquid && !p.bento) {
             // Plutajuća Z2 kapsula unutar iste visine kao v0.5 (62): uvučena ≥ 4 px da pixel-shift ne seče rub
             int ih = Ui.s(62) - Ui.s(6) - Ui.s(2);
             setBackground(new android.graphics.drawable.InsetDrawable(Ui.glassBar(p, ih / 2), Ui.s(8), Ui.s(6), Ui.s(8), Ui.s(2)));
@@ -61,7 +61,7 @@ public class TopBar extends LinearLayout {
 
         // Tabovi u "pill" grupi
         group = new TabGroup(c);
-        group.setBackground(Ui.round(p.chip, p.liquid ? 0 : p.cardStroke, 22));
+        if (!p.bento) group.setBackground(Ui.round(p.chip, p.liquid ? 0 : p.cardStroke, 22)); // Bento: bez pilule
         group.setPadding(Ui.s(4), Ui.s(4), Ui.s(4), Ui.s(4));
         for (int i = 0; i < TABS.length; i++) {
             final int idx = i;
@@ -75,7 +75,7 @@ public class TopBar extends LinearLayout {
                 // ikonica u boji taba + naziv; uspravno neaktivni tabovi pokazuju samo ikonicu (kao kompaktni iPadOS)
                 LinearLayout tv = Ui.row(c);
                 tv.setGravity(Gravity.CENTER);
-                tv.setPadding(Ui.s(12), Ui.s(8), Ui.s(13), Ui.s(8));
+                tv.setPadding(Ui.s(p.bento ? 11 : 12), Ui.s(8), Ui.s(p.bento ? 11 : 13), Ui.s(8));
                 IconView ic = new IconView(c, TAB_ICONS[i], tabColor(i));
                 tv.addView(ic, Ui.lp(Ui.s(18), Ui.s(18)));
                 TextView t = Ui.text(c, TABS_LQ[i], 14, p.lq.inkInactive, Ui.MEDIUM);
@@ -136,7 +136,7 @@ public class TopBar extends LinearLayout {
 
     private IconView circleButton(Context c, int type, int color) {
         IconView v = new IconView(c, type, color);
-        v.setBackground(Ui.pressable(Ui.oval(p.chip), Ui.oval(Ui.alpha(p.accent, 0x40))));
+        v.setBackground(Ui.pressable(Ui.oval(p.bento ? 0 : p.chip), Ui.oval(Ui.alpha(p.accent, 0x40))));
         int pad = Ui.s(10);
         v.setPadding(pad, pad, pad, pad);
         return v;
@@ -148,8 +148,13 @@ public class TopBar extends LinearLayout {
             if (p.liquid) {
                 // aktivni: naziv i ikonica u boji taba na „kapi"; neaktivni: prigušena ikonica u boji + sivo mastilo
                 int col = tabColor(i);
-                tabs[i].setTextColor(a ? (p.lq.mode == Palette.MODE_DARK ? 0xFFFFFFFF : col) : p.lq.inkInactive);
-                tabIcons[i].setColor(a ? col : Ui.alpha(col, 0xB8));
+                if (p.bento) { // mirna navigacija: mastilo + podvlaka u akcentu, bez obojenih ikonica
+                    tabs[i].setTextColor(a ? p.text : p.textFaint);
+                    tabIcons[i].setColor(a ? p.accent : p.textFaint);
+                } else {
+                    tabs[i].setTextColor(a ? (p.darkUi ? 0xFFFFFFFF : col) : p.lq.inkInactive);
+                    tabIcons[i].setColor(a ? col : Ui.alpha(col, 0xB8));
+                }
                 if (Ui.portrait) tabs[i].setVisibility(a ? VISIBLE : GONE);
             } else {
                 tabs[i].setBackground(a ? Ui.round(Ui.alpha(p.accent, 0x30), Ui.alpha(p.accent, 0x50), 18) : null);
@@ -195,7 +200,7 @@ public class TopBar extends LinearLayout {
     private TabGroup group;
 
     private int tabColor(int i) {
-        if (p.lq.mode == Palette.MODE_AMBER) return p.accent;
+        if (p.lq.mode == Palette.MODE_AMBER || p.bento) return p.accent;
         return (p.lq.mode == Palette.MODE_DARK ? TAB_DARK : TAB_LIGHT)[i];
     }
 
@@ -236,14 +241,14 @@ public class TopBar extends LinearLayout {
             setGravity(Gravity.CENTER_VERTICAL);
             setWillNotDraw(!p.liquid);
             if (p.liquid) {
-                pill.setColor(p.lq.pill);
+                pill.setColor(p.bento ? p.accent : p.lq.pill);
                 shadow.setColor(p.lq.pillShadow);
             }
         }
 
         void moveTo(int idx, int color) {
             target = idx;
-            if (idx >= 0 && p.liquid) {
+            if (idx >= 0 && p.liquid && !p.bento) {
                 // svetlo: bela kap sa daškom boje taba; tamno: obojeno staklo (boja taba ~25 %)
                 pill.setColor(p.lq.mode == Palette.MODE_DARK ? (color & 0x00FFFFFF) | 0x47000000
                         : (p.lq.mode == Palette.MODE_AMBER ? p.lq.pill : mix(0xFFFFFFFF, color | 0xFF000000, 0.10f)));
@@ -298,6 +303,12 @@ public class TopBar extends LinearLayout {
         protected void onDraw(Canvas c) {
             super.onDraw(c);
             if (!p.liquid || target < 0 || pr <= pl) return;
+            if (p.bento) { // podvlaka 2 px ispod aktivnog taba (bez balona)
+                float inset = Ui.s(10);
+                rf.set(pl + inset, getHeight() - getPaddingBottom() - 3, pr - inset, getHeight() - getPaddingBottom() - 1);
+                c.drawRect(rf, pill);
+                return;
+            }
             float top = getPaddingTop(), bot = getHeight() - getPaddingBottom();
             float r = (bot - top) / 2f; // koncentrično: 22 − 4 = 18
             rf.set(pl, top + 1, pr, bot + 1);
@@ -317,7 +328,7 @@ public class TopBar extends LinearLayout {
             setOrientation(HORIZONTAL);
             setGravity(Gravity.CENTER_VERTICAL);
             setPadding(Ui.s(10), 0, Ui.s(12), 0);
-            setBackground(Ui.round(p.chip, p.cardStroke, 16));
+            if (!p.bento) setBackground(Ui.round(p.chip, p.cardStroke, 16)); // Bento: status kao običan tekst
             icon = new IconView(c, iconType, p.textDim);
             addView(icon, Ui.lpm(Ui.s(16), Ui.s(16), 0, 0, Ui.s(6), 0));
             label = Ui.text(c, text, 12.5f, p.textDim, Ui.MEDIUM);
@@ -328,7 +339,8 @@ public class TopBar extends LinearLayout {
             label.setText(text);
             label.setTextColor(color);
             icon.setColor(color);
-            setBackground(alert ? Ui.round(Ui.alpha(p.warn, 0x26), Ui.alpha(p.warn, 0x80), 16)
+            if (p.bento) setBackground(null);
+            else setBackground(alert ? Ui.round(Ui.alpha(p.warn, 0x26), Ui.alpha(p.warn, 0x80), 16)
                     : Ui.round(p.chip, p.cardStroke, 16));
         }
     }

@@ -172,6 +172,8 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         if ("dark".equals(previewMode)) return Palette.liquidDark(false);
         if ("night".equals(previewMode)) return Palette.nightAmber();
         if ("rustic".equals(previewMode)) return Palette.day();
+        if ("alabaster".equals(previewMode)) return Palette.bentoAlabaster();
+        if ("graphite".equals(previewMode)) return Palette.bentoGraphite(false);
         return Palette.select(prefs.theme(), prefs.appearance(), n, prefs.amberClock(), hour);
     }
 
@@ -294,7 +296,8 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
                 audioBar.setMode(t);
             }
         });
-        shell.addView(audioBar, Ui.lpm(Ui.MATCH, Ui.s(72), Ui.s(16), 0, Ui.s(16), Ui.s(14)));
+        // Bento: tanji dok (60 + margine ≤ visina iz v0.5.1)
+        shell.addView(audioBar, Ui.lpm(Ui.MATCH, Ui.s(pal.bento ? 60 : 72), Ui.s(16), 0, Ui.s(16), Ui.s(pal.bento ? 12 : 14)));
         root.addView(shell, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
 
         uiRoot = root;

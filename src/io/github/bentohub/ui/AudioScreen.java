@@ -121,10 +121,11 @@ public class AudioScreen extends LinearLayout {
         ph.addView(all, Ui.lp(Ui.WRAP, Ui.s(34)));
         left.addView(ph, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, Ui.s(6)));
         pcList = scrollList(c, left);
-        pcRow.addView(left, Ui.lpw(0, Ui.MATCH, 0.9f));
+        pcRow.addView(left, Ui.lpw(0, Ui.MATCH, p.bento ? 0.8f : 0.9f));
 
         LinearLayout rcol = Ui.col(c);
         LinearLayout now = card(c);
+        if (p.bento) now.setBackground(Ui.hero(p)); // „Sada svira" je heroj (nivo 1)
         LinearLayout nh = Ui.row(c);
         nh.addView(Ui.text(c, "SADA SVIRA NA PC-u", 11.5f, p.textFaint, Ui.BOLD));
         Ui.flex(nh);
@@ -232,9 +233,10 @@ public class AudioScreen extends LinearLayout {
         }
         tl.addView(ts, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(10)));
         tabList = scrollList(c, tl);
-        tabRow.addView(tl, Ui.lpw(0, Ui.MATCH, 0.9f));
+        tabRow.addView(tl, Ui.lpw(0, Ui.MATCH, p.bento ? 0.8f : 0.9f));
 
         LinearLayout tr = card(c);
+        if (p.bento) tr.setBackground(Ui.hero(p)); // plejer na tabletu je heroj (nivo 1)
         tr.addView(Ui.text(c, "SVIRA NA TABLETU", 11.5f, p.textFaint, Ui.BOLD));
         tTitle = Ui.text(c, "", 24, p.text, Ui.MEDIUM);
         tr.addView(tTitle, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(10), 0, 0));

@@ -47,7 +47,10 @@ public class NotesScreen extends LinearLayout {
         create = Ui.text(c, "+ Napravi današnju", 14, p.onAccent, Ui.BOLD);
         create.setGravity(Gravity.CENTER);
         create.setPadding(Ui.s(16), 0, Ui.s(16), 0);
-        create.setBackground(Ui.pill(p.accent2, Ui.alpha(p.accent2, 0xB0), 0, 14));
+        if (p.bento) { // mirna radnja kao tekst
+            create.setTextColor(p.accent);
+            create.setBackground(Ui.pressable(Ui.round(0, 0, 10), Ui.round(p.chip, 0, 10)));
+        } else create.setBackground(Ui.pill(p.accent2, Ui.alpha(p.accent2, 0xB0), 0, 14));
         create.setVisibility(GONE);
         create.setOnClickListener(new OnClickListener() {
             @Override

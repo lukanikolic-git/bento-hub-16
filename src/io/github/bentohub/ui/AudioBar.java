@@ -101,7 +101,8 @@ public class AudioBar extends LinearLayout {
 
     public void refresh() {
         srcChip.setText(tabMode ? "TAB" : "PC");
-        srcChip.setBackground(Ui.pill(Ui.alpha(tabMode ? p.ok : p.accent, 0x22), Ui.alpha(tabMode ? p.ok : p.accent, 0x50),
+        if (p.bento) srcChip.setBackground(Ui.pressable(Ui.round(0, 0, 10), Ui.round(p.chip, 0, 10))); // izvor kao tekst
+        else srcChip.setBackground(Ui.pill(Ui.alpha(tabMode ? p.ok : p.accent, 0x22), Ui.alpha(tabMode ? p.ok : p.accent, 0x50),
                 Ui.alpha(tabMode ? p.ok : p.accent, 0x70), 12));
         srcChip.setTextColor(tabMode ? p.ok : p.accent);
         if (tabMode) setTabState();
@@ -109,12 +110,16 @@ public class AudioBar extends LinearLayout {
     }
 
     private View control(Context c, int type, boolean primary, final int k) {
-        IconView v = new IconView(c, type, primary ? p.onAccent : p.textDim);
+        IconView v = new IconView(c, type, primary ? (p.bento ? p.accent : p.onAccent) : p.textDim);
         // Na ovom tabletu (Mali-400, HWUI 4.1) uspravno ispune trouglova u donjoj traci ne stižu na ekran.
         // Softverski sloj (3 ikonice, ~7 KB svaka) zaobilazi GPU keš putanja; crta se samo kad se ikonica promeni.
         v.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         if (p.liquid) Ui.pressFx(v);
-        if (primary) {
+        if (primary && p.bento) { // Bento dok: plej bez diska, samo ikonica u akcentu
+            v.setBackground(Ui.pressable(Ui.oval(0), Ui.oval(p.chip)));
+            int pad = Ui.s(11);
+            v.setPadding(pad, pad, pad, pad);
+        } else if (primary) {
             v.setBackground(Ui.pressable(Ui.oval(p.accent), Ui.oval(Ui.alpha(p.accent, 0xB0))));
             int pad = Ui.s(15);
             v.setPadding(pad, pad, pad, pad);

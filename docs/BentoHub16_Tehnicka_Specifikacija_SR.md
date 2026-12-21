@@ -3,8 +3,8 @@
 | Polje | Vrednost |
 |---|---|
 | Oznaka dokumenta | BH16-TS-001-SR |
-| Verzija dokumenta | 1.3 |
-| Verzija softvera | 0.6.4 (versionCode 17) |
+| Verzija dokumenta | 1.4 |
+| Verzija softvera | 0.7.0 (versionCode 18) |
 | Datum | 21. decembar 2026. |
 | Status | Važeći; v0.5.1 čeka potvrdu na uređaju |
 | korisnik | lukanikolic-git |
@@ -247,6 +247,12 @@ Faktor se računa iz stvarne veličine korena prikaza.
 - **v0.6.1 boje i fontovi:** Apple sistemske boje (svetlo: label `#1C1C1E`, plava `#007AFF`, zelena `#34C759`, crvena `#FF3B30`; tamno: label `#FFFFFF`, secondary `#AEAEB2`, plava `#0A84FF`, zelena `#30D158`), neutralno staklo, Tahoe pozadine. Fontovi: Inter (najbliži SF Pro; Inter Display za brojeve), Manrope, JetBrains Mono NFM — subset Latin + Latin Ext-A, tabularne cifre, OFL.
 - **Čuvar ekrana:** posle 90 s; `screensaver` = night | always | off; ćilibar na crnom noću, inače u stilu teme (deli bitmap-e pozadine).
 
+### 8.2b „Bento Glass" (v0.7.0, podrazumevano)
+- **Teme:** Bento Alabaster (svetlo: pozadina `#EFECE6`→`#D8D3C9`, mastilo `#1C1B19`/`#57534E`/`#78716C`, akcent žalfija `#2D6A4F`, stanje terakota `#B45309`) i Bento Graphite (tamno: `#171916`→`#0D0E0C`, mastilo `#F2EFE9`/`#A8A29E`, akcent mesing `#D4A359`, onlajn žalfija `#6FA68A`). Auto: dan Alabaster, noć Graphite, spavanje Night Amber.
+- **Nivoi:** 1 = staklo (`Ui.hero`: vreme na HUB-u, „Sada svira"/plejer, grupa podešavanja); 2 = ravna površina (`Ui.flat`); 3 = bez okvira (tekst, linija 1 px `Ui.hairline`). Pilule samo za prave prekidače i izbore.
+- **Navigacija i dok:** tabovi kao tekst + ikonica, aktivni sa podvlakom 2 px u akcentu; status (Wi-Fi, baterija, PC) kao običan tekst; donja traka 60 jedinica, plej bez diska, tanak klizač.
+- **Ekrani:** HUB (sat bez kutije, vreme staklo, mejl/zadaci sa linijama), AUDIO (plejer heroj), Podešavanja (kategorije + dijagnostika kao specifikacija), FOKUS (prsten bez kutije).
+
 ### 8.3 Performanse crtanja
 Nula alokacija u `onDraw`; putanje ikonica se grade u `onSizeChanged` u pikselima; bez `canvas.scale`
 (HWUI 4.1), bez blur-a i `clipPath`-a.
@@ -362,6 +368,7 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.6.2 | Tabovi sa ikonicama i Apple bojama, obojena „kap", čuvar ekrana u Podešavanjima, noć po zalasku sunca (nema senzora svetla) |
 | 0.6.3 | Pun ekran uz root (SystemUI), manje internet saobraćaja bridge-a (20/10/30 min, gzip, 304, brojač bajtova) |
 | 0.6.4 | Test: tablet nema root (traka ostaje); klizači ≤ 24 jedinice, plava ispuna u svetlom izgledu |
+| 0.7.0 | Bento Glass (Alabaster + Graphite), 3 nivoa površina, mirna navigacija i dok, preuređena Podešavanja |
 
 ## Dodatak B: Istorija dokumenta
 
@@ -371,3 +378,4 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 1.1 | 2026-12-21 | v0.5.3: FR-11–FR-14, kalendar, budilnik, RAM cilj bridge-a 30 MB |
 | 1.2 | 2026-12-21 | v0.6.0: Liquid Glass (8.2a), ADR-10, uklonjen `PlaceholderScreen` |
 | 1.3 | 2026-12-21 | v0.6.1: Apple boje, fontovi, čuvar ekrana |
+| 1.4 | 2026-12-21 | v0.7.0: Bento Glass (8.2b) |

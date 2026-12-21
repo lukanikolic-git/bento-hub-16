@@ -17,6 +17,10 @@ public final class Palette {
     /** Liquid Glass tokeni (null = Rustic Glass, koji ostaje netaknut). */
     public final Lq lq;
     public final boolean liquid;
+    /** Bento Glass (Alabaster / Graphite): manje kartica, ravne površine, bez pilula; koristi isti stakleni motor. */
+    public final boolean bento;
+    /** Tamni UI (Liquid Dark, Bento Graphite, Night Amber). */
+    public final boolean darkUi;
 
     // Svetlo kroz prozor po satu (sjaj gore levo): jutro toplo, podne neutralno, veče ćilibar, noć skoro ništa.
     private static final int[] KH = {0, 5, 7, 10, 14, 18, 20, 24};
@@ -28,6 +32,8 @@ public final class Palette {
                     int gTop, int gMid, int gBot, int wDark, int wMid, int wLight, int wSeam, Lq lq) {
         this.lq = lq;
         this.liquid = lq != null;
+        this.bento = lq != null && lq.mode >= MODE_BENTO_LIGHT;
+        this.darkUi = lq != null && lq.mode != MODE_LIGHT && lq.mode != MODE_BENTO_LIGHT;
         this.night = night;
         this.text = text;
         this.textDim = textDim;
@@ -71,7 +77,37 @@ public final class Palette {
     }
 
     // ================================================================ Liquid Glass (v0.6.0)
-    public static final int MODE_LIGHT = 0, MODE_DARK = 1, MODE_AMBER = 2;
+    public static final int MODE_LIGHT = 0, MODE_DARK = 1, MODE_AMBER = 2, MODE_BENTO_LIGHT = 3, MODE_BENTO_DARK = 4;
+
+    /** Bento Alabaster: topli kamen i mastilo (svetlo), akcent duboka žalfija, bez plave i ljubičaste. */
+    public static Palette bentoAlabaster() {
+        Lq q = new Lq(MODE_BENTO_LIGHT,
+                new int[]{0xA6FAF8F4, 0x9CF8F5F0, 0x92F6F3EE, 0x88F5F2EC},
+                new int[]{0xA6FAF8F4, 0x9CF8F5F0, 0x92F6F3EE, 0x88F5F2EC},
+                new int[]{0xB4FBFAF7, 0xA8F9F7F3, 0x9EF7F4EF, 0x96F5F2EC},
+                new int[]{0xCCFFFFFF, 0x66FFFFFF, 0x261F1C18, 0x261F1C18},
+                new int[]{0x55FFFFFF, 0x00FFFFFF},
+                0x141F1C18, 0xFF2D6A4F, 0x00000000, 0xFF1C1B19, 0xFF78716C,
+                0x261F1C18, 0xFF2D6A4F, 0xFFFFFFFF, 0xFF2D6A4F, 0x222D6A4F, 0x14201A10);
+        return new Palette(false, 0xFF1C1B19, 0xFF57534E, 0xFF78716C, 0xFF2D6A4F, 0xFF3B7A57, 0xFFFFFFFF,
+                0x181F1C18, 0x1F1C1B19, 0x181F1C18, 0x101F1C18, 0xFFB45309, 0xFF2D6A4F,
+                q.z1[0], q.z1[1], q.z1[3], 0, 0, 0, 0, q);
+    }
+
+    /** Bento Graphite: dimljeni grafit i mesing (tamno), kao Braun/Leica stoni uređaj. */
+    public static Palette bentoGraphite(boolean nightCtx) {
+        Lq q = new Lq(MODE_BENTO_DARK,
+                new int[]{0x8C1E201D, 0x841C1E1B, 0x7C1A1C19, 0x78181A17},
+                new int[]{0x8C1E201D, 0x841C1E1B, 0x7C1A1C19, 0x78181A17},
+                new int[]{0x9A22241F, 0x90202220, 0x881E201D, 0x841C1E1B},
+                new int[]{0x2EFFFFFF, 0x1EFFFFFF, 0x14FFFFFF, 0x12FFFFFF},
+                new int[]{0x16FFFFFF, 0x00FFFFFF},
+                0x33000000, 0xFFD4A359, 0x00000000, 0xFFF2EFE9, 0xFF78716C,
+                0x1FFFFFFF, 0xFFD4A359, 0xFF111210, 0xFFD4A359, 0x22D4A359, 0x40000000);
+        return new Palette(nightCtx, 0xFFF2EFE9, 0xFFA8A29E, 0xFF78716C, 0xFFD4A359, 0xFF6FA68A, 0xFF111210,
+                0x12FFFFFF, 0x14FFFFFF, 0x12FFFFFF, 0x0CFFFFFF, 0xFFD97757, 0xFF6FA68A,
+                q.z1[0], q.z1[1], q.z1[3], 0, 0, 0, 0, q);
+    }
 
     /** Tokeni za Liquid Glass (iPadOS 26 / macOS Tahoe): staklo u 4 prolaza, ivice, trake, slajderi. */
     public static final class Lq {
@@ -161,6 +197,13 @@ public final class Palette {
      */
     public static Palette select(String theme, String appearance, boolean night, boolean amberClock, int hour) {
         if ("rustic".equals(theme)) return night ? night() : day();
+        if ("bento".equals(theme)) {
+            if ("light".equals(appearance)) return bentoAlabaster();
+            if ("dark".equals(appearance)) return bentoGraphite(night);
+            if (!night) return bentoAlabaster();
+            boolean bed = hour >= 22 || hour < 6;
+            return amberClock && bed ? nightAmber() : bentoGraphite(true);
+        }
         if ("light".equals(appearance)) return liquidLight();
         if ("dark".equals(appearance)) return liquidDark(night);
         if (!night) return liquidLight();
@@ -174,6 +217,16 @@ public final class Palette {
      */
     public void liquidBackdrop(int time, int weather, int[] out) {
         if (lq == null) return;
+        if (lq.mode == MODE_BENTO_LIGHT) { // topli kamen → lan/pesak → hladni alabaster, bez neona
+            out[0] = 0xFFEFECE6; out[1] = 0xFFD8D3C9;
+            out[2] = 0xFFF7F3EA; out[3] = 0xFFE4DFD5; out[4] = 0xFFEAE4D8; out[5] = 0xFFDDD8CF; out[6] = 0xFFF2EEE6;
+            return;
+        }
+        if (lq.mode == MODE_BENTO_DARK) { // grafit sa jedva primetnim toplim svetlom
+            out[0] = 0xFF171916; out[1] = 0xFF0D0E0C;
+            out[2] = 0xFF22221D; out[3] = 0xFF141513; out[4] = 0xFF1E1C17; out[5] = 0xFF111210; out[6] = 0xFF1A1B18;
+            return;
+        }
         if (lq.mode == MODE_AMBER) {
             out[0] = 0xFF070504; out[1] = 0xFF120C07;
             out[2] = 0xFF2A1A08; out[3] = 0xFF1A1006; out[4] = 0xFF140D06; out[5] = 0xFF201407; out[6] = 0xFF0E0905;
@@ -200,7 +253,8 @@ public final class Palette {
     /** out[0]=sjaj svetla (gore levo), out[1]=vinjeta (ivice). */
     public void background(int hour, int minute, int[] out) {
         if (lq != null) {
-            out[0] = lq.mode == MODE_LIGHT ? 0x34FFFFFF : (lq.mode == MODE_DARK ? 0x14B8DCFF : 0x0CF59E0B);
+            out[0] = lq.mode == MODE_LIGHT ? 0x34FFFFFF : (lq.mode == MODE_DARK ? 0x14B8DCFF
+                    : (lq.mode == MODE_BENTO_LIGHT ? 0x26FFF6E6 : (lq.mode == MODE_BENTO_DARK ? 0x0EFFE2B0 : 0x0CF59E0B)));
             out[1] = lq.vignette;
             return;
         }

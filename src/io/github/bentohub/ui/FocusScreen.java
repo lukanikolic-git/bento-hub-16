@@ -37,7 +37,7 @@ public class FocusScreen extends LinearLayout {
         setPadding(Ui.s(16), Ui.s(10), Ui.s(16), Ui.s(16));
 
         FrameLayout left = new FrameLayout(c);
-        left.setBackground(Ui.card(p));
+        left.setBackground(p.bento ? null : Ui.card(p)); // Bento: prsten bez kutije, iznad pozadine
         ring = new RingView(c, p.liquid ? p.lq.sliderTrack : Ui.alpha(p.text, 0x1A), p.liquid && p.lq.mode == Palette.MODE_DARK ? p.accent2 : p.accent);
         ring.setDragListener(new RingView.DragListener() {
             @Override

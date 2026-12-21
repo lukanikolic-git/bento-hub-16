@@ -170,7 +170,8 @@ public class TasksScreen extends FrameLayout {
             String when = d == Integer.MIN_VALUE ? h.dlDate[i] : d < 0 ? "kasni " + (-d) + " d" : d == 0 ? "danas"
                     : d == 1 ? "sutra" : "za " + d + " d";
             LinearLayout r = Ui.row(c);
-            r.setBackground(Ui.round(p.inner, p.cardStroke, 12));
+            if (p.bento) taskList.addView(Ui.hairline(c, p), Ui.lp(Ui.MATCH, 1)); // rokovi bez kutija
+            else r.setBackground(Ui.round(p.inner, p.cardStroke, 12));
             r.setPadding(Ui.s(14), 0, Ui.s(14), 0);
             TextView w = Ui.text(c, when, 13, d <= 0 && d != Integer.MIN_VALUE ? p.warn : (d <= 2 ? p.accent : p.textDim), Ui.BOLD);
             r.addView(w, Ui.lp(Ui.s(78), Ui.WRAP));
@@ -242,7 +243,7 @@ public class TasksScreen extends FrameLayout {
     private View rowFront(Context c, String title, String sub, String snippet) {
         LinearLayout f = Ui.col(c);
         f.setGravity(Gravity.CENTER_VERTICAL);
-        f.setBackground(Ui.round(p.inner, p.cardStroke, 12));
+        f.setBackground(Ui.round(p.inner, p.bento ? 0 : p.cardStroke, 12)); // Bento: ravna podloga (potrebna za prevlačenje)
         f.setPadding(Ui.s(14), 0, Ui.s(14), 0);
         f.addView(Ui.text(c, title, 15.5f, p.text, Ui.MEDIUM));
         if (sub != null && sub.length() > 0) f.addView(Ui.text(c, sub, 13, p.textDim, Ui.REGULAR), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(4), 0, 0));

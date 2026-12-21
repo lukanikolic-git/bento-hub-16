@@ -166,8 +166,30 @@ public final class Ui {
         return g;
     }
 
-    /** Kartica: Liquid Glass (Z1, senka + kosina) ili Rustic staklo. */
+    /**
+     * Bento Glass hijerarhija: nivo 1 = staklo (samo glavne zone), nivo 2 = ravna zatamnjena površina,
+     * nivo 3 = bez okvira (tekst + linija od 1 px). Liquid/Rustic: hero je isto što i kartica.
+     */
+    public static Drawable hero(Palette p) {
+        if (p.bento) return new io.github.bentohub.views.LiquidGlassDrawable(p, io.github.bentohub.views.LiquidGlassDrawable.Z1, s(18), true);
+        return card(p);
+    }
+
+    /** Nivo 2 (Bento): ravna površina bez ruba i senke. */
+    public static Drawable flat(Palette p) {
+        return round(p.inner, 0, 16);
+    }
+
+    /** Linija od 1 px (Bento razdelnik umesto kutija). */
+    public static View hairline(Context c, Palette p) {
+        View v = new View(c);
+        v.setBackgroundColor(p.cardStroke);
+        return v;
+    }
+
+    /** Kartica: Liquid Glass (Z1, senka + kosina) ili Rustic staklo; u Bento temi ravna površina (nivo 2). */
     public static Drawable card(Palette p) {
+        if (p.bento) return flat(p);
         if (p.liquid) return new io.github.bentohub.views.LiquidGlassDrawable(p, io.github.bentohub.views.LiquidGlassDrawable.Z1, s(24), true);
         return rusticCard(p);
     }
@@ -190,11 +212,12 @@ public final class Ui {
 
     /** Liquid: klizači postaju kapsule kao u Control Center-u (Rustic ostaje tanka traka sa ručicom). */
     public static void slider(io.github.bentohub.views.LevelBar b, Palette p) {
-        if (p.liquid) b.setChunky(p.lq.sliderTrack, p.lq.sliderFill);
+        if (p.liquid && !p.bento) b.setChunky(p.lq.sliderTrack, p.lq.sliderFill); // Bento: tanka mirna traka
     }
 
     /** Gusta lista (zadaci, beleške, audio): više „mleka" radi čitljivosti sa 3–4 m. */
     public static Drawable cardDense(Palette p) {
+        if (p.bento) return flat(p);
         if (p.liquid) return new io.github.bentohub.views.LiquidGlassDrawable(p, io.github.bentohub.views.LiquidGlassDrawable.DENSE, s(24), true);
         return rusticCard(p);
     }
@@ -202,6 +225,7 @@ public final class Ui {
     /** Z2 plutajuća traka (gornja/donja traka, brifing): kapsula iznad sadržaja; null u Rustic temi. */
     public static Drawable glassBar(Palette p, int radiusPx) {
         if (!p.liquid) return null;
+        if (p.bento) return round(p.inner, p.cardStroke, 14); // mirna ravna traka sa linijom od 1 px
         return new io.github.bentohub.views.LiquidGlassDrawable(p, io.github.bentohub.views.LiquidGlassDrawable.Z2, radiusPx, true);
     }
 

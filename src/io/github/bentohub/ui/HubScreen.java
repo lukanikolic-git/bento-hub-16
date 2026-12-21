@@ -51,6 +51,7 @@ public class HubScreen extends LinearLayout {
 
         // (1) Sat + datum + "Sledeće:"
         LinearLayout clock = card(c);
+        if (p.bento) clock.setBackground(null); // sat je heroj po tipografiji, bez kutije
         LinearLayout head = Ui.row(c);
         part = Ui.text(c, "", 12.5f, p.textFaint, Ui.BOLD);
         head.addView(part);
@@ -64,8 +65,10 @@ public class HubScreen extends LinearLayout {
         clock.addView(date, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(4), Ui.s(16), 0, 0));
         Ui.flexV(clock);
         LinearLayout next = Ui.row(c);
-        next.setBackground(Ui.round(p.inner, 0, 14));
-        next.setPadding(Ui.s(14), 0, Ui.s(14), 0);
+        if (!p.bento) {
+            next.setBackground(Ui.round(p.inner, 0, 14));
+            next.setPadding(Ui.s(14), 0, Ui.s(14), 0);
+        } else next.setPadding(Ui.s(4), 0, 0, 0);
         next.addView(new IconView(c, IconView.CAL, p.accent), Ui.lpm(Ui.s(20), Ui.s(20), 0, 0, Ui.s(10), 0));
         next.addView(Ui.text(c, "Sledeće:", 15, p.text, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(8), 0));
         nextText = Ui.text(c, "", 15, p.textDim, Ui.REGULAR);
@@ -76,6 +79,7 @@ public class HubScreen extends LinearLayout {
 
         // (2) Vreme Beograd
         LinearLayout weather = card(c);
+        if (p.bento) weather.setBackground(Ui.hero(p)); // nivo 1: jedina staklena zona na HUB-u
         LinearLayout wh = Ui.row(c);
         wIcon = new IconView(c, IconView.PARTLY, p.accent);
         wh.addView(wIcon, Ui.lpm(Ui.s(24), Ui.s(24), 0, 0, Ui.s(10), 0));
@@ -99,7 +103,7 @@ public class HubScreen extends LinearLayout {
         weather.addView(tw, Ui.lp(Ui.MATCH, Ui.WRAP));
         Ui.flexV(weather);
         chart = new WeatherChartView(c, p.liquid ? p.lq.chart : p.accent, p.liquid ? p.lq.chart : p.accent2, p.textFaint, Ui.MEDIUM, Ui.s(11.5f));
-        chart.setBackground(Ui.round(p.inner, 0, 12));
+        if (!p.bento) chart.setBackground(Ui.round(p.inner, 0, 12));
         chart.setPadding(Ui.s(6), Ui.s(4), Ui.s(6), Ui.s(2));
         weather.addView(chart, Ui.lp(Ui.MATCH, Ui.s(86)));
         LayoutParams wlp = Ui.lpw(0, Ui.MATCH, 1f);
@@ -121,7 +125,7 @@ public class HubScreen extends LinearLayout {
         note.addView(noteBody, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(8), 0, 0));
         Ui.flexV(note);
         LinearLayout nb = Ui.row(c);
-        TextView quick = button(c, "+  Brza beleška", true);
+        TextView quick = p.bento ? link(c, "+  Brza beleška") : button(c, "+  Brza beleška", true);
         quick.setOnClickListener(open(actions));
         nb.addView(quick, Ui.lp(Ui.WRAP, Ui.s(44)));
         Ui.flex(nb);
@@ -145,8 +149,13 @@ public class HubScreen extends LinearLayout {
         taskSub = tr[1];
         Ui.flexV(mail);
         LinearLayout focus = Ui.row(c);
-        focus.setBackground(Ui.pill(Ui.alpha(p.accent, 0x2A), Ui.alpha(p.accent, 0x55), Ui.alpha(p.accent, 0x60), 14));
-        focus.setPadding(Ui.s(14), 0, Ui.s(16), 0);
+        if (p.bento) {
+            mail.addView(Ui.hairline(c, p), Ui.lp(Ui.MATCH, 1));
+            focus.setPadding(Ui.s(2), 0, Ui.s(2), 0);
+        } else {
+            focus.setBackground(Ui.pill(Ui.alpha(p.accent, 0x2A), Ui.alpha(p.accent, 0x55), Ui.alpha(p.accent, 0x60), 14));
+            focus.setPadding(Ui.s(14), 0, Ui.s(16), 0);
+        }
         focus.addView(new IconView(c, IconView.FOCUS, p.accent), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(10), 0));
         focusLabel = Ui.text(c, "FOKUS", 15, p.text, Ui.BOLD);
         focus.addView(focusLabel);
@@ -187,7 +196,7 @@ public class HubScreen extends LinearLayout {
 
     private TextView chip(Context c, String t) {
         TextView v = Ui.text(c, t, 10.5f, p.textFaint, Ui.BOLD);
-        v.setBackground(Ui.round(p.inner, 0, 10));
+        if (!p.bento) v.setBackground(Ui.round(p.inner, 0, 10));
         v.setPadding(Ui.s(8), Ui.s(5), Ui.s(8), Ui.s(5));
         return v;
     }
@@ -204,8 +213,14 @@ public class HubScreen extends LinearLayout {
     /** Red sa ikonicom, nazivom, vrednošću i podnaslovom; vraća {vrednost, podnaslov}. */
     private TextView[] infoRow(Context c, LinearLayout parent, int icon, String k, int top) {
         LinearLayout r = Ui.row(c);
-        r.setBackground(Ui.round(p.inner, 0, 12));
-        r.setPadding(Ui.s(12), 0, Ui.s(14), 0);
+        if (p.bento) { // bez kutija: linija od 1 px iznad reda
+            parent.addView(Ui.hairline(c, p), Ui.lpm(Ui.MATCH, 1, 0, top, 0, 0));
+            top = 0;
+            r.setPadding(Ui.s(2), 0, Ui.s(2), 0);
+        } else {
+            r.setBackground(Ui.round(p.inner, 0, 12));
+            r.setPadding(Ui.s(12), 0, Ui.s(14), 0);
+        }
         r.addView(new IconView(c, icon, p.textDim), Ui.lpm(Ui.s(18), Ui.s(18), 0, 0, Ui.s(10), 0));
         LinearLayout col = Ui.col(c);
         LinearLayout line = Ui.row(c);
@@ -219,6 +234,15 @@ public class HubScreen extends LinearLayout {
         r.addView(col, Ui.lpw(0, Ui.WRAP, 1f));
         parent.addView(r, Ui.lpm(Ui.MATCH, Ui.s(54), 0, top, 0, 0));
         return new TextView[]{v, sub};
+    }
+
+    /** Mirna radnja kao tekst (Bento): bez pilule, akcent boja, pritisak blago zatamni. */
+    private TextView link(Context c, String t) {
+        TextView b = Ui.text(c, t, 15, p.accent, Ui.MEDIUM);
+        b.setGravity(Gravity.CENTER_VERTICAL);
+        b.setPadding(Ui.s(2), 0, Ui.s(10), 0);
+        b.setBackground(Ui.pressable(Ui.round(0, 0, 10), Ui.round(p.chip, 0, 10)));
+        return b;
     }
 
     TextView button(Context c, String t, boolean primary) {

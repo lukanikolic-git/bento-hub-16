@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Document ID | BH16-TS-001-EN |
-| Document version | 1.3 |
-| Software version | 0.6.4 (versionCode 17) |
+| Document version | 1.4 |
+| Software version | 0.7.0 (versionCode 18) |
 | Date | 21 December 2026 |
 | Status | Current; v0.5.1 awaiting on-device confirmation |
 | Author | developer (developer): all code, build, tests and documentation |
@@ -245,6 +245,12 @@ The factor comes from the real size of the root view.
 - **v0.6.1 colours and fonts:** Apple system colours (light: label `#1C1C1E`, blue `#007AFF`, green `#34C759`, red `#FF3B30`; dark: label `#FFFFFF`, secondary `#AEAEB2`, blue `#0A84FF`, green `#30D158`), neutral glass, Tahoe wallpapers. Fonts: Inter (closest to SF Pro; Inter Display for numerals), Manrope, JetBrains Mono NFM — Latin + Latin Ext-A subset, tabular digits, OFL.
 - **Screensaver:** after 90 s; `screensaver` = night | always | off; amber on black at night, otherwise theme-matched (shares the backdrop bitmaps).
 
+### 8.2b "Bento Glass" (v0.7.0, default)
+- **Themes:** Bento Alabaster (light: backdrop `#EFECE6`→`#D8D3C9`, ink `#1C1B19`/`#57534E`/`#78716C`, sage accent `#2D6A4F`, terracotta state `#B45309`) and Bento Graphite (dark: `#171916`→`#0D0E0C`, ink `#F2EFE9`/`#A8A29E`, brass accent `#D4A359`, sage online `#6FA68A`). Auto: day Alabaster, night Graphite, bedtime Night Amber.
+- **Tiers:** 1 = glass (`Ui.hero`: HUB weather, now-playing/player, settings group); 2 = flat surface (`Ui.flat`); 3 = containerless (text, 1 px `Ui.hairline`). Pills only for real switches/selectors.
+- **Navigation and dock:** text + icon tabs, active with a 2 px accent underline; status (Wi-Fi, battery, PC) as plain text; 60-unit bottom dock, play without disc, thin slider.
+- **Screens:** HUB (boxless clock, glass weather, hairline mail/tasks), AUDIO (player as hero), Settings (categories + spec-sheet diagnostics), FOCUS (boxless ring).
+
 ### 8.3 Drawing performance
 Zero allocations in `onDraw`; icon paths are built in `onSizeChanged` in pixel space; no `canvas.scale`
 (HWUI 4.1), no blur and no `clipPath`.
@@ -360,6 +366,7 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.6.2 | Tabs with icons and Apple colours, tinted droplet, screensaver row in Settings, night by sunset (no light sensor) |
 | 0.6.3 | Fullscreen with root (SystemUI), less bridge internet traffic (20/10/30 min, gzip, 304, byte counter) |
 | 0.6.4 | Test: tablet has no root (bar stays); sliders ≤ 24 units, blue fill in light appearance |
+| 0.7.0 | Bento Glass (Alabaster + Graphite), 3 surface tiers, calm navigation and dock, reorganised Settings |
 
 ## Appendix B: Document history
 
@@ -369,3 +376,4 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 1.1 | 2026-12-21 | v0.5.3: FR-11–FR-14, calendar, alarm, bridge RAM target 30 MB |
 | 1.2 | 2026-12-21 | v0.6.0: Liquid Glass (8.2a), ADR-10, `PlaceholderScreen` removed |
 | 1.3 | 2026-12-21 | v0.6.1: Apple colours, fonts, screensaver |
+| 1.4 | 2026-12-21 | v0.7.0: Bento Glass (8.2b) |
