@@ -14,8 +14,8 @@ FOKUS tajmer, a tablet je i daljinski za muziku na PC-u (Spotify, YouTube, lokal
 
 > **v0.5.0:** izgled **„Rustic Glass"** (daske oraha sa sivim podtonom generisane kodom + kartice kao matirano staklo,
 > dugmad kapsule — inspiracija macOS Tahoe / Liquid Glass, bez skupog zamućenja), **rotacija** (horizontalno i uspravno,
-> bez restartovanja ekrana), **35 radio stanica** (domaće prve: Banker, Karolina, TDI, Naxi + 15 Naxi kanala, Play, Hit FM,
-> Radio S, Lola, JAT, Cool, Nostalgija, Super FM, Studio B, Nisville) sa rezervnim URL-ovima i automatskim preskakanjem
+> bez restartovanja ekrana), **32 radio stanice** (domaće prve: Banker, Karolina, TDI, Naxi + 15 Naxi kanala, Play, Hit FM,
+> Lola, JAT, Cool, Nostalgija, Super FM, Studio B, Nisville) sa rezervnim URL-ovima i automatskim preskakanjem
 > stanica koje ne rade.
 >
 > **v0.4.0 (RC):** dve varijante (`nobt` za CMX Aquila, `bt` za tablete sa Bluetooth-om), ZADACI tab (swipe zadaci + Gmail sa „Poništi“),
@@ -103,7 +103,7 @@ i vraća u `/api/status`). Jačina zvuka ide direktno preko Core Audio interfejs
 | SoC | Amlogic Meson6, 2× Cortex-A9, Mali-400 |
 | RAM sistema | 428 MB (heap limit po aplikaciji 48 MB) |
 | Ekran za aplikaciju | 1024×720 @ 160 dpi (sistemska traka 48 px) |
-| **Bento Hub PSS** | **~11,5 MB** (v0.4.0, svi ekrani + radio + ambijent; Java heap ~7 MB) |
+| **Bento Hub PSS** | **~11,4 MB** (v0.5.0, Rustic Glass + rotacija + radio; CPU ~10 % dok svira radio) |
 | BentoBridge (Windows) | 18,6 MB na startu, ~24 MB privatno u radu (cilj ≤ 20, max 50) |
 | Pokretanje | ~1,2 s |
 | Bluetooth | **nema** (`pm list features`) → zvuk ide sa PC-a |
@@ -137,6 +137,7 @@ Ključ `bento.jks` **nije u repou** — bez istog ključa `adb install -r` ne mo
 - [ ] Kasnije: Gmail app-lozinka (korisnik), debloat (samo uz potvrdu), RAM bridge-a ispod 20 MB
 
 ## Dnevnik promena
+- **0.5.1** — Test v0.5.0 na uređaju: rotacija radi (uspravno i horizontalno), PSS 11,4 MB. Ispravke: uspravno se meri stvarni prostor aplikacije (donja traka više nije ispod sistemske), bez temperature u gornjoj traci uspravno, „dimljenije" staklo radi čitljivosti, uklonjene Radio S stanice (ne rade ni sa PC-a ni sa tableta) → 32 stanice; bridge vreme preko običnog HTTP-a bez `ssl` modula (~5 MB RAM-a manje).
 - **0.5.0** — Rustic Glass izgled (drvo 256×384 RGB_565 ≈ 196 KB, generisano jednom; staklene kartice gradijentom, kapsule), rotacija po senzoru (`screenOrientation="user"`, `Ui.flip()` pretvara dvokolonske ekrane u kolonu, UI se gradi ponovo bez restarta aktivnosti), 35 radio stanica sa rezervnim URL-ovima, timeout pripreme 15 s, mrtve stanice prigušene i preskočene, `Faza5_Test.bat` (radio na tabletu + uspravni snimci).
 - **0.4.0** — Faze 2–4: dual flavor nobt/bt, direktno vreme, 24 h graf, auto noć, TAB audio, Mini PC Deck, swipe zadaci/Gmail, FOKUS log, jutarnji brifing.
 - **0.3.0** — Faza 2: live vreme za Beograd (preko PC-a), Obsidian dnevna beleška + brze beleške u `inbox/`, zadaci i „Sledeće:“ iz vault-a, Gmail (IMAP), BELEŠKE tab, nove ikonice za vreme (kiša, sneg, magla, oluja, mesec), autostart BentoBridge-a, merenje RAM-a bridge-a, jedna instanca.

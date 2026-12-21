@@ -7,11 +7,7 @@ TDI_Radio_alt1|http://streaming.tdiradio.com:8000/tdiradio
 Naxi_Radio|http://naxi128.streaming.rs:9150/;
 Naxi_Radio_alt1|http://naxi128.streaming.rs:9150/
 Play_Radio|http://stream.playradio.rs:8001/play.aac
-Play_Radio_alt1|http://stream.playradio.rs:8000/play.mp3
 Hit_FM|http://streaming.hitfm.rs:8000/hit
-Radio_S1|http://stream.radios.rs:9000/;
-Radio_S2|http://stream.radios.rs:9002/;
-Radio_S_Folk_Stars|http://stream.radios.rs:9024/;
 Radio_Lola|http://streaming.tdiradio.com/radiolola.mp3
 Radio_Lola_alt1|http://s2.tdiradio.com:8000/radiolola.mp3
 Radio_JAT|http://streaming.tdiradio.com/radiojat.mp3

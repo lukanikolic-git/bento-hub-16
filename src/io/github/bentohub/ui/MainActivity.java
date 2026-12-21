@@ -162,7 +162,21 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     private void buildUi() {
         pal = prefs.night() ? Palette.night() : Palette.day();
         if (notes != null) notes.hideKeyboard();
-        FrameLayout root = new FrameLayout(this);
+        FrameLayout root = new FrameLayout(this) {
+            @Override
+            protected void onSizeChanged(int w, int h, int ow, int oh) {
+                super.onSizeChanged(w, h, ow, oh);
+                if (Ui.setSize(w, h)) {
+                    Log.i(TAG, "stvarni prostor " + w + "x" + h + ", gradim ponovo");
+                    post(new Runnable() {
+                        @Override
+                        public void run() {
+                            buildUi();
+                        }
+                    });
+                }
+            }
+        };
         bg = new BackgroundView(this);
         bg.setPalette(pal);
         root.addView(bg, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));

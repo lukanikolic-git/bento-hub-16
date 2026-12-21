@@ -51,7 +51,7 @@ public final class Palette {
                 0xFFE2A26A, 0xFFA9B98F, 0xFF1E140C,
                 0x24EDE6DE, 0x38F6F0EA, 0x30140E0A, 0x1CEDE6DE,
                 0xFFEA7A63, 0xFFA6CC8C,
-                0x2AF2ECE6, 0x16E6DED6, 0x1EDCD2C8,
+                0x34F2ECE6, 0x3A2A231F, 0x4A211B18,
                 0xFF241D19, 0xFF4A3D33, 0xFF66574A, 0xFF120E0C);
     }
 
@@ -61,7 +61,7 @@ public final class Palette {
                 0xFFF0A659, 0xFFC98A5C, 0xFF1A0F06,
                 0x14FFE2C0, 0x26FFD8B0, 0x3A000000, 0x10FFE2C0,
                 0xFFFF7A5C, 0xFFC9B36A,
-                0x22FFE2C0, 0x0EFFE2C0, 0x14FFD8B0,
+                0x24FFE2C0, 0x50140F0C, 0x60100C0A,
                 0xFF130F0D, 0xFF221B17, 0xFF2E2620, 0xFF090706);
     }
 

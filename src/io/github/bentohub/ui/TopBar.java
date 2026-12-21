@@ -71,7 +71,7 @@ public class TopBar extends LinearLayout {
         pc = new Badge(c, IconView.PC, PcBridge.label());
         addView(wifi, badgeLp());
         if (BuildConfig.HAS_BLUETOOTH) addView(bt, badgeLp());
-        addView(temp, badgeLp());
+        if (!Ui.portrait) addView(temp, badgeLp()); // uspravno nema mesta; temperatura je u kartici vremena
         addView(pc, badgeLp());
 
         IconView moon = circleButton(c, pal.night ? IconView.SUN : IconView.MOON, pal.night ? p.accent : p.textDim);

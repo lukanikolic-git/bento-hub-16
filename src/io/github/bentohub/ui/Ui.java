@@ -29,16 +29,26 @@ public final class Ui {
 
     private Ui() { }
 
+    /**
+     * Stvarni prostor aplikacije (meri ga koren UI-a). Uspravno ovaj tablet preko getSize() prijavljuje punu visinu,
+     * pa bi donja traka završila ispod sistemske trake. Vraća true ako se veličina promenila.
+     */
+    public static boolean setSize(int w, int h) {
+        if (w <= 0 || h <= 0 || (Math.abs(w - screenW) < 3 && Math.abs(h - screenH) < 3)) return false;
+        screenW = w;
+        screenH = h;
+        portrait = h > w;
+        S = portrait ? Math.min(w / 720f, h / 1024f) : Math.min(w / 1024f, h / 720f);
+        return true;
+    }
+
     public static void init(Activity a) {
         Point p = new Point();
         a.getWindowManager().getDefaultDisplay().getSize(p);
-        screenW = p.x;
-        screenH = p.y;
-        portrait = p.y > p.x;
         DisplayMetrics dm = a.getResources().getDisplayMetrics();
         density = dm.density;
         densityDpi = dm.densityDpi;
-        S = portrait ? Math.min(screenW / 720f, screenH / 1024f) : Math.min(screenW / 1024f, screenH / 720f);
+        setSize(p.x, p.y);
         if (LIGHT == null) {
             LIGHT = load(a, "Manrope-Light.ttf", "sans-serif-light");
             REGULAR = load(a, "Manrope-Regular.ttf", "sans-serif");

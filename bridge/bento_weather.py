@@ -1,6 +1,8 @@
-"""Vreme za Beograd (Open-Meteo): trenutno + 24 h po satu + 3 dana. urllib/ssl se učitavaju lenjo."""
+"""Vreme za Beograd (Open-Meteo): trenutno + 24 h po satu + 3 dana.
+RAM: obično HTTP preko sirovog socket-a (bez urllib/http.client/ssl, ~5 MB manje); HTTPS samo kao rezerva."""
 import json
 import logging
+import socket
 import threading
 import time
 
@@ -46,13 +48,36 @@ class Weather(threading.Thread):
             self.fetch()
             time.sleep(PERIOD)
 
+    @staticmethod
+    def _get_plain(url):
+        """HTTP/1.0 GET preko socket-a: nema chunked odgovora, server zatvara vezu."""
+        host, path = url[len("https://"):].split("/", 1)
+        with socket.create_connection((host, 80), timeout=15) as s:
+            s.sendall(("GET /%s HTTP/1.0\r\nHost: %s\r\nUser-Agent: BentoBridge\r\n"
+                       "Connection: close\r\n\r\n" % (path, host)).encode("ascii"))
+            buf = bytearray()
+            while True:
+                b = s.recv(16384)
+                if not b:
+                    break
+                buf += b
+        head, _, body = bytes(buf).partition(b"\r\n\r\n")
+        if b" 200 " not in head.split(b"\r\n", 1)[0]:
+            raise IOError(head.split(b"\r\n", 1)[0].decode("latin-1"))
+        return body
+
     def fetch(self):
-        import urllib.request
         c = self.cfg
         url = URL.format(lat=c["lat"], lon=c["lon"], tz=c["tz"].replace("/", "%2F"))
         try:
-            with urllib.request.urlopen(url, timeout=15) as r:
-                data = normalize(json.loads(r.read().decode("utf-8")), c.get("place", ""))
+            try:
+                raw = self._get_plain(url)
+            except Exception as e:  # noqa: BLE001
+                log.info("vreme preko HTTP-a nije uspelo (%s), probam HTTPS", e)
+                import urllib.request
+                with urllib.request.urlopen(url, timeout=15) as r:
+                    raw = r.read()
+            data = normalize(json.loads(raw.decode("utf-8")), c.get("place", ""))
             with self.lock:
                 self.data = data
             log.info("vreme: %s°C, kod %s", data["temp"], data["code"])

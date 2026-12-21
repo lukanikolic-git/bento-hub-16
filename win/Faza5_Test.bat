@@ -1,5 +1,5 @@
 @echo off
-rem Bento Hub 16 v0.5.0 - test: domaci radio (PC + tablet), rotacija (uspravno), Rustic Glass izgled. Oko 8 minuta.
+rem Bento Hub 16 v0.5.1 - test: domaci radio (PC + tablet), rotacija (uspravno), Rustic Glass izgled. Oko 8 minuta.
 rem Rezultati: folder out5. Na kraju vraca rotaciju tableta kako je bila.
 if /i not "%~1"=="run" (
   start "Bento Hub 16 - Faza 5 test" cmd /k ""%~f0" run"
@@ -19,7 +19,7 @@ set "ACT=io.github.bentohub/.ui.MainActivity"
 set "BR=%LOCALAPPDATA%\BentoBridge"
 echo [Faza5] %date% %time% > "%LOG%"
 echo.
-echo  Bento Hub 16 v0.5.0 - test (~8 min). Ne diraj tablet.
+echo  Bento Hub 16 v0.5.1 - test (~8 min). Ne diraj tablet.
 echo.
 
 echo [1/9] BentoBridge u stalnu lokaciju + autostart...
@@ -74,12 +74,13 @@ if errorlevel 1 (
 
 echo [5/9] Horizontalno: svi ekrani...
 echo STEP 5 >> "%LOG%"
-"%ADB%" !SEL! shell content query --uri content://settings/system --projection name:value --where "name='accelerometer_rotation'" > "%OUT%\rot_before.txt" 2>&1
+"%ADB%" !SEL! shell content query --uri content://settings/system > "%OUT%\rot_before.txt" 2>&1
 set "AROT=1"
-findstr /c:"value=0" "%OUT%\rot_before.txt" >nul
+findstr /c:"name=accelerometer_rotation, value=0" "%OUT%\rot_before.txt" >nul
 if not errorlevel 1 set "AROT=0"
 echo AROT=!AROT! >> "%LOG%"
-call :rot 0 0
+rem Na CMX Aquila: user_rotation 0 = uspravno, 1 = horizontalno
+call :rot 0 1
 "%ADB%" !SEL! logcat -c
 "%ADB%" !SEL! shell input keyevent 82
 "%ADB%" !SEL! shell am force-stop %PKG%
@@ -112,7 +113,7 @@ call :wait 4
 call :shot L9_nocni_sat
 call :am --ez nightclock false
 
-echo [6/9] Domaci radio na tabletu (17 stanica, ~2.5 min)...
+echo [6/9] Domaci radio na tabletu (14 stanica, ~2.5 min)...
 echo STEP 6 >> "%LOG%"
 call :am --es screen audio_tab
 call :radio 0
@@ -129,15 +130,12 @@ call :radio 10
 call :radio 11
 call :radio 12
 call :radio 13
-call :radio 14
-call :radio 15
-call :radio 16
 call :shot R1_radio_lista
 call :am --es tabplay stop
 
 echo [7/9] Uspravno: svi ekrani...
 echo STEP 7 >> "%LOG%"
-call :rot 0 1
+call :rot 0 0
 call :wait 6
 call :am --es screen hub
 call :wait 5
@@ -166,7 +164,7 @@ call :wait 3
 
 echo [8/9] Vracam rotaciju kako je bila...
 echo STEP 8 >> "%LOG%"
-call :rot !AROT! 0
+call :rot !AROT! 1
 call :wait 5
 call :am --es screen hub --ez heap true
 call :wait 3
@@ -201,7 +199,7 @@ exit /b 0
 
 :radio
 call :am --es tabplay radio:%1
-call :wait 8
+call :wait 11
 echo     radio %1
 exit /b 0
 
