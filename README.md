@@ -142,6 +142,7 @@ Ključ `bento.jks` **nije u repou** — bez istog ključa `adb install -r` ne mo
 
 ## Dnevnik promena
 - **docs** — Tehnička specifikacija po arc42 šablonu (ISO/IEC/IEEE 42010): [srpski](docs/BentoHub16_Tehnicka_Specifikacija_SR.md) · [English](docs/BentoHub16_Technical_Specification_EN.md).
+- **bezbednost** — Prvi commit je greškom imao email `<wrong-email>`, pa je GitHub prikazivao tuđi nalog među Contributors (bez ikakvog pristupa). Istorija je ispravljena (svi commit-i na `lukanikolic-git`), a hook-ovi u `tools/git-hooks` od sada blokiraju commit/push sa bilo kojim drugim emailom.
 - **0.5.3** — Nove funkcije: **radio budilnik** (fade-in 2 min, rezerva kiša, posle restarta se ponovo zakazuje), **dnevna beleška jednim dodirom** (šablon iz vault-a), **Google Kalendar** u „Sledeće:" (privatni ICS link, `calendar_ics` u config.json), **rokovi** iz celog vault-a (ZADACI), **FOKUS statistika** za 7 dana. Ispravke: trouglovi na dugmadima uspravno (HWUI 4.1 keš putanja), zupčanik uspravno. RAM bridge-a: novi cilj ≤ 30 MB (max 50).
 - **bridge** — Obsidian vault: ako putanja iz `config.json` ne postoji, bridge sam nađe folder sa `.obsidian` (D:\Notes, Documents, home) i pokušava ponovo svakog minuta (disk koji kasni pri autostartu); u log upisuje tačan razlog.
 - **0.5.2** — Gornja traka: umesto temperature baterije (ličila je na prognozu) prikazuje **nivo baterije** sa ikonicom koja se puni (akcent boja dok se puni, upozorenje ≤ 15 %); temperatura se pojavljuje samo kao upozorenje kad je tablet ≥ 40 °C. Vidi se i uspravno.
