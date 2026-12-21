@@ -6,6 +6,7 @@ import logging
 import os
 import re
 import threading
+import time
 
 log = logging.getLogger("bento")
 TASK = re.compile(r"^\s*[-*]\s+\[( |x|X)\]\s+(.*)$")
@@ -15,16 +16,61 @@ TIME = re.compile(r"\b([01]?\d|2[0-3])[:.]([0-5]\d)\b")
 MAX_NOTE = 6000
 
 
+DEFAULT_VAULT = r"D:\Notes\Notes"
+
+
+def _find_vault(preferred):
+    """Traži folder sa .obsidian: prvo zadata putanja, pa podrazumevana, pa jedan nivo ispod uobičajenih mesta."""
+    cands = [preferred, DEFAULT_VAULT]
+    home = os.path.expanduser("~")
+    for base in (r"D:\Notes", r"D:\\", os.path.join(home, "Documents"), home,
+                 os.path.join(home, "OneDrive", "Documents")):
+        try:
+            for n in sorted(os.listdir(base), key=lambda x: ("vault" not in x.lower(), x.lower())):
+                cands.append(os.path.join(base, n))
+        except OSError:
+            pass
+    for c in cands:
+        if c and os.path.isdir(os.path.join(c, ".obsidian")):
+            return c
+    for c in cands[:2]:
+        if c and os.path.isdir(c):
+            return c
+    return None
+
+
 class Vault:
+    RETRY_S = 60
+
     def __init__(self, cfg):
-        self.root = cfg["vault"]
+        self.cfg_root = os.path.expandvars(str(cfg["vault"]).strip().strip('"'))
+        self.root = self.cfg_root
         self.daily_dir = cfg["daily_dir"]
         self.daily_name = cfg["daily_name"]
         self.inbox_dir = cfg["inbox_dir"]
         self.lock = threading.Lock()
+        self._next_try = 0.0
+        self._resolve()
+
+    def _resolve(self):
+        """Ako zadata putanja ne postoji (npr. disk D: još nije spreman pri autostartu), nađi vault sam."""
+        self._next_try = time.time() + self.RETRY_S
+        if os.path.isdir(self.root):
+            return True
+        found = _find_vault(self.cfg_root)
+        if found:
+            if found != self.cfg_root:
+                log.warning("vault iz config.json ne postoji (%r) - koristim pronađeni: %s", self.cfg_root, found)
+            self.root = found
+            return True
+        log.warning("vault nije pronađen: config=%r, disk postoji=%s", self.cfg_root,
+                    os.path.isdir(os.path.splitdrive(self.cfg_root)[0] + "\\"))
+        return False
 
     def ok(self):
-        return os.path.isdir(self.root)
+        if os.path.isdir(self.root):
+            return True
+        return time.time() >= self._next_try and self._resolve()
 
     def daily_path(self, day=None):
         day = day or dt.date.today()
