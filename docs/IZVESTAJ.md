@@ -1,6 +1,6 @@
 # Bento Hub 16: izveštaj o stanju
 
-*Stanje: 21. decembar 2026. · verzija **v0.9.0** · repo: https://github.com/lukanikolic-git/bento-hub-16*
+*Stanje: 21. decembar 2026. · verzija **v0.9.1** · repo: https://github.com/lukanikolic-git/bento-hub-16*
 *Tehnički detalji: [specifikacija (srpski)](BentoHub16_Tehnicka_Specifikacija_SR.md) · [English](BentoHub16_Technical_Specification_EN.md)*
 
 ## 1. Rezime
@@ -22,6 +22,7 @@
 | v0.8.1: budilnik na STREAM_MUSIC + ekran budilnika, UI runda 1 | ✅ testirano (ton 15/15, Tokyo 8 % CPU, 0 padova) |
 | v0.8.2: UI runda 2 + optimizacija | ✅ testirano (Views 1706 → 1283, heap 8,5 MB, 0 padova) |
 | **v0.9.0**: runda 3 + UI dizajn pregled (prepreke za izdanje), plan za v1.0 | 🟡 čeka `Faza6_Test.bat` |
+| **v0.9.1**: MIT licenca, noćni režim Auto (+ svetlina po senzoru), pregled dana se sam zatvara | 🟡 čeka `Faza6_Test.bat` |
 
 ## 2. Izmereno (v0.5.2, tablet CMX Aquila)
 | Stavka | Vrednost |

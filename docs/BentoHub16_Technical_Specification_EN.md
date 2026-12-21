@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | BH16-TS-001-EN |
 | Document version | 1.9 |
-| Software version | 0.9.0 (versionCode 23) |
+| Software version | 0.9.1 (versionCode 24) |
 | Date | 21 December 2026 |
 | Status | Current; v0.5.1 awaiting on-device confirmation |
 | Author | developer (developer): all code, build, tests and documentation |
@@ -375,6 +375,7 @@ for `bt`, and generates `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.6.2 | Tabs with icons and Apple colours, tinted droplet, screensaver row in Settings, night by sunset (no light sensor) |
 | 0.6.3 | Fullscreen with root (SystemUI), less bridge internet traffic (20/10/30 min, gzip, 304, byte counter) |
 | 0.6.4 | Test: tablet has no root (bar stays); sliders ≤ 24 units, blue fill in light appearance |
+| 0.9.1 | MIT licence; night mode Auto (sensor: light + brightness; no sensor: sunset); briefing auto-close 60 s |
 | 0.9.0 | v1.0 prep: pass 3 + UI design review (scrolling, portrait hub, no jargon, calm bar) |
 | 0.8.2 | UI pass 2 (7/5 grid, heading scale, scrolling, empty states) + optimisation (UI leak, dead code) |
 | 0.8.1 | Alarm on STREAM_MUSIC, ringing screen, UI pass (legibility, scrolling, empty states) |

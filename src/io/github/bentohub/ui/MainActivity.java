@@ -141,6 +141,14 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         tab.setListener(this);
         AlarmClock.schedule(this);
         night = new NightController(this, this);
+        // v0.9.1 (odluka korisnik): noćni režim podrazumevano automatski — sa senzorom svetla po svetlu u sobi
+        // (npr. bt tableti), bez senzora po zalasku sunca (CMX). Jednom se primeni i na postojeću instalaciju.
+        android.content.SharedPreferences bsp = getSharedPreferences("bento", MODE_PRIVATE);
+        if (!bsp.getBoolean("night_auto_v091", false)) {
+            prefs.setNightMode(night.hasLightSensor() ? NightController.AUTO_LIGHT : NightController.AUTO_SUNSET);
+            bsp.edit().putBoolean("night_auto_v091", true).apply();
+            Log.i(TAG, "noćni režim → " + NightController.label(prefs.nightMode()));
+        }
         night.setMode(prefs.nightMode(), prefs.night());
         btHook = AudioDeviceHooks.create();
         getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(new View.OnSystemUiVisibilityChangeListener() {
@@ -325,6 +333,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
                 Log.i(TAG, "budilnik: dodir Ugasi");
                 tab.dismissAlarm();
                 briefing.update();
+                scheduleBriefAuto();
             }
         });
         briefing.setVisibility(briefingShown ? View.VISIBLE : View.GONE);
@@ -622,6 +631,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     // ---------------------------------------------------------------- vreme / tik
 
     private void onMinute() {
+        applyBrightness(); // svetlina po senzoru (ako postoji) prati sobu svakog minuta
         hub.updateClock();
         bg.refresh();
         if (clockShown) nightClock.update();
@@ -695,10 +705,28 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         briefingShown = true;
         briefing.update();
         briefing.setVisibility(View.VISIBLE);
+        scheduleBriefAuto();
         Log.i(TAG, "jutarnji brifing");
     }
 
+    /** Pregled dana sam nestaje posle 60 s (niko možda ne stoji ispred tableta); nikad dok budilnik zvoni. */
+    private final Runnable briefAuto = new Runnable() {
+        @Override
+        public void run() {
+            if (briefingShown && !tab.ringing()) {
+                Log.i(TAG, "pregled dana: auto-zatvaranje");
+                dismissBriefing();
+            }
+        }
+    };
+
+    private void scheduleBriefAuto() {
+        h.removeCallbacks(briefAuto);
+        h.postDelayed(briefAuto, 60000);
+    }
+
     private void dismissBriefing() {
+        h.removeCallbacks(briefAuto);
         if (tab.ringing()) tab.dismissAlarm(); // „Ugasi budilnik"
         briefingShown = false;
         briefing.setVisibility(View.GONE);
@@ -799,9 +827,24 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
 
     private void applyBrightness() {
         WindowManager.LayoutParams lp = getWindow().getAttributes();
-        lp.screenBrightness = clockShown ? (amberSaver() ? 0.08f : 0.35f)
-                : (pal != null && pal.night ? 0.2f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE);
+        float br = clockShown ? (amberSaver() ? 0.08f : 0.35f)
+                : (pal != null && pal.night ? 0.2f : sensorBrightness());
+        if (br == lp.screenBrightness) return; // poziva se i svakog minuta: bez nepotrebnog setAttributes
+        lp.screenBrightness = br;
         getWindow().setAttributes(lp);
+    }
+
+    /**
+     * Svetlina po senzoru (samo uređaji sa senzorom svetla, režim „Auto: svetlo"): mračna soba → prigušeno,
+     * dnevno svetlo → sistemska svetlina. Stepenasto (bez treperenja); bez senzora = sistemska svetlina.
+     */
+    private float sensorBrightness() {
+        float lx = night != null && night.mode() == NightController.AUTO_LIGHT ? night.lux() : -1f;
+        if (lx < 0) return WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+        if (lx < 5) return 0.15f;
+        if (lx < 40) return 0.35f;
+        if (lx < 250) return 0.6f;
+        return WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
     }
 
     private void setKiosk(boolean on) {

@@ -16,7 +16,7 @@ uputstvu bez pomoći, a repo je uredan (jasan README, CHANGELOG, licenca, izdanj
 - [ ] v0.9.x (srednje): jedinstvena dugmad `Ui.button(PRIMARY/TONAL/TEXT)` 44 px (danas 3 pomoćne funkcije, 31–44 px),
       segmentni izbor (PC/TAB, Muzika/Radio, Kiša/Braon šum), prazna stanja sa ikonicom i dugmetom, red „Danas" 56 px,
       FOKUS „Start" na dnu kartice, Beleške „Sačuvaj" ispod polja.
-- [ ] v0.9.x (odluka korisnik): noćni režim podrazumevano Auto + niža svetlina noću; pregled dana sam nestaje posle 60 s.
+- [x] v0.9.1: noćni režim podrazumevano Auto (senzor → „Auto: svetlo" + svetlina po senzoru; bez senzora → „Auto: zalazak"), pregled dana se sam zatvara posle 60 s, MIT licenca.
 - [ ] **Zamrzavanje funkcija:** posle v0.9.0 samo ispravke grešaka, tekstovi i dokumentacija.
 
 ## v0.9.1 — Stvarna upotreba (testovi koji traju)
@@ -41,11 +41,13 @@ uputstvu bez pomoći, a repo je uredan (jasan README, CHANGELOG, licenca, izdanj
 - [ ] Istorija se NE prepisuje (nema potrebe; identitet je već ispravan u svim commit-ima).
 
 ## v1.0.0 — Izdanje
-- [ ] versionName 1.0.0, potpisan APK `nobt` (+ `bt` po izboru), ZIP BentoBridge-a, SHA-256 kontrolne sume.
+- [ ] versionName 1.0.0, potpisani APK-ovi `nobt` i `bt`, ZIP BentoBridge-a, SHA-256 kontrolne sume.
 - [ ] Anotirana oznaka `v1.0.0` + GitHub Release sa APK-om i beleškama (javno — tek posle „DA").
 - [ ] Ključ za potpisivanje ostaje isti (`bento-signing.jks`, nikad u repo) — isti potpis = nadogradnja bez brisanja.
 
-## Odluke korisnik (potrebne pre v1.0)
-1. **Licenca:** MIT (slobodno korišćenje) ili „Sva prava zadržana".
-2. **Da li izdanje sadrži i `bt` APK** (za tablete sa Bluetooth-om) ili samo `nobt`.
-3. **Provera pravopisa u poljima za kucanje:** ostaje uključena (odluka v0.9.0; curenje memorije rešeno drugačije).
+## Odluke korisnik (donete 21. 12. 2026)
+1. **Licenca: MIT** — `LICENSE` u korenu (fontovi zadržavaju OFL 1.1, radio su samo linkovi).
+2. **Izdanje sadrži oba APK-a:** `nobt` (CMX Aquila i tableti bez Bluetooth-a) i `bt`.
+3. **Noćni režim podrazumevano automatski** (sa senzorom svetla: po svetlu u sobi + svetlina po senzoru;
+   bez senzora: po zalasku sunca); pregled dana sam nestaje posle 60 s. (v0.9.1)
+4. **Provera pravopisa** ostaje uključena (curenje memorije rešeno drugačije).
