@@ -95,7 +95,7 @@ public class LevelBar extends View {
     protected void onDraw(Canvas c) {
         float w = getWidth(), h = getHeight();
         if (chunky) {
-            float th = h; // visinu kapsule određuje layout (22–28 dizajn jedinica)
+            float th = Math.min(h, io.github.bentohub.ui.Ui.s(24)); // kapsula najviše 24 dizajn jedinice (Control Center)
             float top = (h - th) / 2f, r = th / 2f;
             rf.set(0, top, w, top + th);
             c.drawRoundRect(rf, r, r, track);

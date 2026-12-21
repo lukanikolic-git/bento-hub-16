@@ -4,7 +4,7 @@
 |---|---|
 | Oznaka dokumenta | BH16-TS-001-SR |
 | Verzija dokumenta | 1.3 |
-| Verzija softvera | 0.6.3 (versionCode 16) |
+| Verzija softvera | 0.6.4 (versionCode 17) |
 | Datum | 21. decembar 2026. |
 | Status | Važeći; v0.5.1 čeka potvrdu na uređaju |
 | korisnik | lukanikolic-git |
@@ -361,6 +361,7 @@ i generiše `BuildConfig` (`HAS_BLUETOOTH`, `FLAVOR`, `VERSION`).
 | 0.6.1 | Apple boje, fontovi Inter / Manrope / JetBrains Mono NFM, čuvar ekrana u stilu teme |
 | 0.6.2 | Tabovi sa ikonicama i Apple bojama, obojena „kap", čuvar ekrana u Podešavanjima, noć po zalasku sunca (nema senzora svetla) |
 | 0.6.3 | Pun ekran uz root (SystemUI), manje internet saobraćaja bridge-a (20/10/30 min, gzip, 304, brojač bajtova) |
+| 0.6.4 | Test: tablet nema root (traka ostaje); klizači ≤ 24 jedinice, plava ispuna u svetlom izgledu |
 
 ## Dodatak B: Istorija dokumenta
 

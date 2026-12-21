@@ -1,6 +1,6 @@
 # Bento Hub 16: izveštaj o stanju
 
-*Stanje: 21. decembar 2026. · verzija **v0.6.3** · repo: https://github.com/lukanikolic-git/bento-hub-16*
+*Stanje: 21. decembar 2026. · verzija **v0.6.4** · repo: https://github.com/lukanikolic-git/bento-hub-16*
 *Tehnički detalji: [specifikacija (srpski)](BentoHub16_Tehnicka_Specifikacija_SR.md) · [English](BentoHub16_Technical_Specification_EN.md)*
 
 ## 1. Rezime
@@ -13,7 +13,9 @@
 | **v0.5.4**: plejer na posebnoj niti, ikonice i FOKUS uspravno | 🟡 ide u sledeći test zajedno sa v0.6.0 |
 | Faza 6 (v0.6.0): Liquid Glass (Light + Dark + Night Amber, Rustic ostaje) | ✅ test prošao (0 rušenja, 13,6 MB PSS) |
 | v0.6.1: Apple boje, Inter / Manrope / JetBrains Mono NFM, čuvar ekrana u stilu teme | ✅ test prošao (14,2 MB PSS; Wi-Fi ADB pukao usred testa) |
-| **v0.6.2–0.6.3**: tabovi sa ikonicama i bojama, čuvar ekrana u Podešavanjima, noć po zalasku sunca, pun ekran (root), manje interneta | 🟡 čeka `Faza6_Test.bat` |
+| v0.6.2–0.6.3: tabovi sa ikonicama i bojama, čuvar ekrana u Podešavanjima, noć po zalasku sunca, manje interneta | ✅ test prošao (16 MB PSS, 1 % CPU) |
+| Pun ekran (sakrivanje Android trake) | ❌ nije moguće: tablet nema root; traka ostaje zatamnjena |
+| **v0.6.4**: tanji klizači, plava ispuna u svetlom izgledu | 🟡 ide u sledeći test |
 
 ## 2. Izmereno (v0.5.2, tablet CMX Aquila)
 | Stavka | Vrednost |
