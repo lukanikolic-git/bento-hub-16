@@ -9,3 +9,5 @@ Naxi_Chill|http://naxidigital-chill128.streaming.rs:8070/;stream.nsv
 Naxi_Rock|http://naxidigital-rock128.streaming.rs:8180/;stream.nsv
 Naxi_Boem|http://naxidigital-boem128.streaming.rs:8160/;stream.nsv
 Super_FM|http://onair.superfm.rs:8000/superfm.mp3
+SomaFM_Groove_Salad_ice2|http://ice2.somafm.com/groovesalad-128-mp3
+SomaFM_Drone_Zone_ice4|http://ice4.somafm.com/dronezone-128-mp3

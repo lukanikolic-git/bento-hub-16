@@ -9,7 +9,10 @@ if /i not "%~1"=="run" (
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 set "OUT=%~dp0out4"
-if exist "%OUT%" rmdir /s /q "%OUT%"
+curl -s -m 3 -X POST http://127.0.0.1:47017/api/admin/quit >nul 2>&1
+ping -n 4 127.0.0.1 >nul
+if exist "%OUT%" rmdir /s /q "%OUT%" >nul 2>&1
+if exist "%OUT%" set "OUT=%~dp0out4_%RANDOM%"
 mkdir "%OUT%"
 set "LOG=%OUT%\run_log.txt"
 set "PKG=io.github.bentohub"
@@ -33,15 +36,21 @@ if not defined ADB (
 )
 "%ADB%" start-server > "%OUT%\adb_server.txt" 2>&1
 call "%~dp0adb_wifi.bat" auto > "%OUT%\adb_wifi.txt" 2>&1
-ping -n 4 127.0.0.1 >nul
-set "SEL=-d"
-"%ADB%" -d get-state > "%OUT%\state.txt" 2>&1
+set "IP=<lan-ip>"
+if exist "%~dp0tablet_ip.txt" set /p IP=<"%~dp0tablet_ip.txt"
+set "SEL=-s !IP!:5555"
+"%ADB%" !SEL! get-state > "%OUT%\state.txt" 2>&1
 set "ST="
 set /p ST=<"%OUT%\state.txt"
 if /i not "!ST!"=="device" (
-  set "IP=<lan-ip>"
-  if exist "%~dp0tablet_ip.txt" set /p IP=<"%~dp0tablet_ip.txt"
-  set "SEL=-s !IP!:5555"
+  set "SEL=-d"
+  "%ADB%" -d get-state > "%OUT%\state.txt" 2>&1
+  set "ST="
+  set /p ST=<"%OUT%\state.txt"
+)
+if /i not "!ST!"=="device" (
+  echo     Tablet nije dostupan: !ST!  - izvuci i vrati USB kabl, pa pokreni ponovo.
+  goto :end
 )
 echo SEL=!SEL! >> "%LOG%"
 "%ADB%" devices -l > "%OUT%\adb_devices.txt" 2>&1
@@ -49,7 +58,7 @@ echo SEL=!SEL! >> "%LOG%"
 echo [3/8] Radio stanice (test sa PC-a)...
 echo STEP 3 >> "%LOG%"
 for /f "usebackq tokens=1,2 delims=|" %%A in ("%~dp0radio_kandidati.txt") do (
-  curl -s -m 6 -o NUL -w "%%{http_code} %%{content_type}" "%%B" > "%OUT%\r.tmp" 2>nul
+  curl -s -m 6 -A "stagefright/1.2 (Linux;Android 4.1.1)" -o NUL -w "%%{http_code} %%{content_type}" "%%B" > "%OUT%\r.tmp" 2>nul
   set "R="
   set /p R=<"%OUT%\r.tmp"
   echo %%A = !R! = %%B>> "%OUT%\radio_test.txt"
@@ -124,7 +133,7 @@ call :wait 12
 call :shot 15_offline_tab_radio
 call :am --es tabplay stop
 echo     Palim BentoBridge ponovo...
-start "" /b "%BR%\.venv\Scripts\pythonw.exe" "%BR%\bento_bridge.py" > "%OUT%\bridge_restart.txt" 2>&1
+powershell -NoProfile -Command "Start-Process -FilePath '%BR%\.venv\Scripts\pythonw.exe' -ArgumentList ([char]34+'%BR%\bento_bridge.py'+[char]34) -WorkingDirectory '%BR%' -WindowStyle Hidden"
 call :wait 28
 call :am --es screen notes
 call :wait 8

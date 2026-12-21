@@ -40,7 +40,7 @@ echo [4/5] Autostart precica (Startup, bez prozora)...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$w=New-Object -ComObject WScript.Shell; $l=$w.CreateShortcut([Environment]::GetFolderPath('Startup')+'\BentoBridge.lnk'); $l.TargetPath='%PYW%'; $l.Arguments=[char]34+'%DST%\bento_bridge.py'+[char]34; $l.WorkingDirectory='%DST%'; $l.WindowStyle=7; $l.Description='BentoBridge za Bento Hub 16'; $l.Save()"
 
 echo [5/5] Pokrecem BentoBridge u pozadini...
-start "" "%PYW%" "%DST%\bento_bridge.py"
+powershell -NoProfile -Command "Start-Process -FilePath '%PYW%' -ArgumentList ([char]34+'%DST%\bento_bridge.py'+[char]34) -WorkingDirectory '%DST%' -WindowStyle Hidden"
 ping -n 6 127.0.0.1 >nul
 curl -s -m 3 http://127.0.0.1:47017/api/status > "%DST%\last_status.txt" 2>&1
 echo     Lokacija: %DST%
