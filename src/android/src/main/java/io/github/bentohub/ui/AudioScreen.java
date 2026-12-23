@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import io.github.bentohub.R;
 import io.github.bentohub.audio.AudioController;
 import io.github.bentohub.audio.TabAudio;
 import io.github.bentohub.sync.PcBridge;
@@ -75,8 +76,8 @@ public class AudioScreen extends LinearLayout {
         Ui.padScreen(this);
 
         LinearLayout seg = Ui.row(c);
-        segPc = segButton(c, "PC  ·  računar", false);
-        segTab = segButton(c, "TAB  ·  tablet", true);
+        segPc = segButton(c, c.getString(R.string.seg_pc), false);
+        segTab = segButton(c, c.getString(R.string.seg_tab), true);
         if (Ui.compact) { // telefon: dva jednaka dugmeta preko cele širine, bez pomoćnog teksta
             seg.addView(segPc, Ui.lpw(0, Ui.s(44), 1f));
             LinearLayout.LayoutParams tlp = Ui.lpw(0, Ui.s(44), 1f);
@@ -86,7 +87,7 @@ public class AudioScreen extends LinearLayout {
             seg.addView(segPc, Ui.lp(Ui.s(190), Ui.s(40)));
             seg.addView(segTab, Ui.lpm(Ui.s(190), Ui.s(40), Ui.s(8), 0, 0, 0));
             Ui.flex(seg);
-            seg.addView(Ui.text(c, "Tablet radi i kad je PC ugašen (3,5 mm / zvučnik)", 12.5f, p.textFaint, Ui.MEDIUM));
+            seg.addView(Ui.text(c, c.getString(R.string.tab_works_without_pc), 12.5f, p.textFaint, Ui.MEDIUM));
         }
         addView(seg, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.gutter()));
 
@@ -96,15 +97,15 @@ public class AudioScreen extends LinearLayout {
         // ===================== PC =====================
         LinearLayout pcRow = new LinearLayout(c);
         LinearLayout left = card(c);
-        left.addView(Ui.text(c, "Izvori na PC-u", 17, p.text, Ui.MEDIUM));
+        left.addView(Ui.text(c, c.getString(R.string.pc_sources), 17, p.text, Ui.MEDIUM));
         left.addView(sourceRow(c, IconView.WAVE, SPOTIFY_GREEN, "Spotify", "spotify"), Ui.lpm(Ui.MATCH, Ui.s(48), 0, Ui.s(12), 0, 0));
         LinearLayout yt = Ui.row(c);
         yt.setBackground(Ui.round(p.inner, 0, 12));
         yt.setPadding(Ui.s(12), 0, Ui.s(8), 0);
         yt.addView(new IconView(c, IconView.PLAY, YT_RED), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(8), 0));
-        ytQuery = edit(c, "YouTube: traži i pusti na PC-u");
+        ytQuery = edit(c, c.getString(R.string.yt_hint));
         yt.addView(ytQuery, Ui.lpw(0, Ui.s(44), 1f));
-        TextView go = smallButton(c, "Pusti", YT_RED);
+        TextView go = smallButton(c, c.getString(R.string.play), YT_RED);
         go.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -117,9 +118,9 @@ public class AudioScreen extends LinearLayout {
         yt.addView(go, Ui.lp(Ui.WRAP, Ui.s(38)));
         left.addView(yt, Ui.lpm(Ui.MATCH, Ui.s(48), 0, Ui.s(8), 0, 0));
         LinearLayout ph = Ui.row(c);
-        ph.addView(Ui.text(c, "PC muzika (music_dir)", 13, p.textFaint, Ui.BOLD));
+        ph.addView(Ui.text(c, c.getString(R.string.pc_music_dir), 13, p.textFaint, Ui.BOLD));
         Ui.flex(ph);
-        TextView all = smallButton(c, "Pusti sve", p.accent2);
+        TextView all = smallButton(c, c.getString(R.string.play_all), p.accent2);
         all.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -135,7 +136,7 @@ public class AudioScreen extends LinearLayout {
         LinearLayout now = card(c);
         if (p.bento) now.setBackground(Ui.hero(p)); // „Sada svira" je heroj (nivo 1)
         LinearLayout nh = Ui.row(c);
-        nh.addView(Ui.text(c, "SADA SVIRA NA PC-u", 11.5f, p.textFaint, Ui.BOLD));
+        nh.addView(Ui.text(c, c.getString(R.string.now_playing_pc_caps), 11.5f, p.textFaint, Ui.BOLD));
         Ui.flex(nh);
         source = chip(c, "", p.accent);
         nh.addView(source);
@@ -199,7 +200,8 @@ public class AudioScreen extends LinearLayout {
         dh.addView(deckStats);
         deck.addView(dh, Ui.lp(Ui.MATCH, Ui.WRAP));
         LinearLayout db = Ui.row(c);
-        String[][] btns = {{"Zaključaj", "lock"}, {"Ugasi ekran", "screenoff"}, {"Sleep", "sleep"}, {"Mute", "mute"}};
+        String[][] btns = {{c.getString(R.string.deck_lock), "lock"}, {c.getString(R.string.deck_screen_off), "screenoff"},
+                {c.getString(R.string.deck_sleep), "sleep"}, {c.getString(R.string.deck_mute), "mute"}};
         for (int i = 0; i < btns.length; i++) {
             LayoutParams lp = Ui.lpw(0, Ui.s(46), 1f);
             if (i > 0) lp.leftMargin = Ui.s(8);
@@ -222,7 +224,7 @@ public class AudioScreen extends LinearLayout {
         LinearLayout tabRow = new LinearLayout(c);
         LinearLayout tl = card(c);
         LinearLayout ts = Ui.row(c);
-        String[] names = {"Muzika", "Radio", "Keš sa PC-a"};
+        String[] names = {c.getString(R.string.tab_music), c.getString(R.string.radio), c.getString(R.string.tab_pc_cache)};
         for (int i = 0; i < 3; i++) {
             final int k = i;
             tabSegs[i] = segButton(c, names[i], false);
@@ -246,7 +248,7 @@ public class AudioScreen extends LinearLayout {
 
         LinearLayout tr = card(c);
         if (p.bento) tr.setBackground(Ui.hero(p)); // plejer na tabletu je heroj (nivo 1)
-        tr.addView(Ui.text(c, "SVIRA NA TABLETU", 11.5f, p.textFaint, Ui.BOLD));
+        tr.addView(Ui.text(c, c.getString(R.string.playing_on_tablet_caps), 11.5f, p.textFaint, Ui.BOLD));
         tTitle = Ui.text(c, "", 24, p.text, Ui.MEDIUM);
         tr.addView(tTitle, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
         tSub = Ui.text(c, "", 14, p.textDim, Ui.MEDIUM);
@@ -256,7 +258,7 @@ public class AudioScreen extends LinearLayout {
         tPlay = (IconView) round(c, IconView.PLAY, true, 60, tabCmd(1));
         tc.addView(tPlay, Ui.lpm(Ui.s(64), Ui.s(64), Ui.s(16), 0, Ui.s(16), 0));
         tc.addView(round(c, IconView.NEXT, false, 48, tabCmd(2)), Ui.lp(Ui.s(48), Ui.s(48)));
-        shuffleBtn = smallButton(c, "Nasumično", p.accent2);
+        shuffleBtn = smallButton(c, c.getString(R.string.shuffle), p.accent2);
         shuffleBtn.setOnClickListener(tabCmd(3));
         tc.addView(shuffleBtn, Ui.lpm(Ui.WRAP, Ui.s(36), Ui.s(16), 0, 0, 0));
         tSeek = new LevelBar(c, Ui.alpha(p.text, 0x22), p.accent, -1);
@@ -273,11 +275,11 @@ public class AudioScreen extends LinearLayout {
         tr.addView(tc, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
 
         LinearLayout sr = Ui.row(c);
-        sr.addView(Ui.text(c, "SPAVANJE", 12, p.textFaint, Ui.BOLD), Ui.lp(Ui.s(80), Ui.WRAP));
+        sr.addView(Ui.text(c, c.getString(R.string.sleep_caps), 12, p.textFaint, Ui.BOLD), Ui.lp(Ui.s(80), Ui.WRAP));
         int[] mins = {15, 30, 60, 0};
         for (int i = 0; i < mins.length; i++) {
             final int m = mins[i];
-            TextView s = smallButton(c, m == 0 ? "Isključi" : m + " min", p.accent);
+            TextView s = smallButton(c, m == 0 ? c.getString(R.string.turn_off) : c.getString(R.string.n_min, m), p.accent);
             s.setOnClickListener(new OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -292,9 +294,9 @@ public class AudioScreen extends LinearLayout {
         tr.addView(sr, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(16), 0, 0));
 
         LinearLayout ah = Ui.row(c);
-        ah.addView(Ui.text(c, "AMBIJENT", 11.5f, p.textFaint, Ui.BOLD));
+        ah.addView(Ui.text(c, c.getString(R.string.ambient_caps), 11.5f, p.textFaint, Ui.BOLD));
         Ui.flex(ah);
-        ambLabel = smallButton(c, "Uključi", p.ok);
+        ambLabel = smallButton(c, c.getString(R.string.turn_on), p.ok);
         ambLabel.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -304,9 +306,9 @@ public class AudioScreen extends LinearLayout {
         });
         ah.addView(ambLabel, Ui.lp(Ui.WRAP, Ui.s(32)));
         tr.addView(ah, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(16), 0, Ui.s(4)));
-        ambRain = ambRow(c, tr, "Kiša");
-        ambBrown = ambRow(c, tr, "Braon šum");
-        ambWind = ambRow(c, tr, "Vetar");
+        ambRain = ambRow(c, tr, c.getString(R.string.amb_rain));
+        ambBrown = ambRow(c, tr, c.getString(R.string.amb_brown));
+        ambWind = ambRow(c, tr, c.getString(R.string.amb_wind));
         LayoutParams trlp = Ui.lpw(0, Ui.MATCH, 1.4f);
         trlp.leftMargin = Ui.gutter();
         tabRow.addView(tr, trlp);
@@ -398,7 +400,7 @@ public class AudioScreen extends LinearLayout {
                     bridge.command("mute");
                 } else if ("sleep".equals(action) && System.currentTimeMillis() - sleepArmed > 4000) {
                     sleepArmed = System.currentTimeMillis();
-                    sleepConfirm.setText("Tapni Sleep ponovo u roku od 4 s da uspavaš PC");
+                    sleepConfirm.setText(R.string.sleep_confirm);
                 } else {
                     sleepArmed = 0;
                     sleepConfirm.setText("");
@@ -525,16 +527,16 @@ public class AudioScreen extends LinearLayout {
             artist.setText(s.artist != null ? s.artist : "");
             source.setText((s.source != null && s.source.length() > 0 ? s.source : "PC").toUpperCase());
         } else {
-            artist.setText(on ? "Izaberi izvor levo ili pusti nešto na PC-u" : AudioController.subtitle(s));
+            artist.setText(on ? getContext().getString(R.string.pick_source_hint) : AudioController.subtitle(s));
             source.setText(on ? (s.pcName != null ? s.pcName : "PC").toUpperCase() : "OFFLINE");
         }
         play.setType(s.playing ? IconView.PAUSE : IconView.PLAY);
         mute.setType(s.muted ? IconView.MUTE : IconView.SPEAKER);
         vol.setLevel(s.volume >= 0 ? s.volume / 100f : -1f);
-        volText.setText(s.volume >= 0 ? (s.muted ? "mute" : s.volume + "%") : "—");
+        volText.setText(s.volume >= 0 ? (s.muted ? getContext().getString(R.string.muted) : s.volume + "%") : "—");
         pcSeek.setLevel(s.durMs > 0 ? Math.min(1f, s.posMs / (float) s.durMs) : -1f);
         pcSeek.setVisibility(s.durMs > 0 ? VISIBLE : INVISIBLE); // traka napretka samo kad nešto svira
-        deckStats.setText(on && s.pcCpu >= 0 ? "CPU " + s.pcCpu + "%  ·  RAM " + s.pcRam + "%" : (on ? "CPU —  ·  RAM —" : "PC offline"));
+        deckStats.setText(on && s.pcCpu >= 0 ? "CPU " + s.pcCpu + "%  ·  RAM " + s.pcRam + "%" : (on ? "CPU —  ·  RAM —" : getContext().getString(R.string.pc_offline)));
     }
 
     public void setMusicList(JSONObject j) {
@@ -544,7 +546,7 @@ public class AudioScreen extends LinearLayout {
         JSONArray t = lib.optJSONArray("tracks");
         Context c = getContext();
         if (t == null || t.length() == 0) {
-            pcList.addView(Ui.para(c, lib.has("dir") ? "Nema pesama u " + lib.optString("dir") : "PC muzika stiže kada je BentoBridge povezan.",
+            pcList.addView(Ui.para(c, lib.has("dir") ? c.getString(R.string.no_songs_in, lib.optString("dir")) : c.getString(R.string.pc_music_when_bridge),
                     14, p.textFaint, 3));
         } else {
             for (int i = 0; i < t.length(); i++) {
@@ -591,8 +593,8 @@ public class AudioScreen extends LinearLayout {
         tSub.setText(tab.subtitle());
         tSub.setTextColor(tab.error() != null ? p.warn : p.textDim);
         tPlay.setType(tab.isPlaying() && !tab.isPreparing() ? IconView.PAUSE : IconView.PLAY);
-        shuffleBtn.setText(tab.isShuffle() ? "Nasumično: da" : "Nasumično");
-        ambLabel.setText(tab.ambient().isRunning() ? "Isključi" : "Uključi");
+        shuffleBtn.setText(tab.isShuffle() ? R.string.shuffle_on : R.string.shuffle);
+        ambLabel.setText(tab.ambient().isRunning() ? R.string.turn_off : R.string.turn_on);
         ambRain.setLevel(tab.ambient().rain);
         ambBrown.setLevel(tab.ambient().brown);
         ambWind.setLevel(tab.ambient().wind);
@@ -606,7 +608,7 @@ public class AudioScreen extends LinearLayout {
         tSeek.setLevel(pr);
         tSeek.setVisibility(pr >= 0f ? VISIBLE : INVISIBLE); // traka napretka samo kad pesma svira
         long sl = tab.sleepLeftMs();
-        sleepLeft.setText(sl > 0 ? "još " + TimeFmt.mmss(sl) : "");
+        sleepLeft.setText(sl > 0 ? getContext().getString(R.string.time_left, TimeFmt.mmss(sl)) : "");
     }
 
     private void renderTabList() {
@@ -614,7 +616,7 @@ public class AudioScreen extends LinearLayout {
         Context c = getContext();
         tabList.removeAllViews();
         if (tabListMode != 1 && !Compat.hasStorage(c)) {
-            TextView ask = listRow(c, "Dozvoli pristup muzici na uređaju", null);
+            TextView ask = listRow(c, c.getString(R.string.allow_music_access), null);
             ask.setTextColor(p.accent);
             ask.setOnClickListener(new OnClickListener() {
                 @Override
@@ -628,7 +630,7 @@ public class AudioScreen extends LinearLayout {
         if (tabListMode == 0) {
             List<File> tr = tab.tracks();
             if (tr.isEmpty()) {
-                tabList.addView(Ui.para(c, "Nema pesama na tabletu.\nIzaberi „Keš sa PC-a“ da preuzmeš muziku sa računara.",
+                tabList.addView(Ui.para(c, c.getString(R.string.no_songs_on_tablet),
                         14, p.textFaint, 4));
             }
             for (int i = 0; i < Math.min(tr.size(), 120); i++) {
@@ -647,7 +649,7 @@ public class AudioScreen extends LinearLayout {
             for (int i = 0; i < st.size(); i++) {
                 final int k = i;
                 TabAudio.Station si = st.get(i);
-                TextView r = listRow(c, si.name, si.dead ? "trenutno ne radi" : si.genre);
+                TextView r = listRow(c, si.name, si.dead ? c.getString(R.string.station_down_now) : si.genre());
                 if (si.dead) r.setAlpha(0.45f);
                 r.setOnClickListener(new OnClickListener() {
                     @Override
@@ -657,11 +659,11 @@ public class AudioScreen extends LinearLayout {
                 });
                 tabList.addView(r, Ui.lpm(Ui.MATCH, Ui.s(44), 0, 0, 0, Ui.s(4)));
             }
-            tabList.addView(Ui.para(c, "Svoj stream (http://…) dodaješ u Podešavanjima.", 12.5f, p.textFaint, 2));
+            tabList.addView(Ui.para(c, c.getString(R.string.custom_stream_in_settings), 12.5f, p.textFaint, 2));
         } else {
             JSONArray t = lib.optJSONArray("tracks");
             if (t == null || t.length() == 0) {
-                tabList.addView(Ui.para(c, PcBridge.status().online() ? "Učitavam listu sa PC-a…" : "PC nije povezan.", 14, p.textFaint, 2));
+                tabList.addView(Ui.para(c, c.getString(PcBridge.status().online() ? R.string.loading_pc_list : R.string.pc_not_connected_dot), 14, p.textFaint, 2));
                 return;
             }
             File dir = tab.musicDir();
@@ -671,13 +673,13 @@ public class AudioScreen extends LinearLayout {
                 final String rel = o.optString("path");
                 String base = rel.substring(rel.lastIndexOf('/') + 1);
                 boolean have = new File(dir, base).exists();
-                String st = dlState.containsKey(rel) ? dlState.get(rel) : (have ? "na tabletu" : (o.optLong("size") / 1048576 + " MB"));
+                String st = dlState.containsKey(rel) ? dlState.get(rel) : (have ? c.getString(R.string.on_tablet) : (o.optLong("size") / 1048576 + " MB"));
                 TextView r = listRow(c, name(rel), st);
                 if (!have) {
                     r.setOnClickListener(new OnClickListener() {
                         @Override
                         public void onClick(View v) {
-                            dlState.put(rel, "preuzimam…");
+                            dlState.put(rel, getContext().getString(R.string.downloading_lc));
                             bridge.download(rel, tab.musicDir());
                             renderTabList();
                         }
@@ -694,7 +696,7 @@ public class AudioScreen extends LinearLayout {
         if (done) {
             dlState.remove(rel);
             tab.rescan();
-        } else dlState.put(rel, failed ? "greška" : "preuzimam " + pct + "%");
+        } else dlState.put(rel, failed ? getContext().getString(R.string.error) : getContext().getString(R.string.downloading_pct, pct));
         if (tabListMode == 2 && tabView.getVisibility() == VISIBLE) renderTabList();
     }
 

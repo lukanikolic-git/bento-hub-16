@@ -16,6 +16,9 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import io.github.bentohub.R;
+import io.github.bentohub.util.Lang;
+
 /**
  * Dizajn jedinice: 1024x720 horizontalno, 720x1024 uspravno. Sve dimenzije idu kroz s().
  * Faktor S (px po jedinici) je ograničen u dp: tablet 0,6–1,75 dp, telefon (najuža strana < 600 dp) ≥ 0,85 dp
@@ -98,7 +101,7 @@ public final class Ui {
     }
 
     public static String fontLabel(String f) {
-        return "manrope".equals(f) ? "Manrope" : ("jetbrains".equals(f) ? "JetBrains Mono NFM" : "Inter (SF stil)");
+        return "manrope".equals(f) ? "Manrope" : ("jetbrains".equals(f) ? "JetBrains Mono NFM" : Lang.s(R.string.font_inter));
     }
 
     private static Typeface load(Context c, String file, String fallback) {

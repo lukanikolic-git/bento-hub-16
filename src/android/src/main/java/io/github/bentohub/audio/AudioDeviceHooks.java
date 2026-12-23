@@ -10,7 +10,9 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.util.Log;
 
+import io.github.bentohub.R;
 import io.github.bentohub.util.Compat;
+import io.github.bentohub.util.Lang;
 
 /**
  * Izlazni audio uređaj: klasični Bluetooth A2DP monitor (API 11+, bez BLE-a i bez API 31 dozvola) kada uređaj
@@ -101,8 +103,8 @@ public final class AudioDeviceHooks {
         @Override
         public String badge() {
             if (adapter == null) return "BT —";
-            if (!adapter.isEnabled()) return "BT off";
-            return connected ? "BT: SPOJEN" : "BT";
+            if (!adapter.isEnabled()) return Lang.s(R.string.bt_off);
+            return connected ? Lang.s(R.string.bt_connected) : "BT";
         }
 
         @Override

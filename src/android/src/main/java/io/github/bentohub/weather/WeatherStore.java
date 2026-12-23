@@ -19,6 +19,9 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 
+import io.github.bentohub.R;
+import io.github.bentohub.util.Lang;
+
 /**
  * Jedan izvor istine za vreme: sa PC-a (BentoBridge) ili direktno sa Open-Meteo kada PC nije dostupan > 30 min.
  * Lokaciju (place, lat, lon) šalje BentoBridge u JSON-u vremena; aplikacija pamti poslednju u prefs i koristi je
@@ -60,7 +63,7 @@ public final class WeatherStore {
     /** Naslov kartice: "Vreme · <mesto>" ili samo "Vreme". */
     public static String title() {
         String pl = place;
-        return pl != null ? "Vreme · " + pl : "Vreme";
+        return pl != null ? Lang.s(R.string.weather) + " · " + pl : Lang.s(R.string.weather);
     }
 
     public static void load(Context c) {

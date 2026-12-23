@@ -9,6 +9,9 @@ import android.util.Log;
 import java.io.IOException;
 import java.io.InputStream;
 
+import io.github.bentohub.R;
+import io.github.bentohub.util.Lang;
+
 /**
  * Zvuci budilnika bez interneta (v0.8.0): sirovi PCM petlje iz assets/alarm (generiše scripts/tools/gen-alarm-tones.py),
  * puštaju se kroz AudioTrack na STREAM_MUSIC (ista jačina kao klizač u aplikaciji i radio; v0.8.1 — na nekim
@@ -17,7 +20,12 @@ import java.io.InputStream;
  */
 public final class AlarmTone implements Runnable {
     public static final String[] IDS = {"marimba", "digital", "bell", "sunrise"};
-    public static final String[] NAMES = {"Marimba", "Digitalni bip", "Klasično zvono", "Svitanje"};
+    /** Display names (string resources), same order as IDS. */
+    private static final int[] NAMES = {R.string.tone_marimba, R.string.tone_digital, R.string.tone_bell, R.string.tone_sunrise};
+
+    public static String name(int i) {
+        return Lang.s(NAMES[i]);
+    }
     private static final int RATE = 22050, BLOCK = 1024;
 
     private final Context app;

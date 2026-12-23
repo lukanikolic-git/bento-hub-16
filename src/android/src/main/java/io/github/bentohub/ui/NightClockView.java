@@ -8,7 +8,9 @@ import android.widget.TextView;
 
 import java.util.Calendar;
 
+import io.github.bentohub.R;
 import io.github.bentohub.sync.PcBridge;
+import io.github.bentohub.util.Lang;
 import io.github.bentohub.views.BackgroundView;
 import io.github.bentohub.views.TightText;
 import io.github.bentohub.weather.Forecast;
@@ -79,7 +81,7 @@ public class NightClockView extends FrameLayout {
         PcBridge.Hub hb = PcBridge.hub();
         if (hb != null && hb.nextTime != null) {
             if (b.length() > 0) b.append("   ·   ");
-            b.append("Sledeće ").append(hb.nextTime).append(' ').append(hb.nextText);
+            b.append(Lang.s(R.string.next_plain)).append(' ').append(hb.nextTime).append(' ').append(hb.nextText);
         }
         line.setText(b.toString());
         line.setVisibility(b.length() > 0 ? VISIBLE : GONE);

@@ -3,11 +3,17 @@ package io.github.bentohub.ui;
 import java.util.Calendar;
 import java.util.TimeZone;
 
-/** Srpski (latinica) formati vremena. Vremenska zona je zona uređaja (Android podešavanja). */
+import io.github.bentohub.R;
+import io.github.bentohub.util.Lang;
+
+/**
+ * Time formats in the app language (English / Serbian Latin, from string resources; 24 h clock in both).
+ * The time zone is the device zone (Android settings).
+ */
 public final class TimeFmt {
-    private static final String[] DAYS = {"Nedelja", "Ponedeljak", "Utorak", "Sreda", "Četvrtak", "Petak", "Subota"};
-    private static final String[] MONTHS = {"januar", "februar", "mart", "april", "maj", "jun", "jul",
-            "avgust", "septembar", "oktobar", "novembar", "decembar"};
+    /** Day and month names of the current language (reloaded when the language changes). */
+    private static String[] days, months;
+    private static String namesLang;
 
     private TimeFmt() { }
 
@@ -29,8 +35,18 @@ public final class TimeFmt {
         return two(c.get(Calendar.HOUR_OF_DAY)) + ":" + two(c.get(Calendar.MINUTE));
     }
 
+    private static void names() {
+        if (days != null && Lang.current().equals(namesLang)) return;
+        days = Lang.a(R.array.days);
+        months = Lang.a(R.array.months);
+        namesLang = Lang.current();
+    }
+
+    /** Long date: "Monday, 5 January" / "Ponedeljak, 5. januar". */
     public static String date(Calendar c) {
-        return DAYS[c.get(Calendar.DAY_OF_WEEK) - 1] + ", " + c.get(Calendar.DAY_OF_MONTH) + ". " + MONTHS[c.get(Calendar.MONTH)];
+        names();
+        return Lang.f(R.string.date_long, days[c.get(Calendar.DAY_OF_WEEK) - 1], c.get(Calendar.DAY_OF_MONTH),
+                months[c.get(Calendar.MONTH)]);
     }
 
     public static String isoDate(Calendar c) {
@@ -42,13 +58,13 @@ public final class TimeFmt {
         return two((int) (s / 60)) + ":" + two((int) (s % 60));
     }
 
-    /** Doba dana za pozdrav na HUB-u. */
+    /** Part of day for the HUB greeting. */
     public static String partOfDay(Calendar c) {
         int h = c.get(Calendar.HOUR_OF_DAY);
-        if (h < 5) return "Noć";
-        if (h < 11) return "Jutro";
-        if (h < 17) return "Dan";
-        if (h < 21) return "Veče";
-        return "Noć";
+        if (h < 5) return Lang.s(R.string.pod_night);
+        if (h < 11) return Lang.s(R.string.pod_morning);
+        if (h < 17) return Lang.s(R.string.pod_day);
+        if (h < 21) return Lang.s(R.string.pod_evening);
+        return Lang.s(R.string.pod_night);
     }
 }

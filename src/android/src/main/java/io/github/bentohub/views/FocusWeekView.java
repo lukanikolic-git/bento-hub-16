@@ -9,6 +9,7 @@ import android.view.View;
 
 import java.util.Calendar;
 
+import io.github.bentohub.R;
 import io.github.bentohub.ui.TimeFmt;
 
 /**
@@ -16,7 +17,8 @@ import io.github.bentohub.ui.TimeFmt;
  * Kad je visina premala (uspravno, puna kartica), crta se samo zbir.
  */
 public class FocusWeekView extends View {
-    private static final String[] DAY = {"N", "P", "U", "S", "Č", "P", "S"}; // Calendar.DAY_OF_WEEK 1 = nedelja
+    /** Weekday initials of the app language; Calendar.DAY_OF_WEEK 1 = Sunday. Loaded in setWeek(), not in onDraw. */
+    private String[] day;
     private final int[] min = new int[7];
     private final String[] labels = new String[7];
     private String total = "";
@@ -43,6 +45,7 @@ public class FocusWeekView extends View {
         head.setTypeface(tfBold);
         head.setTextSize(13 * px);
         for (int i = 0; i < 7; i++) labels[i] = "";
+        day = c.getResources().getStringArray(R.array.day_initials);
     }
 
     /** m[0] = pre 6 dana … m[6] = danas. */
@@ -55,10 +58,12 @@ public class FocusWeekView extends View {
             min[i] = m != null && i < m.length ? Math.max(0, m[i]) : 0;
             sum += min[i];
             max = Math.max(max, min[i]);
-            labels[i] = DAY[k.get(Calendar.DAY_OF_WEEK) - 1];
+            labels[i] = day[k.get(Calendar.DAY_OF_WEEK) - 1];
             k.add(Calendar.DAY_OF_YEAR, 1);
         }
-        total = "Fokus 7 dana: " + (sum >= 60 ? sum / 60 + " h " + sum % 60 + " min" : sum + " min");
+        Context c = getContext();
+        total = c.getString(R.string.focus_week_total, sum >= 60 ? c.getString(R.string.h_min, sum / 60, sum % 60)
+                : c.getString(R.string.n_min, sum));
         invalidate();
     }
 

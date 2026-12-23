@@ -10,7 +10,9 @@ import android.util.Log;
 
 import java.util.Calendar;
 
+import io.github.bentohub.R;
 import io.github.bentohub.ui.TimeFmt;
+import io.github.bentohub.util.Lang;
 import io.github.bentohub.weather.Forecast;
 import io.github.bentohub.weather.WeatherStore;
 
@@ -60,7 +62,7 @@ public final class NightController implements SensorEventListener, Runnable {
     }
 
     public static String label(int m) {
-        return m == AUTO_LIGHT ? "Auto: svetlo" : (m == AUTO_SUNSET ? "Auto: zalazak" : "Ručno");
+        return Lang.s(m == AUTO_LIGHT ? R.string.night_auto_light : (m == AUTO_SUNSET ? R.string.night_auto_sunset : R.string.night_manual));
     }
 
     public void setMode(int m, boolean currentNight) {

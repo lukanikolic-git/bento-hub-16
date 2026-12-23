@@ -10,6 +10,7 @@ import android.graphics.Typeface;
 import android.view.MotionEvent;
 import android.view.View;
 
+import io.github.bentohub.R;
 import io.github.bentohub.weather.Forecast;
 
 /**
@@ -28,6 +29,8 @@ public class WeatherChartView extends View {
     private final float[] px = new float[24], py = new float[24], barTop = new float[24];
     private final String[] detail = new String[24];
     private final String[] tick = new String[24];
+    /** Texts in the app language, read once (onDraw allocates nothing). */
+    private final String emptyText, rainWord;
     private final int accent, dim;
     private Forecast f;
     private int n, sel = -1;
@@ -42,6 +45,8 @@ public class WeatherChartView extends View {
 
     public WeatherChartView(Context c, int accent, int rain, int dim, Typeface tf, float textPx) {
         super(c);
+        emptyText = c.getString(R.string.chart_empty);
+        rainWord = c.getString(R.string.chart_rain);
         this.accent = accent;
         this.dim = dim;
         line.setStyle(Paint.Style.STROKE);
@@ -61,7 +66,7 @@ public class WeatherChartView extends View {
         n = fc == null ? 0 : fc.hours;
         for (int i = 0; i < n; i++) {
             tick[i] = fc.hLabel[i];
-            detail[i] = fc.hLabel[i] + " h · " + Math.round(fc.hTemp[i]) + "° · kiša " + Math.round(fc.hPp[i]) + "%"
+            detail[i] = fc.hLabel[i] + " h · " + Math.round(fc.hTemp[i]) + "° · " + rainWord + " " + Math.round(fc.hPp[i]) + "%"
                     + (fc.hMm[i] >= 0.1f ? " · " + (Math.round(fc.hMm[i] * 10) / 10f) + " mm" : "");
         }
         rebuild();
@@ -138,7 +143,7 @@ public class WeatherChartView extends View {
     protected void onDraw(Canvas c) {
         if (n < 2) {
             text.setColor(dim);
-            c.drawText("Satna prognoza stiže sa PC-a ili direktno", pad, getHeight() / 2f, text);
+            c.drawText(emptyText, pad, getHeight() / 2f, text);
             return;
         }
         for (int i = 0; i < n; i++) {

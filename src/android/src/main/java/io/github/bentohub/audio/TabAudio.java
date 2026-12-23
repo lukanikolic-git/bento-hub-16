@@ -23,7 +23,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
+import io.github.bentohub.R;
 import io.github.bentohub.util.Compat;
+import io.github.bentohub.util.Lang;
 
 /**
  * Zvuk sa samog tableta (radi i kad je PC ugašen; izlaz 3,5 mm / zvučnik tableta):
@@ -41,18 +43,29 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
     }
 
     public static final class Station {
-        public final String name, genre;
+        /** Display name (the custom stream's name follows the app language, see relabel()). */
+        public String name;
+        /** Genre in Serbian (radio.json "genre") and in English ("genre_en", optional). */
+        public final String genre, genreEn;
         final String[] urls;
         int alt;
         /** true kad nijedan URL ne radi u ovoj sesiji (lista ga prikazuje prigušeno, next() ga preskače). */
         public boolean dead;
 
-        Station(String n, String[] u, String g) {
+        Station(String n, String[] u, String g, String gEn) {
             name = n;
             urls = u;
             genre = g;
+            genreEn = gEn;
+        }
+
+        /** Genre in the app language. */
+        public String genre() {
+            return Lang.serbian() || genreEn == null || genreEn.length() == 0 ? genre : genreEn;
         }
     }
+
+    private static final String CUSTOM = "custom";
 
     private static TabAudio inst;
     private final Context app;
@@ -69,7 +82,8 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
     private PowerManager.WakeLock wakeLock;
     private int src = SRC_NONE, idx = -1, radioIdx = -1;
     private boolean playing, preparing, shuffle;
-    private String error;
+    /** Playback error as a string resource id (0 = none), so it follows a language change. */
+    private int error;
     private long sleepEnd;
     private float fade = 1f;
 
@@ -105,6 +119,7 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
     private final Handler mpH;
 
     private TabAudio(Context c) {
+        Lang.ensure(c);
         HandlerThread t = new HandlerThread("bento-mp");
         t.start();
         mpH = new Handler(t.getLooper());
@@ -196,13 +211,18 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
                     u = new String[ua.length()];
                     for (int j = 0; j < u.length; j++) u[j] = ua.getString(j);
                 } else u = new String[]{o.getString("url")};
-                stations.add(new Station(o.getString("name"), u, o.optString("genre", "")));
+                stations.add(new Station(o.getString("name"), u, o.optString("genre", ""), o.optString("genre_en", "")));
             }
         } catch (Exception e) {
             Log.w(TAG, "radio.json: " + e);
         }
         String cu = sp.getString("radio_custom", null);
-        if (cu != null && cu.startsWith("http")) stations.add(new Station("Moj stream", new String[]{cu}, "custom"));
+        if (cu != null && cu.startsWith("http")) stations.add(new Station(Lang.s(R.string.my_stream), new String[]{cu}, CUSTOM, CUSTOM));
+    }
+
+    /** App language changed: rename the custom stream (station indices stay the same). */
+    public void relabel() {
+        for (Station s : stations) if (CUSTOM.equals(s.genre)) s.name = Lang.s(R.string.my_stream);
     }
 
     public void setCustomStream(String url) {
@@ -262,7 +282,7 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
 
     private void start(String dataSource) {
         release();
-        error = null;
+        error = 0;
         final MediaPlayer n = new MediaPlayer();
         n.setAudioStreamType(AudioManager.STREAM_MUSIC);
         n.setOnPreparedListener(this);
@@ -286,7 +306,7 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
                         @Override
                         public void run() {
                             if (mp != n) return;
-                            error = "Ne mogu da otvorim izvor";
+                            error = R.string.err_cannot_open_source;
                             Log.w(TAG, "tab play: " + e);
                             release();
                             notifyL();
@@ -350,7 +370,7 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
                 return true;
             }
         }
-        error = src == SRC_RADIO ? "Stanica trenutno ne radi" : "Fajl se ne može pustiti";
+        error = src == SRC_RADIO ? R.string.err_station_down : R.string.err_file_unplayable;
         playing = preparing = false;
         release();
         notifyL();
@@ -614,8 +634,9 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
         return shuffle;
     }
 
+    /** Last playback error in the app language, or null. */
     public String error() {
-        return error;
+        return error != 0 ? Lang.s(error) : null;
     }
 
     public String title() {
@@ -625,20 +646,21 @@ public final class TabAudio implements MediaPlayer.OnPreparedListener, MediaPlay
             int d = n.lastIndexOf('.');
             return d > 0 ? n.substring(0, d) : n;
         }
-        if (ambient.isRunning()) return "Ambijent";
-        return "Tablet: ništa ne svira";
+        if (ambient.isRunning()) return Lang.s(R.string.ambient);
+        return Lang.s(R.string.tablet_nothing_playing);
     }
 
     public String subtitle() {
-        if (error != null) return error;
-        if (preparing) return "Učitavam…";
-        if (src == SRC_RADIO && radioIdx >= 0) return "Radio · " + stations.get(radioIdx).genre;
-        if (src == SRC_LOCAL) return "Tablet · " + (idx + 1) + " / " + tracks.size() + (shuffle ? " · nasumično" : "");
-        if (ambient.isRunning()) return "Kiša / braon šum / vetar";
+        if (error != 0) return Lang.s(error);
+        if (preparing) return Lang.s(R.string.loading);
+        if (src == SRC_RADIO && radioIdx >= 0) return "Radio · " + stations.get(radioIdx).genre();
+        if (src == SRC_LOCAL) return Lang.s(R.string.tablet) + " · " + (idx + 1) + " / " + tracks.size()
+                + (shuffle ? " · " + Lang.s(R.string.shuffled) : "");
+        if (ambient.isRunning()) return Lang.s(R.string.ambient_mix);
         // prazno stanje: bez „0 pesama" — ponudi ono što zaista postoji
         if (tracks.isEmpty()) // ime stanice koja će zasvirati na ▶ (bez uputstva)
             return stations.isEmpty() ? "Radio" : "Radio · " + stations.get(radioIdx >= 0 && radioIdx < stations.size() ? radioIdx : 0).name;
-        return tracks.size() + " pesama · " + stations.size() + " radio stanica";
+        return Lang.q(R.plurals.n_songs, tracks.size()) + " · " + Lang.q(R.plurals.n_stations, stations.size());
     }
 
     // ------------------------------------------------------------ lockovi (samo dok svira)

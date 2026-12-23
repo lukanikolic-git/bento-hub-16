@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English (default language). Keep values/strings.xml and values-sr/strings.xml in sync (same names). -->
+<resources>
+    <string name="date_long">%1$s, %2$d %3$s</string>
+    <string name="pod_night">Night</string>
+    <string name="pod_morning">Morning</string>
+    <string name="pod_day">Afternoon</string>
+    <string name="pod_evening">Evening</string>
+    <string name="focus_default_task">Focus</string>
+    <string name="kiosk_on">Kiosk on: press Home and choose Bento Hub (Always)</string>
+    <string name="kiosk_off">Kiosk off</string>
+    <string name="battery_hot_warning">Battery is hot: %1$s °C — take the tablet off the charger or give it some airflow.</string>
+    <string name="alarm">Alarm</string>
+    <string name="bt_off">BT off</string>
+    <string name="bt_connected">BT: LINKED</string>
+    <string name="pc_not_connected">PC not connected</string>
+    <string name="nothing_playing">Nothing is playing</string>
+    <string name="bridge_searching">Looking for BentoBridge on the network…</string>
+    <string name="bridge_start_on_pc">Start BentoBridge on the computer</string>
+    <string name="night_auto_light">Auto: light</string>
+    <string name="night_auto_sunset">Auto: sunset</string>
+    <string name="night_manual">Manual</string>
+    <string name="bar_no_root">No root on this tablet: the Android bar can only be dimmed.</string>
+    <string name="bar_hidden">Android bar hidden.</string>
+    <string name="bar_restored">Android bar restored.</string>
+    <string name="bar_root_denied">Root denied (code %1$d). Allow Bento Hub in the Superuser app.</string>
+    <string name="bar_root_unavailable">Root not available: %1$s</string>
+    <string name="tab_hub">Hub</string>
+    <string name="tab_tasks">Tasks</string>
+    <string name="tab_notes">Notes</string>
+    <string name="tab_audio">Audio</string>
+    <string name="tab_focus">Focus</string>
+    <string name="wifi">Wi-Fi</string>
+    <string name="pc_badge_online">PC: Online</string>
+    <string name="pc_badge_searching">PC: looking…</string>
+    <string name="pc_badge_offline">PC: Offline</string>
+    <string name="mail_not_configured">not set up</string>
+    <string name="connecting">connecting…</string>
+    <string name="mail_auth_failed">wrong app password or user</string>
+    <string name="mail_error">error: %1$s</string>
+    <string name="event_untitled">Event</string>
+    <string name="next_colon">Next:</string>
+    <string name="daily_note">Daily note</string>
+    <string name="quick_note_add">+  Quick note</string>
+    <string name="today">Today</string>
+    <string name="tasks_today">Tasks today</string>
+    <string name="focus_caps">FOCUS</string>
+    <string name="age_now_caps">JUST NOW</string>
+    <string name="age_min_caps">%1$d MIN AGO</string>
+    <string name="age_h_caps">%1$d H AGO</string>
+    <string name="vault_connected">Obsidian vault · connected</string>
+    <string name="vault_cached">Obsidian vault · cached</string>
+    <string name="vault_not_found_state">Obsidian vault · not found</string>
+    <string name="vault_waiting_state">Obsidian vault · waiting for PC</string>
+    <string name="no_daily_note_yet">No daily note for today yet.</string>
+    <string name="next_none_timed">nothing scheduled today</string>
+    <string name="next_free_today">the day is free</string>
+    <string name="all_done">all done</string>
+    <string name="no_tasks_in_note">no tasks in the note</string>
+    <string name="daily_note_from_pc">The daily note comes from the PC (BentoBridge). Quick notes are kept on the tablet while the PC is away.</string>
+    <string name="vault_not_found">vault not found</string>
+    <string name="waiting_pc">waiting for PC</string>
+    <string name="from_obsidian_note">from the Obsidian note</string>
+    <string name="mail_none_new">no new mail</string>
+    <string name="inbox_clear">inbox is clear</string>
+    <string name="feels_like">Feels %1$s</string>
+    <string name="location_not_set">Location not set</string>
+    <string name="downloading">Downloading…</string>
+    <string name="waiting_pc_or_internet">Waiting for PC/internet</string>
+    <string name="set_place_in_bridge">Set the place in BentoBridge on the PC</string>
+    <string name="direct_caps">DIRECT</string>
+    <string name="note_empty">The note is empty.</string>
+    <string name="focus_running_caps">FOCUS · running</string>
+    <string name="focus_start_caps">FOCUS · start</string>
+    <string name="good_morning">Good morning</string>
+    <string name="day_overview">Today at a glance</string>
+    <string name="ok">OK</string>
+    <string name="alarm_stop">Stop</string>
+    <string name="snooze_min">Snooze %1$d min</string>
+    <string name="weather_not_loaded">Weather not loaded yet.</string>
+    <string name="location_not_set_dot">Location not set.</string>
+    <string name="tasks_waiting_pc">tasks: waiting for PC</string>
+    <string name="gmail_not_connected">Gmail not connected</string>
+    <string name="next_plain">Next</string>
+    <string name="create_today">+ Create today\'s</string>
+    <string name="creating">Creating…</string>
+    <string name="quick_note">Quick note</string>
+    <string name="save">Save</string>
+    <string name="quick_note_hint">Idea, task (- [ ] 14:00 …) or reminder</string>
+    <string name="today_from_tablet_caps">TODAY FROM THE TABLET</string>
+    <string name="loading">Loading…</string>
+    <string name="sending_to_inbox">Sending to the Obsidian inbox…</string>
+    <string name="pc_away_saved_on_tablet">PC not available · saved on the tablet</string>
+    <string name="no_daily_note_file">No daily note for today yet (%1$s).\n\nQuick notes on the right go to inbox/ and show up here as tasks.</string>
+    <string name="notes_pc_offline">PC not connected. The daily note comes from the computer.</string>
+    <string name="notes_vault_missing">Vault not found on the PC.</string>
+    <string name="notes_vault_missing_detail">Vault not found on the PC (%1$s).</string>
+    <string name="nothing_yet_today">Nothing yet today.</string>
+    <string name="connected_to_obsidian">Connected to Obsidian</string>
+    <string name="deep_work">Deep work</string>
+    <string name="deep_work_info">One task, no interruptions. While the timer runs, the screen does not return to HUB on its own.</string>
+    <string name="duration_caps">DURATION</string>
+    <string name="n_min">%1$d min</string>
+    <string name="now_caps">NOW</string>
+    <string name="amb_rain">Rain</string>
+    <string name="amb_brown">Brown noise</string>
+    <string name="amb_wind">Wind</string>
+    <string name="reset">Reset</string>
+    <string name="free_focus">Free focus</string>
+    <string name="focus_running_min">Running · %1$d min</string>
+    <string name="focus_done_rest">Done. Rest 5 min.</string>
+    <string name="paused">Paused</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="start">Start</string>
+    <string name="focus_week_total">Focus 7 days: %1$s</string>
+    <string name="h_min">%1$d h %2$d min</string>
+    <string name="chart_empty">Hourly forecast: from the PC or direct</string>
+    <string name="chart_rain">rain</string>
+    <string name="adv_snow">Snow</string>
+    <string name="adv_rain">Rain</string>
+    <string name="adv_dress_warm">dress warmly</string>
+    <string name="adv_take_jacket">take a jacket</string>
+    <string name="adv_precip_now">%1$s now — %2$s</string>
+    <string name="adv_precip_in">%1$s in ~%2$s — %3$s</string>
+    <string name="n_h">%1$d h</string>
+    <string name="adv_wind">Strong wind — close the windows</string>
+    <string name="adv_heat">Heat — drink water, avoid midday</string>
+    <string name="adv_frost">Frost tonight — dress warmly</string>
+    <string name="adv_air_out">Great for airing the room</string>
+    <string name="adv_cold">Cold — hat and gloves</string>
+    <string name="adv_dry">Dry for the next 6 h</string>
+    <string name="adv_changeable">Changeable — check before going out</string>
+    <string name="wx_waiting">Waiting for data</string>
+    <string name="wx_clear">Clear</string>
+    <string name="wx_partly">Partly cloudy</string>
+    <string name="wx_cloudy">Cloudy</string>
+    <string name="wx_fog">Fog</string>
+    <string name="wx_drizzle">Drizzle</string>
+    <string name="wx_rain">Rain</string>
+    <string name="wx_snow">Snow</string>
+    <string name="wx_showers">Showers</string>
+    <string name="wx_snow_showers">Snow showers</string>
+    <string name="wx_thunder">Thunderstorm</string>
+    <string name="weather">Weather</string>
+    <string name="font_inter">Inter (SF style)</string>
+    <string name="settings">Settings</string>
+    <string name="sec_display">DISPLAY AND SCREEN</string>
+    <string name="night_mode">Night mode</string>
+    <string name="night_mode_sub_sensor">Tap: Manual → Auto: light → Auto: sunset</string>
+    <string name="night_mode_sub_nosensor">Manual or Auto: sunset (no light sensor)</string>
+    <string name="set_pixel_shift">Pixel shift</string>
+    <string name="set_pixel_shift_sub">Moves content 1–2 px every 3 minutes</string>
+    <string name="set_keep_on">Keep screen on</string>
+    <string name="set_keep_on_sub">While the app is open</string>
+    <string name="set_hide_bar">Full screen (hide Android bar)</string>
+    <string name="set_hide_bar_sub">No bar: Back/Home come back with this switch</string>
+    <string name="set_hide_bar_noroot">Needs root access</string>
+    <string name="sec_sound_alarm">SOUND AND ALARM</string>
+    <string name="set_bt_resume">Resume when the speaker connects</string>
+    <string name="set_bt_pause">Pause when the speaker drops</string>
+    <string name="set_bt_sub">Bluetooth A2DP (TAB player)</string>
+    <string name="sec_system">SYSTEM</string>
+    <string name="set_auto_return">Auto return to HUB</string>
+    <string name="set_auto_return_sub">After 90 s idle (not during FOCUS)</string>
+    <string name="set_kiosk">Kiosk / home screen</string>
+    <string name="set_kiosk_sub">After turning it on, press Home and choose Bento Hub</string>
+    <string name="sec_diagnostics">DIAGNOSTICS</string>
+    <string name="diag_screen">Screen</string>
+    <string name="diag_battery">Battery</string>
+    <string name="diag_light">Light</string>
+    <string name="sec_custom_stream">SOUND: CUSTOM RADIO STREAM (http://…)</string>
+    <string name="custom_stream_hint">http://example.com:8000/stream.mp3</string>
+    <string name="sec_music_dir">SOUND: TABLET MUSIC (folder)</string>
+    <string name="theme_label">Theme: %1$s</string>
+    <string name="look_label">Look: %1$s</string>
+    <string name="look_light">Light</string>
+    <string name="look_dark">Dark</string>
+    <string name="auto">Auto</string>
+    <string name="font_label">Font: %1$s</string>
+    <string name="language_label">Language / Jezik: %1$s</string>
+    <string name="lang_english">English</string>
+    <string name="lang_serbian">Srpski</string>
+    <string name="screensaver">Screensaver</string>
+    <string name="screensaver_sub">Clock after 90 s idle; tap to close</string>
+    <string name="show">Show</string>
+    <string name="ss_always">Always</string>
+    <string name="ss_off">Off</string>
+    <string name="ss_night">At night</string>
+    <string name="alarm_test">▶ Test</string>
+    <string name="alarm_sound_label">Sound: %1$s</string>
+    <string name="radio">Radio</string>
+    <string name="alarm_station_label">Station: %1$s</string>
+    <string name="alarm_weekdays">Mon–Fri</string>
+    <string name="alarm_every_day">Every day</string>
+    <string name="alarm_rings_at">Rings at %1$s</string>
+    <string name="alarm_rings_at_radio">Rings at %1$s · no internet: tone</string>
+    <string name="off">Off</string>
+    <string name="volume_zero_hint">Volume is at zero — turn it up with the slider at the bottom right</string>
+    <string name="searching">searching…</string>
+    <string name="charging">charging</string>
+    <string name="connected">connected</string>
+    <string name="not_connected">not connected</string>
+    <string name="waiting_sensor">waiting for sensor</string>
+    <string name="no_sensor">no sensor</string>
+    <string name="direct">direct</string>
+    <string name="age_min">%1$d min ago</string>
+    <string name="tone_marimba">Marimba</string>
+    <string name="tone_digital">Digital beep</string>
+    <string name="tone_bell">Classic bell</string>
+    <string name="tone_sunrise">Sunrise</string>
+    <string name="tasks_swipe_hint">→ done   ← snooze 1 h</string>
+    <string name="mail_swipe_hint">→ read   ← hide</string>
+    <string name="undo_caps">UNDO</string>
+    <string name="swipe_done">Done</string>
+    <string name="swipe_snooze">Snooze 1 h</string>
+    <string name="cached_paren">(cached)</string>
+    <string name="tasks_empty">No tasks for today.\nAdd them with „+ Quick note” on the HUB.</string>
+    <string name="tasks_from_pc">Tasks come from the PC (Obsidian).</string>
+    <string name="tasks_all_snoozed">Everything is snoozed or done.</string>
+    <string name="deadlines_caps">DEADLINES</string>
+    <string name="due_late">%1$d d late</string>
+    <string name="due_today">today</string>
+    <string name="due_tomorrow">tomorrow</string>
+    <string name="due_in">in %1$d d</string>
+    <string name="today_caps">TODAY</string>
+    <string name="no_subject">(no subject)</string>
+    <string name="swipe_read">Read</string>
+    <string name="swipe_hide">Hide</string>
+    <string name="mail_empty_not_set">Gmail is not connected yet.\nIt is set up on the PC (BentoBridge); see the README.</string>
+    <string name="inbox_clear_dot">Inbox is clear.</string>
+    <string name="mail_from_pc">Emails come from the PC.</string>
+    <string name="age_h">%1$d h ago</string>
+    <string name="age_d">%1$d d ago</string>
+    <string name="undo_marked_done">Marked as done</string>
+    <string name="undo_snoozed">Snoozed 1 h</string>
+    <string name="mark_read_disabled">Mark as read is turned off on the PC</string>
+    <string name="undo_marked_read">Marked as read</string>
+    <string name="undo_mail_hidden">Email hidden</string>
+    <string name="seg_pc">PC  ·  computer</string>
+    <string name="seg_tab">TAB  ·  tablet</string>
+    <string name="tab_works_without_pc">Tablet plays even with the PC off (3.5 mm / speaker)</string>
+    <string name="pc_sources">Sources on the PC</string>
+    <string name="yt_hint">YouTube: search, play on the PC</string>
+    <string name="play">Play</string>
+    <string name="pc_music_dir">PC music (music_dir)</string>
+    <string name="play_all">Play all</string>
+    <string name="now_playing_pc_caps">NOW PLAYING ON THE PC</string>
+    <string name="deck_lock">Lock</string>
+    <string name="deck_screen_off">Screen off</string>
+    <string name="deck_sleep">Sleep</string>
+    <string name="deck_mute">Mute</string>
+    <string name="tab_music">Music</string>
+    <string name="tab_pc_cache">PC cache</string>
+    <string name="playing_on_tablet_caps">PLAYING ON THE TABLET</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="shuffle_on">Shuffle: on</string>
+    <string name="sleep_caps">SLEEP</string>
+    <string name="turn_off">Turn off</string>
+    <string name="turn_on">Turn on</string>
+    <string name="ambient_caps">AMBIENT</string>
+    <string name="sleep_confirm">Tap Sleep again within 4 s to put the PC to sleep</string>
+    <string name="pick_source_hint">Pick a source on the left or play something on the PC</string>
+    <string name="muted">mute</string>
+    <string name="pc_offline">PC offline</string>
+    <string name="no_songs_in">No songs in %1$s</string>
+    <string name="pc_music_when_bridge">PC music shows up when BentoBridge is connected.</string>
+    <string name="time_left">%1$s left</string>
+    <string name="allow_music_access">Allow access to music on the device</string>
+    <string name="no_songs_on_tablet">No songs on the tablet.\nPick „PC cache” to download music from the computer.</string>
+    <string name="station_down_now">not working right now</string>
+    <string name="custom_stream_in_settings">Add your own stream (http://…) in Settings.</string>
+    <string name="loading_pc_list">Loading the list from the PC…</string>
+    <string name="pc_not_connected_dot">PC not connected.</string>
+    <string name="on_tablet">on the tablet</string>
+    <string name="downloading_lc">downloading…</string>
+    <string name="error">error</string>
+    <string name="downloading_pct">downloading %1$d%%</string>
+    <string name="tablet">Tablet</string>
+    <string name="my_stream">My stream</string>
+    <string name="err_cannot_open_source">Cannot open the source</string>
+    <string name="err_station_down">Station is not working right now</string>
+    <string name="err_file_unplayable">The file cannot be played</string>
+    <string name="ambient">Ambient</string>
+    <string name="tablet_nothing_playing">Tablet: nothing playing</string>
+    <string name="shuffled">shuffle</string>
+    <string name="ambient_mix">Rain / brown noise / wind</string>
+    <plurals name="quick_today">
+        <item quantity="one">%d quick today</item>
+        <item quantity="other">%d quick today</item>
+    </plurals>
+    <plurals name="mail_new">
+        <item quantity="one">%d new</item>
+        <item quantity="other">%d new</item>
+    </plurals>
+    <plurals name="open_tasks">
+        <item quantity="one">%d open task</item>
+        <item quantity="other">%d open tasks</item>
+    </plurals>
+    <plurals name="unread_mails">
+        <item quantity="one">%d unread email</item>
+        <item quantity="other">%d unread emails</item>
+    </plurals>
+    <plurals name="pending_to_pc">
+        <item quantity="one">%d waiting to be sent to the PC</item>
+        <item quantity="other">%d waiting to be sent to the PC</item>
+    </plurals>
+    <plurals name="n_unread">
+        <item quantity="one">%d unread</item>
+        <item quantity="other">%d unread</item>
+    </plurals>
+    <plurals name="n_songs">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <plurals name="n_stations">
+        <item quantity="one">%d radio station</item>
+        <item quantity="other">%d radio stations</item>
+    </plurals>
+    <string-array name="days">
+        <item>Sunday</item>
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+    </string-array>
+    <string-array name="months">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <string-array name="day_initials">
+        <item>S</item>
+        <item>M</item>
+        <item>T</item>
+        <item>W</item>
+        <item>T</item>
+        <item>F</item>
+        <item>S</item>
+    </string-array>
+    <string-array name="days_short">
+        <item>Sun</item>
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+    </string-array>
+</resources>

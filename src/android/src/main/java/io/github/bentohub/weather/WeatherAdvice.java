@@ -1,6 +1,9 @@
 package io.github.bentohub.weather;
 
-/** Kratak, ljudski savet na srpskom iz 24 h prognoze. */
+import io.github.bentohub.R;
+import io.github.bentohub.util.Lang;
+
+/** Short, human advice from the 24 h forecast, in the app language. */
 public final class WeatherAdvice {
     private WeatherAdvice() { }
 
@@ -11,21 +14,21 @@ public final class WeatherAdvice {
         for (int i = 0; i < Math.min(n, 4); i++) {
             if (f.hPp[i] >= 50 && f.hMm[i] >= 0.1f) {
                 boolean snow = isSnow(f.hCode[i]);
-                String what = snow ? "Sneg" : "Kiša";
-                if (i == 0) return what + " upravo — " + (snow ? "obuci se toplo" : "ponesi jaknu");
+                String what = Lang.s(snow ? R.string.adv_snow : R.string.adv_rain);
+                String tip = Lang.s(snow ? R.string.adv_dress_warm : R.string.adv_take_jacket);
+                if (i == 0) return Lang.f(R.string.adv_precip_now, what, tip);
                 int min = i * 60 - minuteNow();
                 if (min < 10) min = 10;
-                return what + " za ~" + (min >= 90 ? (min / 60) + " h" : min + " min") + " — "
-                        + (snow ? "obuci se toplo" : "ponesi jaknu");
+                return Lang.f(R.string.adv_precip_in, what, min >= 90 ? Lang.f(R.string.n_h, min / 60) : Lang.f(R.string.n_min, min), tip);
             }
         }
-        if (f.wind >= 40) return "Jak vetar — zatvori prozore";
-        if (f.temp >= 30) return "Vrućina — pij vode, izbegavaj podne";
-        if (!Float.isNaN(f.tmin) && f.tmin <= 0 && isEvening()) return "Mraz noću — obuci se toplo";
-        if (f.temp >= 12 && f.temp <= 26 && f.wind < 20 && dryNext(f, 3)) return "Odlično za luftiranje";
-        if (f.temp < 3) return "Hladno — kapa i rukavice";
-        if (dryNext(f, 6)) return "Suvo narednih 6 h";
-        return "Promenljivo — proveri pre izlaska";
+        if (f.wind >= 40) return Lang.s(R.string.adv_wind);
+        if (f.temp >= 30) return Lang.s(R.string.adv_heat);
+        if (!Float.isNaN(f.tmin) && f.tmin <= 0 && isEvening()) return Lang.s(R.string.adv_frost);
+        if (f.temp >= 12 && f.temp <= 26 && f.wind < 20 && dryNext(f, 3)) return Lang.s(R.string.adv_air_out);
+        if (f.temp < 3) return Lang.s(R.string.adv_cold);
+        if (dryNext(f, 6)) return Lang.s(R.string.adv_dry);
+        return Lang.s(R.string.adv_changeable);
     }
 
     private static boolean isSnow(int code) {

@@ -6,6 +6,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import io.github.bentohub.R;
 import io.github.bentohub.audio.AudioController;
 import io.github.bentohub.audio.TabAudio;
 import io.github.bentohub.sync.PcBridge;
@@ -106,7 +107,7 @@ public class AudioBar extends LinearLayout {
     }
 
     public void refresh() {
-        srcChip.setText(tabMode ? "Tablet" : "PC"); // jasnije od „TAB"
+        srcChip.setText(tabMode ? getContext().getString(R.string.tablet) : "PC"); // jasnije od „TAB"
         if (p.bento) srcChip.setBackground(Ui.pressable(Ui.round(0, 0, 10), Ui.round(p.chip, 0, 10))); // izvor kao tekst
         else srcChip.setBackground(Ui.pill(Ui.alpha(tabMode ? p.ok : p.accent, 0x22), Ui.alpha(tabMode ? p.ok : p.accent, 0x50),
                 Ui.alpha(tabMode ? p.ok : p.accent, 0x70), 12));

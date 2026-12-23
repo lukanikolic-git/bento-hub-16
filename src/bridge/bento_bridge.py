@@ -236,9 +236,9 @@ def open_source(src):
         lib = PLAYER.library()
         paths = [t["path"] for t in lib["tracks"] if t["pc"]]
         if not paths:
-            return False, "Nema muzike u " + PLAYER.dir
+            return False, "No music in " + PLAYER.dir
         return PLAYER.play(paths), "%d pesama" % len(paths)
-    return False, "nepoznat izvor"
+    return False, "unknown source"
 
 
 def yt_play(q):
@@ -248,7 +248,7 @@ def yt_play(q):
     import webbrowser
     q = " ".join((q or "").split())[:120]
     if not q:
-        return False, "prazna pretraga"
+        return False, "empty search"
     url = "https://www.youtube.com/results?search_query=" + quote(q)
     exe = shutil.which("yt-dlp")
     if exe:
@@ -263,7 +263,7 @@ def yt_play(q):
     if IS_WIN:
         webbrowser.open(url)
     log.info("YouTube: %s", "top pogodak" if "watch" in url else "pretraga")
-    return True, "otvoreno na PC-u"
+    return True, "opened on the PC"
 
 
 # --------------------------------------------------------------------------- stanje
@@ -295,7 +295,7 @@ def hub_json():
     m = MAIL.snapshot()
     m.pop("items", None)
     mail_top = MAIL.snapshot().get("items") or []
-    m["top"] = (mail_top[0]["from"] + ": " + mail_top[0]["subject"]) if mail_top else None
+    m["top"] = (mail_top[0]["from"] + (": " + mail_top[0]["subject"] if mail_top[0]["subject"] else "")) if mail_top else None
     return {"ok": True, "weather": WEATHER.snapshot(), "mail": m,
             "vault": {"ok": t.get("ok", False), "file": t.get("file"), "exists": t.get("exists", False),
                       "preview": (t.get("text") or "")[:280], "tasks_open": t.get("tasks_open", [])[:3],
@@ -311,10 +311,14 @@ def _next(vault_next):
     if vault_next and ev:
         h, m = (int(x) for x in vault_next["time"].split(":"))
         vt = time.mktime(time.localtime()[:3] + (h, m, 0, 0, 0, -1))
-        return vault_next if vt <= ev["at"] else {"time": ev["time"], "text": ev["text"]}
+        return vault_next if vt <= ev["at"] else _event_next(ev)
     if ev:
-        return {"time": ev["time"], "text": ev["text"]}
+        return _event_next(ev)
     return vault_next
+
+
+def _event_next(ev):
+    return {k: ev[k] for k in ("time", "text", "date", "clock", "all_day") if k in ev}
 
 
 def is_local(ip):
@@ -345,7 +349,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _guard(self):
         if not is_local(self.client_address[0]):
-            self._send(403, {"ok": False, "error": "samo lokalna mreža"})
+            self._send(403, {"ok": False, "error": "local network only"})
             return False
         return True
 
@@ -374,7 +378,7 @@ class Handler(BaseHTTPRequestHandler):
     def _file(self, rel):
         path = PLAYER.safe(rel)
         if not path:
-            self._send(403, {"ok": False, "error": "nije dozvoljeno"})
+            self._send(403, {"ok": False, "error": "not allowed"})
             return
         size = os.path.getsize(path)
         self.send_response(200)

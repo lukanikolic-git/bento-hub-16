@@ -1,0 +1,377 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Serbian (Latin script). Keep values/strings.xml and values-sr/strings.xml in sync (same names). -->
+<resources>
+    <string name="date_long">%1$s, %2$d. %3$s</string>
+    <string name="pod_night">Noć</string>
+    <string name="pod_morning">Jutro</string>
+    <string name="pod_day">Dan</string>
+    <string name="pod_evening">Veče</string>
+    <string name="focus_default_task">Fokus</string>
+    <string name="kiosk_on">Kiosk uključen: pritisni Home i izaberi Bento Hub (Uvek)</string>
+    <string name="kiosk_off">Kiosk isključen</string>
+    <string name="battery_hot_warning">Baterija je vruća: %1$s °C — skini tablet sa punjača ili mu obezbedi ventilaciju.</string>
+    <string name="alarm">Budilnik</string>
+    <string name="bt_off">BT off</string>
+    <string name="bt_connected">BT: SPOJEN</string>
+    <string name="pc_not_connected">PC nije povezan</string>
+    <string name="nothing_playing">Ništa se ne reprodukuje</string>
+    <string name="bridge_searching">Tražim BentoBridge na mreži…</string>
+    <string name="bridge_start_on_pc">Pokreni BentoBridge na računaru</string>
+    <string name="night_auto_light">Auto: svetlo</string>
+    <string name="night_auto_sunset">Auto: zalazak</string>
+    <string name="night_manual">Ručno</string>
+    <string name="bar_no_root">Tablet nema root: Android traka može samo da se zatamni.</string>
+    <string name="bar_hidden">Android traka je sakrivena.</string>
+    <string name="bar_restored">Android traka je vraćena.</string>
+    <string name="bar_root_denied">Root je odbijen (kod %1$d). Odobri Bento Hub u Superuser aplikaciji.</string>
+    <string name="bar_root_unavailable">Root nije dostupan: %1$s</string>
+    <string name="tab_hub">Hub</string>
+    <string name="tab_tasks">Zadaci</string>
+    <string name="tab_notes">Beleške</string>
+    <string name="tab_audio">Audio</string>
+    <string name="tab_focus">Fokus</string>
+    <string name="wifi">Wi-Fi</string>
+    <string name="pc_badge_online">PC: Online</string>
+    <string name="pc_badge_searching">PC: traži…</string>
+    <string name="pc_badge_offline">PC: Offline</string>
+    <string name="mail_not_configured">nije podešen</string>
+    <string name="connecting">povezujem…</string>
+    <string name="mail_auth_failed">pogrešna app-lozinka ili korisnik</string>
+    <string name="mail_error">greška: %1$s</string>
+    <string name="event_untitled">Događaj</string>
+    <string name="next_colon">Sledeće:</string>
+    <string name="daily_note">Dnevna beleška</string>
+    <string name="quick_note_add">+  Brza beleška</string>
+    <string name="today">Danas</string>
+    <string name="tasks_today">Zadaci danas</string>
+    <string name="focus_caps">FOKUS</string>
+    <string name="age_now_caps">UPRAVO</string>
+    <string name="age_min_caps">PRE %1$d MIN</string>
+    <string name="age_h_caps">PRE %1$d H</string>
+    <string name="vault_connected">Obsidian vault · povezan</string>
+    <string name="vault_cached">Obsidian vault · keš</string>
+    <string name="vault_not_found_state">Obsidian vault · nije pronađen</string>
+    <string name="vault_waiting_state">Obsidian vault · čeka PC</string>
+    <string name="no_daily_note_yet">Za danas još nema dnevne beleške.</string>
+    <string name="next_none_timed">nema zakazanog vremena danas</string>
+    <string name="next_free_today">danas je slobodno</string>
+    <string name="all_done">sve urađeno</string>
+    <string name="no_tasks_in_note">nema zadataka u belešci</string>
+    <string name="daily_note_from_pc">Dnevna beleška stiže sa PC-a (BentoBridge). Brze beleške se čuvaju lokalno dok PC nije dostupan.</string>
+    <string name="vault_not_found">vault nije pronađen</string>
+    <string name="waiting_pc">čeka PC</string>
+    <string name="from_obsidian_note">iz Obsidian beleške</string>
+    <string name="mail_none_new">nema novih</string>
+    <string name="inbox_clear">inbox je čist</string>
+    <string name="feels_like">Osećaj %1$s</string>
+    <string name="location_not_set">Lokacija nije podešena</string>
+    <string name="downloading">Preuzimam…</string>
+    <string name="waiting_pc_or_internet">Čeka PC ili internet</string>
+    <string name="set_place_in_bridge">Mesto se podešava u BentoBridge-u na PC-u</string>
+    <string name="direct_caps">DIREKTNO</string>
+    <string name="note_empty">Beleška je prazna.</string>
+    <string name="focus_running_caps">FOKUS · u toku</string>
+    <string name="focus_start_caps">FOKUS · start</string>
+    <string name="good_morning">Dobro jutro</string>
+    <string name="day_overview">Pregled dana</string>
+    <string name="ok">U redu</string>
+    <string name="alarm_stop">Ugasi</string>
+    <string name="snooze_min">Odloži %1$d min</string>
+    <string name="weather_not_loaded">Vreme još nije preuzeto.</string>
+    <string name="location_not_set_dot">Lokacija nije podešena.</string>
+    <string name="tasks_waiting_pc">zadaci: čeka PC</string>
+    <string name="gmail_not_connected">Gmail nije povezan</string>
+    <string name="next_plain">Sledeće</string>
+    <string name="create_today">+ Napravi današnju</string>
+    <string name="creating">Pravim…</string>
+    <string name="quick_note">Brza beleška</string>
+    <string name="save">Sačuvaj</string>
+    <string name="quick_note_hint">Ideja, zadatak (- [ ] 14:00 …) ili podsetnik</string>
+    <string name="today_from_tablet_caps">DANAS SA TABLETA</string>
+    <string name="loading">Učitavam…</string>
+    <string name="sending_to_inbox">Šaljem u Obsidian inbox…</string>
+    <string name="pc_away_saved_on_tablet">PC nije dostupan · sačuvano na tabletu</string>
+    <string name="no_daily_note_file">Za danas još nema dnevne beleške (%1$s).\n\nBrze beleške sa desne strane idu u inbox/ i pojavljuju se ovde u zadacima.</string>
+    <string name="notes_pc_offline">PC nije povezan. Dnevna beleška stiže sa računara.</string>
+    <string name="notes_vault_missing">Vault nije pronađen na PC-u.</string>
+    <string name="notes_vault_missing_detail">Vault nije pronađen na PC-u (%1$s).</string>
+    <string name="nothing_yet_today">Još ništa danas.</string>
+    <string name="connected_to_obsidian">Povezano sa Obsidian-om</string>
+    <string name="deep_work">Duboki rad</string>
+    <string name="deep_work_info">Jedan zadatak, bez prekida. Dok tajmer traje, ekran se ne vraća automatski u HUB.</string>
+    <string name="duration_caps">TRAJANJE</string>
+    <string name="n_min">%1$d min</string>
+    <string name="now_caps">SADA</string>
+    <string name="amb_rain">Kiša</string>
+    <string name="amb_brown">Braon šum</string>
+    <string name="amb_wind">Vetar</string>
+    <string name="reset">Reset</string>
+    <string name="free_focus">Slobodan fokus</string>
+    <string name="focus_running_min">U toku · %1$d min</string>
+    <string name="focus_done_rest">Gotovo. Odmori 5 min.</string>
+    <string name="paused">Pauzirano</string>
+    <string name="pause">Pauza</string>
+    <string name="resume">Nastavi</string>
+    <string name="start">Start</string>
+    <string name="focus_week_total">Fokus 7 dana: %1$s</string>
+    <string name="h_min">%1$d h %2$d min</string>
+    <string name="chart_empty">Satna prognoza stiže sa PC-a ili direktno</string>
+    <string name="chart_rain">kiša</string>
+    <string name="adv_snow">Sneg</string>
+    <string name="adv_rain">Kiša</string>
+    <string name="adv_dress_warm">obuci se toplo</string>
+    <string name="adv_take_jacket">ponesi jaknu</string>
+    <string name="adv_precip_now">%1$s upravo — %2$s</string>
+    <string name="adv_precip_in">%1$s za ~%2$s — %3$s</string>
+    <string name="n_h">%1$d h</string>
+    <string name="adv_wind">Jak vetar — zatvori prozore</string>
+    <string name="adv_heat">Vrućina — pij vode, izbegavaj podne</string>
+    <string name="adv_frost">Mraz noću — obuci se toplo</string>
+    <string name="adv_air_out">Odlično za luftiranje</string>
+    <string name="adv_cold">Hladno — kapa i rukavice</string>
+    <string name="adv_dry">Suvo narednih 6 h</string>
+    <string name="adv_changeable">Promenljivo — proveri pre izlaska</string>
+    <string name="wx_waiting">Čeka podatke</string>
+    <string name="wx_clear">Vedro</string>
+    <string name="wx_partly">Delimično oblačno</string>
+    <string name="wx_cloudy">Oblačno</string>
+    <string name="wx_fog">Magla</string>
+    <string name="wx_drizzle">Rosulja</string>
+    <string name="wx_rain">Kiša</string>
+    <string name="wx_snow">Sneg</string>
+    <string name="wx_showers">Pljuskovi</string>
+    <string name="wx_snow_showers">Snežni pljuskovi</string>
+    <string name="wx_thunder">Grmljavina</string>
+    <string name="weather">Vreme</string>
+    <string name="font_inter">Inter (SF stil)</string>
+    <string name="settings">Podešavanja</string>
+    <string name="sec_display">IZGLED I EKRAN</string>
+    <string name="night_mode">Noćni režim</string>
+    <string name="night_mode_sub_sensor">Tapni: Ručno → Auto: svetlo → Auto: zalazak</string>
+    <string name="night_mode_sub_nosensor">Ručno ili Auto: zalazak (nema senzora svetla)</string>
+    <string name="set_pixel_shift">Pixel-shift</string>
+    <string name="set_pixel_shift_sub">Pomera sadržaj 1–2 px svaka 3 minuta</string>
+    <string name="set_keep_on">Ekran uvek uključen</string>
+    <string name="set_keep_on_sub">Dok je aplikacija otvorena</string>
+    <string name="set_hide_bar">Pun ekran (sakrij Android traku)</string>
+    <string name="set_hide_bar_sub">Bez trake: Nazad/Home se vraćaju ovim prekidačem</string>
+    <string name="set_hide_bar_noroot">Potreban root pristup</string>
+    <string name="sec_sound_alarm">ZVUK I BUDILNIK</string>
+    <string name="set_bt_resume">Nastavi muziku kad se zvučnik spoji</string>
+    <string name="set_bt_pause">Pauziraj kad se zvučnik odspoji</string>
+    <string name="set_bt_sub">Bluetooth A2DP (TAB plejer)</string>
+    <string name="sec_system">SISTEM</string>
+    <string name="set_auto_return">Auto-povratak u HUB</string>
+    <string name="set_auto_return_sub">Posle 90 s neaktivnosti (ne tokom FOKUS-a)</string>
+    <string name="set_kiosk">Kiosk / početni ekran</string>
+    <string name="set_kiosk_sub">Posle uključivanja pritisni Home i izaberi Bento Hub</string>
+    <string name="sec_diagnostics">DIJAGNOSTIKA</string>
+    <string name="diag_screen">Ekran</string>
+    <string name="diag_battery">Baterija</string>
+    <string name="diag_light">Svetlo</string>
+    <string name="sec_custom_stream">ZVUK: SVOJ RADIO STREAM (http://…)</string>
+    <string name="custom_stream_hint">http://primer.rs:8000/stream.mp3</string>
+    <string name="sec_music_dir">ZVUK: MUZIKA NA TABLETU (folder)</string>
+    <string name="theme_label">Tema: %1$s</string>
+    <string name="look_label">Izgled: %1$s</string>
+    <string name="look_light">Svetli</string>
+    <string name="look_dark">Tamni</string>
+    <string name="auto">Auto</string>
+    <string name="font_label">Font: %1$s</string>
+    <string name="language_label">Jezik / Language: %1$s</string>
+    <string name="lang_english">English</string>
+    <string name="lang_serbian">Srpski</string>
+    <string name="screensaver">Čuvar ekrana</string>
+    <string name="screensaver_sub">Sat posle 90 s bez dodira; dodir ga gasi</string>
+    <string name="show">Pokaži</string>
+    <string name="ss_always">Uvek</string>
+    <string name="ss_off">Isključen</string>
+    <string name="ss_night">Noću</string>
+    <string name="alarm_test">▶ Probaj</string>
+    <string name="alarm_sound_label">Zvuk: %1$s</string>
+    <string name="radio">Radio</string>
+    <string name="alarm_station_label">Stanica: %1$s</string>
+    <string name="alarm_weekdays">Pon–pet</string>
+    <string name="alarm_every_day">Svaki dan</string>
+    <string name="alarm_rings_at">Zvoni u %1$s</string>
+    <string name="alarm_rings_at_radio">Zvoni u %1$s · bez interneta: ton</string>
+    <string name="off">Isključen</string>
+    <string name="volume_zero_hint">Jačina zvuka je na nuli — pojačaj klizačem dole desno</string>
+    <string name="searching">traži…</string>
+    <string name="charging">puni se</string>
+    <string name="connected">povezan</string>
+    <string name="not_connected">nije povezan</string>
+    <string name="waiting_sensor">čeka senzor</string>
+    <string name="no_sensor">nema senzora</string>
+    <string name="direct">direktno</string>
+    <string name="age_min">pre %1$d min</string>
+    <string name="tone_marimba">Marimba</string>
+    <string name="tone_digital">Digitalni bip</string>
+    <string name="tone_bell">Klasično zvono</string>
+    <string name="tone_sunrise">Svitanje</string>
+    <string name="tasks_swipe_hint">→ urađeno   ← odloži 1 h</string>
+    <string name="mail_swipe_hint">→ pročitano   ← sakrij</string>
+    <string name="undo_caps">PONIŠTI</string>
+    <string name="swipe_done">Urađeno</string>
+    <string name="swipe_snooze">Odloži 1 h</string>
+    <string name="cached_paren">(keš)</string>
+    <string name="tasks_empty">Nema zadataka za danas.\nDodaj ih kroz „+ Brza beleška” na HUB-u.</string>
+    <string name="tasks_from_pc">Zadaci stižu sa PC-a (Obsidian).</string>
+    <string name="tasks_all_snoozed">Sve je odloženo ili urađeno.</string>
+    <string name="deadlines_caps">ROKOVI</string>
+    <string name="due_late">kasni %1$d d</string>
+    <string name="due_today">danas</string>
+    <string name="due_tomorrow">sutra</string>
+    <string name="due_in">za %1$d d</string>
+    <string name="today_caps">DANAS</string>
+    <string name="no_subject">(bez naslova)</string>
+    <string name="swipe_read">Pročitano</string>
+    <string name="swipe_hide">Sakrij</string>
+    <string name="mail_empty_not_set">Gmail još nije povezan.\nPovezuje se na PC-u (BentoBridge), uputstvo je u README-u.</string>
+    <string name="inbox_clear_dot">Inbox je čist.</string>
+    <string name="mail_from_pc">Mejlovi stižu sa PC-a.</string>
+    <string name="age_h">pre %1$d h</string>
+    <string name="age_d">pre %1$d d</string>
+    <string name="undo_marked_done">Označeno kao urađeno</string>
+    <string name="undo_snoozed">Odloženo 1 h</string>
+    <string name="mark_read_disabled">Označavanje kao pročitano je isključeno na PC-u</string>
+    <string name="undo_marked_read">Označeno kao pročitano</string>
+    <string name="undo_mail_hidden">Mejl sakriven</string>
+    <string name="seg_pc">PC  ·  računar</string>
+    <string name="seg_tab">TAB  ·  tablet</string>
+    <string name="tab_works_without_pc">Tablet radi i kad je PC ugašen (3,5 mm / zvučnik)</string>
+    <string name="pc_sources">Izvori na PC-u</string>
+    <string name="yt_hint">YouTube: traži i pusti na PC-u</string>
+    <string name="play">Pusti</string>
+    <string name="pc_music_dir">PC muzika (music_dir)</string>
+    <string name="play_all">Pusti sve</string>
+    <string name="now_playing_pc_caps">SADA SVIRA NA PC-u</string>
+    <string name="deck_lock">Zaključaj</string>
+    <string name="deck_screen_off">Ugasi ekran</string>
+    <string name="deck_sleep">Sleep</string>
+    <string name="deck_mute">Mute</string>
+    <string name="tab_music">Muzika</string>
+    <string name="tab_pc_cache">Keš sa PC-a</string>
+    <string name="playing_on_tablet_caps">SVIRA NA TABLETU</string>
+    <string name="shuffle">Nasumično</string>
+    <string name="shuffle_on">Nasumično: da</string>
+    <string name="sleep_caps">SPAVANJE</string>
+    <string name="turn_off">Isključi</string>
+    <string name="turn_on">Uključi</string>
+    <string name="ambient_caps">AMBIJENT</string>
+    <string name="sleep_confirm">Tapni Sleep ponovo u roku od 4 s da uspavaš PC</string>
+    <string name="pick_source_hint">Izaberi izvor levo ili pusti nešto na PC-u</string>
+    <string name="muted">mute</string>
+    <string name="pc_offline">PC offline</string>
+    <string name="no_songs_in">Nema pesama u %1$s</string>
+    <string name="pc_music_when_bridge">PC muzika stiže kada je BentoBridge povezan.</string>
+    <string name="time_left">još %1$s</string>
+    <string name="allow_music_access">Dozvoli pristup muzici na uređaju</string>
+    <string name="no_songs_on_tablet">Nema pesama na tabletu.\nIzaberi „Keš sa PC-a“ da preuzmeš muziku sa računara.</string>
+    <string name="station_down_now">trenutno ne radi</string>
+    <string name="custom_stream_in_settings">Svoj stream (http://…) dodaješ u Podešavanjima.</string>
+    <string name="loading_pc_list">Učitavam listu sa PC-a…</string>
+    <string name="pc_not_connected_dot">PC nije povezan.</string>
+    <string name="on_tablet">na tabletu</string>
+    <string name="downloading_lc">preuzimam…</string>
+    <string name="error">greška</string>
+    <string name="downloading_pct">preuzimam %1$d%%</string>
+    <string name="tablet">Tablet</string>
+    <string name="my_stream">Moj stream</string>
+    <string name="err_cannot_open_source">Ne mogu da otvorim izvor</string>
+    <string name="err_station_down">Stanica trenutno ne radi</string>
+    <string name="err_file_unplayable">Fajl se ne može pustiti</string>
+    <string name="ambient">Ambijent</string>
+    <string name="tablet_nothing_playing">Tablet: ništa ne svira</string>
+    <string name="shuffled">nasumično</string>
+    <string name="ambient_mix">Kiša / braon šum / vetar</string>
+    <plurals name="quick_today">
+        <item quantity="one">%d brza danas</item>
+        <item quantity="few">%d brze danas</item>
+        <item quantity="many">%d brzih danas</item>
+        <item quantity="other">%d brzih danas</item>
+    </plurals>
+    <plurals name="mail_new">
+        <item quantity="one">%d nov</item>
+        <item quantity="few">%d nova</item>
+        <item quantity="many">%d novih</item>
+        <item quantity="other">%d novih</item>
+    </plurals>
+    <plurals name="open_tasks">
+        <item quantity="one">%d otvoren zadatak</item>
+        <item quantity="few">%d otvorena zadatka</item>
+        <item quantity="many">%d otvorenih zadataka</item>
+        <item quantity="other">%d otvorenih zadataka</item>
+    </plurals>
+    <plurals name="unread_mails">
+        <item quantity="one">%d nepročitan mejl</item>
+        <item quantity="few">%d nepročitana mejla</item>
+        <item quantity="many">%d nepročitanih mejlova</item>
+        <item quantity="other">%d nepročitanih mejlova</item>
+    </plurals>
+    <plurals name="pending_to_pc">
+        <item quantity="one">%d čeka slanje na PC</item>
+        <item quantity="few">%d čekaju slanje na PC</item>
+        <item quantity="many">%d čeka slanje na PC</item>
+        <item quantity="other">%d čeka slanje na PC</item>
+    </plurals>
+    <plurals name="n_unread">
+        <item quantity="one">%d nepročitan</item>
+        <item quantity="few">%d nepročitana</item>
+        <item quantity="many">%d nepročitanih</item>
+        <item quantity="other">%d nepročitanih</item>
+    </plurals>
+    <plurals name="n_songs">
+        <item quantity="one">%d pesma</item>
+        <item quantity="few">%d pesme</item>
+        <item quantity="many">%d pesama</item>
+        <item quantity="other">%d pesama</item>
+    </plurals>
+    <plurals name="n_stations">
+        <item quantity="one">%d radio stanica</item>
+        <item quantity="few">%d radio stanice</item>
+        <item quantity="many">%d radio stanica</item>
+        <item quantity="other">%d radio stanica</item>
+    </plurals>
+    <string-array name="days">
+        <item>Nedelja</item>
+        <item>Ponedeljak</item>
+        <item>Utorak</item>
+        <item>Sreda</item>
+        <item>Četvrtak</item>
+        <item>Petak</item>
+        <item>Subota</item>
+    </string-array>
+    <string-array name="months">
+        <item>januar</item>
+        <item>februar</item>
+        <item>mart</item>
+        <item>april</item>
+        <item>maj</item>
+        <item>jun</item>
+        <item>jul</item>
+        <item>avgust</item>
+        <item>septembar</item>
+        <item>oktobar</item>
+        <item>novembar</item>
+        <item>decembar</item>
+    </string-array>
+    <string-array name="day_initials">
+        <item>N</item>
+        <item>P</item>
+        <item>U</item>
+        <item>S</item>
+        <item>Č</item>
+        <item>P</item>
+        <item>S</item>
+    </string-array>
+    <string-array name="days_short">
+        <item>ned</item>
+        <item>pon</item>
+        <item>uto</item>
+        <item>sre</item>
+        <item>čet</item>
+        <item>pet</item>
+        <item>sub</item>
+    </string-array>
+</resources>

@@ -1,5 +1,7 @@
 package io.github.bentohub.weather;
 
+import io.github.bentohub.R;
+import io.github.bentohub.util.Lang;
 import io.github.bentohub.views.IconView;
 
 /**
@@ -11,17 +13,17 @@ public final class WeatherInfo {
     private WeatherInfo() { }
 
     public static String describe(int code) {
-        if (code < 0) return "Čeka podatke";
-        if (code == 0) return "Vedro";
-        if (code <= 2) return "Delimično oblačno";
-        if (code == 3) return "Oblačno";
-        if (code <= 48) return "Magla";
-        if (code <= 57) return "Rosulja";
-        if (code <= 67) return "Kiša";
-        if (code <= 77) return "Sneg";
-        if (code <= 82) return "Pljuskovi";
-        if (code <= 86) return "Snežni pljuskovi";
-        return "Grmljavina";
+        if (code < 0) return Lang.s(R.string.wx_waiting);
+        if (code == 0) return Lang.s(R.string.wx_clear);
+        if (code <= 2) return Lang.s(R.string.wx_partly);
+        if (code == 3) return Lang.s(R.string.wx_cloudy);
+        if (code <= 48) return Lang.s(R.string.wx_fog);
+        if (code <= 57) return Lang.s(R.string.wx_drizzle);
+        if (code <= 67) return Lang.s(R.string.wx_rain);
+        if (code <= 77) return Lang.s(R.string.wx_snow);
+        if (code <= 82) return Lang.s(R.string.wx_showers);
+        if (code <= 86) return Lang.s(R.string.wx_snow_showers);
+        return Lang.s(R.string.wx_thunder);
     }
 
     public static int icon(int code, boolean day) {

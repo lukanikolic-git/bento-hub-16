@@ -48,8 +48,11 @@ class Mail(threading.Thread):
         self.pw = (cfg.get("app_password") or "").replace(" ", "")
         self.allow = bool(allow_mark_read)
         self.lock = threading.Lock()
-        self.data = {"ok": False, "configured": bool(self.user and self.pw), "allow_mark_read": self.allow,
-                     "status": "nije podešen" if not (self.user and self.pw) else "povezujem…"}
+        # "code" is the stable status the app translates; "status" stays as an English fallback text.
+        configured = bool(self.user and self.pw)
+        self.data = {"ok": False, "configured": configured, "allow_mark_read": self.allow,
+                     "code": "connecting" if configured else "not_configured",
+                     "status": "connecting…" if configured else "not set up"}
 
     def snapshot(self):
         with self.lock:
@@ -93,7 +96,7 @@ class Mail(threading.Thread):
                     except Exception:  # noqa: BLE001
                         ts = 0
                     items.append({"uid": uid.decode(), "from": _name(hdr.get("From"))[:40],
-                                  "subject": _dec(hdr.get("Subject"))[:100] or "(bez naslova)",
+                                  "subject": _dec(hdr.get("Subject"))[:100],  # empty: the app shows "(no subject)"
                                   "snippet": _snippet(body), "ts": ts})
             finally:
                 try:
@@ -101,21 +104,22 @@ class Mail(threading.Thread):
                 except Exception:  # noqa: BLE001
                     pass
             with self.lock:
-                self.data = {"ok": True, "configured": True, "allow_mark_read": self.allow, "status": "ok",
+                self.data = {"ok": True, "configured": True, "allow_mark_read": self.allow, "code": "ok", "status": "ok",
                              "unread": len(uids), "items": items, "updated": int(time.time())}
         except Exception as e:  # noqa: BLE001
             name = type(e).__name__
-            status = "pogrešna app-lozinka ili korisnik" if "error" in name.lower() and "auth" in str(e).lower() \
-                else "greška: " + name
+            auth = "error" in name.lower() and "auth" in str(e).lower()
+            code = "auth_failed" if auth else "error"
+            status = "wrong app password or user" if auth else "error: " + name
             log.warning("Gmail: %s", name)
             with self.lock:
-                self.data = dict(self.data, ok=False, status=status)
+                self.data = dict(self.data, ok=False, code=code, status=status, error_type=name)
 
     def mark_seen(self, uid):
         if not self.allow:
-            return False, "isključeno (gmail_allow_mark_read=false)"
+            return False, "disabled (gmail_allow_mark_read=false)"
         if not re.fullmatch(r"\d{1,12}", uid or ""):
-            return False, "neispravan uid"
+            return False, "invalid uid"
         try:
             m = self._connect(readonly=False)
             try:

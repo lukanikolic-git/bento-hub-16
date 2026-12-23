@@ -9,7 +9,9 @@ import android.widget.TextView;
 
 import java.util.Calendar;
 
+import io.github.bentohub.R;
 import io.github.bentohub.sync.PcBridge;
+import io.github.bentohub.util.Lang;
 import io.github.bentohub.views.IconView;
 import io.github.bentohub.weather.Forecast;
 import io.github.bentohub.weather.WeatherAdvice;
@@ -34,7 +36,7 @@ public class BriefingView extends FrameLayout {
         card.setPadding(cardPad, Ui.s(24), cardPad, Ui.s(24));
         LinearLayout hd = Ui.row(c);
         hd.addView(new IconView(c, IconView.SUN, p.accent), Ui.lpm(Ui.s(30), Ui.s(30), 0, 0, Ui.s(12), 0));
-        title = Ui.text(c, "Dobro jutro", 30, p.text, Ui.MEDIUM);
+        title = Ui.text(c, c.getString(R.string.good_morning), 30, p.text, Ui.MEDIUM);
         hd.addView(title);
         card.addView(hd);
         weather = Ui.para(c, "", 20, p.text, 2);
@@ -43,7 +45,7 @@ public class BriefingView extends FrameLayout {
         card.addView(next, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(16), 0, 0));
         counts = Ui.text(c, "", 18, p.textDim, Ui.MEDIUM);
         card.addView(counts, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
-        ok = Ui.text(c, "U redu", 17, p.onAccent, Ui.BOLD);
+        ok = Ui.text(c, c.getString(R.string.ok), 17, p.onAccent, Ui.BOLD);
         ok.setGravity(Gravity.CENTER);
         ok.setBackground(Ui.pill(p.accent, Ui.alpha(p.accent, 0xB0), 0, 16));
         ok.setOnClickListener(new OnClickListener() {
@@ -55,7 +57,7 @@ public class BriefingView extends FrameLayout {
         // v0.8.1: dok budilnik zvoni — ceo ekran: „Budilnik", veliko vreme, ogromno „Ugasi", „Odloži" odvojeno ispod
         ringBox = Ui.col(c);
         ringBox.setGravity(Gravity.CENTER_HORIZONTAL);
-        TextView lbl = Ui.text(c, "Budilnik", 22, p.textDim, Ui.MEDIUM);
+        TextView lbl = Ui.text(c, c.getString(R.string.alarm), 22, p.textDim, Ui.MEDIUM);
         lbl.setGravity(Gravity.CENTER);
         ringBox.addView(lbl, Ui.lp(Ui.MATCH, Ui.WRAP));
         ringTime = new TextView(c);
@@ -65,7 +67,7 @@ public class BriefingView extends FrameLayout {
         ringTime.setIncludeFontPadding(false);
         ringTime.setGravity(Gravity.CENTER);
         ringBox.addView(ringTime, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(Ui.SP_S), 0, 0));
-        TextView stop = Ui.text(c, "Ugasi", 26, p.onAccent, Ui.BOLD);
+        TextView stop = Ui.text(c, c.getString(R.string.alarm_stop), 26, p.onAccent, Ui.BOLD);
         stop.setGravity(Gravity.CENTER);
         stop.setBackground(Ui.pill(p.accent, Ui.alpha(p.accent, 0xB0), 0, 24));
         stop.setOnClickListener(new OnClickListener() {
@@ -75,7 +77,8 @@ public class BriefingView extends FrameLayout {
             }
         });
         ringBox.addView(stop, Ui.lpm(Ui.fitW(Ui.s(440)), Ui.s(96), 0, Ui.s(Ui.SP_XXL), 0, 0));
-        TextView later = Ui.text(c, "Odloži " + io.github.bentohub.sys.AlarmClock.SNOOZE_MIN + " min", 20, p.text, Ui.BOLD);
+        String snoozeText = c.getString(R.string.snooze_min, io.github.bentohub.sys.AlarmClock.SNOOZE_MIN);
+        TextView later = Ui.text(c, snoozeText, 20, p.text, Ui.BOLD);
         later.setGravity(Gravity.CENTER);
         later.setBackground(Ui.pill(p.chip, Ui.alpha(p.accent, 0x40), p.cardStroke, 20));
         later.setOnClickListener(new OnClickListener() {
@@ -88,7 +91,7 @@ public class BriefingView extends FrameLayout {
         addView(ringBox, new LayoutParams(Ui.WRAP, Ui.WRAP, Gravity.CENTER));
 
         LinearLayout btns = Ui.row(c);
-        snooze = Ui.text(c, "Odloži " + io.github.bentohub.sys.AlarmClock.SNOOZE_MIN + " min", 17, p.text, Ui.BOLD);
+        snooze = Ui.text(c, snoozeText, 17, p.text, Ui.BOLD);
         snooze.setGravity(Gravity.CENTER);
         snooze.setBackground(Ui.pill(p.chip, Ui.alpha(p.accent, 0x40), p.cardStroke, 16));
         snooze.setOnClickListener(new OnClickListener() {
@@ -112,19 +115,20 @@ public class BriefingView extends FrameLayout {
         ringBox.setVisibility(ring ? VISIBLE : GONE);
         card.setVisibility(ring ? GONE : VISIBLE);
         if (ring) ringTime.setText(TimeFmt.hhmm(TimeFmt.now()));
-        ok.setText("U redu");
+        ok.setText(Lang.s(R.string.ok));
         snooze.setVisibility(GONE);
         int hr = TimeFmt.now().get(Calendar.HOUR_OF_DAY);
-        title.setText(hr < 11 ? "Dobro jutro" : "Pregled dana");
+        title.setText(Lang.s(hr < 11 ? R.string.good_morning : R.string.day_overview));
         Forecast f = WeatherStore.current();
         String pl = WeatherStore.place();
         weather.setText(f != null && f.ok()
                 ? (pl != null ? pl + " " : "") + Math.round(f.temp) + "° · " + WeatherInfo.describe(f.code) + "\n" + WeatherAdvice.of(f)
-                : (WeatherStore.hasLocation() || pl != null ? "Vreme još nije preuzeto." : "Lokacija nije podešena."));
+                : Lang.s(WeatherStore.hasLocation() || pl != null ? R.string.weather_not_loaded : R.string.location_not_set_dot));
         PcBridge.Hub h = PcBridge.hub();
-        next.setText(h != null && h.nextTime != null ? "Sledeće: " + h.nextTime + "  " + h.nextText : "Sledeće: danas je slobodno");
-        String tasks = h != null && h.vaultOk ? h.tasksOpen + " otvorenih zadataka" : "zadaci: čeka PC";
-        String mail = h != null && h.unread >= 0 ? h.unread + " nepročitanih mejlova" : "Gmail nije povezan";
+        next.setText(Lang.s(R.string.next_colon) + " " + (h != null && h.nextTime != null ? h.nextTime + "  " + h.nextText
+                : Lang.s(R.string.next_free_today)));
+        String tasks = h != null && h.vaultOk ? Lang.q(R.plurals.open_tasks, h.tasksOpen) : Lang.s(R.string.tasks_waiting_pc);
+        String mail = h != null && h.unread >= 0 ? Lang.q(R.plurals.unread_mails, h.unread) : Lang.s(R.string.gmail_not_connected);
         counts.setText(tasks + " · " + mail);
     }
 }

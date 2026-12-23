@@ -13,6 +13,7 @@ import android.util.Log;
 import io.github.bentohub.R;
 import io.github.bentohub.ui.MainActivity;
 import io.github.bentohub.util.Compat;
+import io.github.bentohub.util.Lang;
 
 /** Okidanje budilnika (pali ekran i aplikaciju) i ponovno zakazivanje posle restarta uređaja. */
 public class AlarmReceiver extends BroadcastReceiver {
@@ -21,6 +22,7 @@ public class AlarmReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
         String a = i.getAction();
+        Lang.apply(c); // notification text in the app language (the activity may not be running)
         if (AlarmClock.ACTION.equals(a)) {
             PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
             if (pm != null) {
@@ -48,7 +50,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         PendingIntent pi = PendingIntent.getActivity(c, 10, open, PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new Notification.Builder(c)
                 .setSmallIcon(R.drawable.ic_launcher)
-                .setContentTitle("Budilnik")
+                .setContentTitle(c.getString(R.string.alarm))
                 .setContentText(c.getString(R.string.app_name))
                 .setPriority(Notification.PRIORITY_MAX)
                 .setContentIntent(pi)

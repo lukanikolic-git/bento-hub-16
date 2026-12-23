@@ -30,6 +30,7 @@ import org.json.JSONObject;
 import java.util.Calendar;
 
 import io.github.bentohub.BuildConfig;
+import io.github.bentohub.R;
 import io.github.bentohub.audio.AudioDeviceHook;
 import io.github.bentohub.audio.AudioDeviceHooks;
 import io.github.bentohub.audio.TabAudio;
@@ -45,6 +46,7 @@ import io.github.bentohub.sys.NightController;
 import io.github.bentohub.sys.PixelShifter;
 import io.github.bentohub.sys.SystemBar;
 import io.github.bentohub.util.Compat;
+import io.github.bentohub.util.Lang;
 import io.github.bentohub.views.BackgroundView;
 
 public class MainActivity extends Activity implements TopBar.Listener, HubScreen.Actions, FocusScreen.Listener,
@@ -129,6 +131,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Lang.apply(this); // app language (Settings: Auto / English / Srpski) before any text is built
         prefs = new Prefs(this);
         Ui.init(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN
@@ -168,7 +171,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         });
         buildUi();
         handleIntent(getIntent());
-        Log.i(TAG, "start v" + BuildConfig.VERSION + " " + BuildConfig.FLAVOR + " sdk=" + Build.VERSION.SDK_INT + " model="
+        Log.i(TAG, "start v" + BuildConfig.VERSION + " " + BuildConfig.FLAVOR + " lang=" + Lang.current() + " sdk=" + Build.VERSION.SDK_INT + " model="
                 + Build.MODEL + " display=" + Ui.screenW + "x" + Ui.screenH + " dpi=" + Ui.densityDpi + " light="
                 + night.hasLightSensor());
         logHeap("onCreate");
@@ -226,6 +229,14 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     public void onAppearanceChanged() {
         buildUi();
         show(SETTINGS);
+    }
+
+    /** Settings: language changed ("auto" | "en" | "sr") — apply the locale and rebuild the UI. */
+    public void onLanguageChanged(String choice) {
+        Lang.setChoice(this, choice);
+        tab.relabel();
+        Log.i(TAG, "language → " + choice + " (" + Lang.current() + ")");
+        onAppearanceChanged();
     }
 
     /** Samo za snimke: font bez upisa u prefs (inter | manrope | jetbrains). */
@@ -397,6 +408,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
     @Override
     public void onConfigurationChanged(android.content.res.Configuration cfg) {
         super.onConfigurationChanged(cfg);
+        Lang.apply(this); // the system resets the resources' locale on every configuration change
         boolean was = Ui.portrait;
         int w = Ui.screenW;
         Ui.init(this);
@@ -715,7 +727,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         try {
             JSONObject b = new JSONObject();
             b.put("minutes", FocusTimer.minutes());
-            b.put("task", FocusTimer.task != null ? FocusTimer.task : "Fokus");
+            b.put("task", FocusTimer.task != null ? FocusTimer.task : getString(R.string.focus_default_task));
             b.put("at", TimeFmt.hhmm(TimeFmt.now()));
             bridge.enqueue("/api/focus/log", b, false);
         } catch (Exception e) {
@@ -898,8 +910,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
                     new ComponentName(getPackageName(), getPackageName() + ".HomeAlias"),
                     on ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                     PackageManager.DONT_KILL_APP);
-            Toast.makeText(this, on ? "Kiosk uključen: pritisni Home i izaberi Bento Hub (Uvek)" : "Kiosk isključen",
-                    Toast.LENGTH_LONG).show();
+            Toast.makeText(this, on ? R.string.kiosk_on : R.string.kiosk_off, Toast.LENGTH_LONG).show();
         } catch (RuntimeException e) {
             Log.w(TAG, "kiosk toggle failed: " + e);
         }
@@ -987,8 +998,7 @@ public class MainActivity extends Activity implements TopBar.Listener, HubScreen
         if (top == null) return;
         top.setBattery(b);
         if (b.hot()) {
-            warnStrip.setText("Baterija je vruća: " + (Math.round(b.tempC * 10) / 10f)
-                    + " °C — skini tablet sa punjača ili mu obezbedi ventilaciju.");
+            warnStrip.setText(getString(R.string.battery_hot_warning, String.valueOf(Math.round(b.tempC * 10) / 10f)));
             warnStrip.setVisibility(View.VISIBLE);
             if (!warnedHot) {
                 warnedHot = true;

@@ -6,6 +6,9 @@ import android.util.Log;
 
 import java.io.File;
 
+import io.github.bentohub.R;
+import io.github.bentohub.util.Lang;
+
 /**
  * Pun ekran na Android 4.1 tabletu: donja sistemska traka (sat, Nazad, Home) se na API 16 NE može sakriti iz
  * aplikacije (SYSTEM_UI_FLAG_HIDE_NAVIGATION ne važi za tablet traku, a immersive postoji tek od 4.4).
@@ -44,7 +47,7 @@ public final class SystemBar {
             ui.post(new Runnable() {
                 @Override
                 public void run() {
-                    r.done(false, "Tablet nema root: Android traka može samo da se zatamni.");
+                    r.done(false, Lang.s(R.string.bar_no_root));
                 }
             });
             return;
@@ -58,11 +61,11 @@ public final class SystemBar {
                     Process p = Runtime.getRuntime().exec(new String[]{"su", "-c", cmd});
                     int code = p.waitFor();
                     ok = code == 0;
-                    msg = ok ? (hiding ? "Android traka je sakrivena." : "Android traka je vraćena.")
-                            : "Root je odbijen (kod " + code + "). Odobri Bento Hub u Superuser aplikaciji.";
+                    msg = ok ? Lang.s(hiding ? R.string.bar_hidden : R.string.bar_restored)
+                            : Lang.f(R.string.bar_root_denied, code);
                 } catch (Exception e) {
                     ok = false;
-                    msg = "Root nije dostupan: " + e.getMessage();
+                    msg = Lang.f(R.string.bar_root_unavailable, String.valueOf(e.getMessage()));
                 }
                 Log.i(TAG, "sistemska traka " + (hiding ? "sakrij" : "prikaži") + ": " + msg);
                 final boolean fOk = ok;

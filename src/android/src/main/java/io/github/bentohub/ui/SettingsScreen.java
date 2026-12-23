@@ -13,6 +13,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import io.github.bentohub.BuildConfig;
+import io.github.bentohub.R;
 import io.github.bentohub.util.Compat;
 import io.github.bentohub.audio.TabAudio;
 import io.github.bentohub.data.Prefs;
@@ -22,6 +23,7 @@ import io.github.bentohub.sys.SystemBar;
 import io.github.bentohub.sys.BatteryMonitor;
 import io.github.bentohub.sys.ConnectivityMonitor;
 import io.github.bentohub.sys.NightController;
+import io.github.bentohub.util.Lang;
 import io.github.bentohub.views.IconView;
 import io.github.bentohub.views.ToggleView;
 import io.github.bentohub.weather.Forecast;
@@ -60,7 +62,7 @@ public class SettingsScreen extends LinearLayout {
         LinearLayout left = Ui.col(c);
         LinearLayout head = Ui.row(c);
         head.addView(new IconView(c, IconView.GEAR, p.accent), Ui.lpm(Ui.s(26), Ui.s(26), 0, 0, Ui.s(12), 0));
-        head.addView(Ui.text(c, "Podešavanja", 28, p.text, Ui.MEDIUM));
+        head.addView(Ui.text(c, c.getString(R.string.settings), 28, p.text, Ui.MEDIUM));
         Ui.flex(head);
         LinearLayout back = Ui.row(c);
         back.setBackground(Ui.pill(p.chip, Ui.alpha(p.accent, 0x40), p.cardStroke, 16));
@@ -75,12 +77,12 @@ public class SettingsScreen extends LinearLayout {
         });
         head.addView(back, Ui.lp(Ui.WRAP, Ui.s(38)));
         leftCard.addView(head, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(8)));
-        section(c, left, "IZGLED I EKRAN");
+        section(c, left, c.getString(R.string.sec_display));
 
         LinearLayout nr = Ui.row(c);
         LinearLayout nt = Ui.col(c);
-        nt.addView(Ui.text(c, "Noćni režim", 17, p.text, Ui.MEDIUM));
-        nt.addView(Ui.text(c, nc.hasLightSensor() ? "Tapni: Ručno → Auto: svetlo → Auto: zalazak" : "Ručno ili Auto: zalazak (nema senzora svetla)",
+        nt.addView(Ui.text(c, c.getString(R.string.night_mode), 17, p.text, Ui.MEDIUM));
+        nt.addView(Ui.text(c, c.getString(nc.hasLightSensor() ? R.string.night_mode_sub_sensor : R.string.night_mode_sub_nosensor),
                 13, p.textDim, Ui.REGULAR), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(4), 0, 0));
         nr.addView(nt, Ui.lpw(0, Ui.WRAP, 1f));
         nightMode = Ui.text(c, NightController.label(nc.mode()), 14, p.accent, Ui.BOLD);
@@ -101,19 +103,19 @@ public class SettingsScreen extends LinearLayout {
         left.addView(nr, Ui.lp(Ui.MATCH, Ui.WRAP));
 
         addSaver(c, left, prefs);
-        addToggle(c, left, prefs, l, Prefs.PIXEL_SHIFT, "Pixel-shift", "Pomera sadržaj 1–2 px svaka 3 minuta");
-        addToggle(c, left, prefs, l, Prefs.KEEP_ON, "Ekran uvek uključen", "Dok je aplikacija otvorena");
-        addToggle(c, left, prefs, l, Prefs.HIDE_BAR, "Pun ekran (sakrij Android traku)",
-                SystemBar.hasRoot() ? "Bez trake: Nazad/Home se vraćaju ovim prekidačem" : "Potreban root pristup");
-        section(c, left, "ZVUK I BUDILNIK");
+        addToggle(c, left, prefs, l, Prefs.PIXEL_SHIFT, R.string.set_pixel_shift, R.string.set_pixel_shift_sub);
+        addToggle(c, left, prefs, l, Prefs.KEEP_ON, R.string.set_keep_on, R.string.set_keep_on_sub);
+        addToggle(c, left, prefs, l, Prefs.HIDE_BAR, R.string.set_hide_bar,
+                SystemBar.hasRoot() ? R.string.set_hide_bar_sub : R.string.set_hide_bar_noroot);
+        section(c, left, c.getString(R.string.sec_sound_alarm));
         addAlarm(c, left);
         if (Compat.hasBluetooth()) { // samo kad uređaj ima Bluetooth adapter
-            addToggle(c, left, prefs, l, Prefs.BT_RESUME, "Nastavi muziku kad se zvučnik spoji", "Bluetooth A2DP (TAB plejer)");
-            addToggle(c, left, prefs, l, Prefs.BT_PAUSE, "Pauziraj kad se zvučnik odspoji", "Bluetooth A2DP (TAB plejer)");
+            addToggle(c, left, prefs, l, Prefs.BT_RESUME, R.string.set_bt_resume, R.string.set_bt_sub);
+            addToggle(c, left, prefs, l, Prefs.BT_PAUSE, R.string.set_bt_pause, R.string.set_bt_sub);
         }
-        section(c, left, "SISTEM");
-        addToggle(c, left, prefs, l, Prefs.AUTO_RETURN, "Auto-povratak u HUB", "Posle 90 s neaktivnosti (ne tokom FOKUS-a)");
-        addToggle(c, left, prefs, l, Prefs.KIOSK, "Kiosk / početni ekran", "Posle uključivanja pritisni Home i izaberi Bento Hub");
+        section(c, left, c.getString(R.string.sec_system));
+        addToggle(c, left, prefs, l, Prefs.AUTO_RETURN, R.string.set_auto_return, R.string.set_auto_return_sub);
+        addToggle(c, left, prefs, l, Prefs.KIOSK, R.string.set_kiosk, R.string.set_kiosk_sub);
         leftCard.addView(scroll(c, left), Ui.lpw(Ui.MATCH, 0, 1f));
         addView(leftCard, Ui.lpw(0, Ui.MATCH, 1.4f));
 
@@ -122,24 +124,24 @@ public class SettingsScreen extends LinearLayout {
         Ui.padCard(rightCard);
         LinearLayout right = Ui.col(c);
         addThemeRow(c, right, prefs);
-        section(c, right, "DIJAGNOSTIKA");
+        section(c, right, c.getString(R.string.sec_diagnostics));
         info(c, right, "Android", Build.VERSION.RELEASE + " · API " + Build.VERSION.SDK_INT + " · " + BuildConfig.FLAVOR);
-        info(c, right, "Ekran", Ui.screenW + "×" + Ui.screenH + " · " + Ui.densityDpi + " dpi");
+        info(c, right, c.getString(R.string.diag_screen), Ui.screenW + "×" + Ui.screenH + " · " + Ui.densityDpi + " dpi");
         vHeap = info(c, right, "Java heap", "—");
-        vBattery = info(c, right, "Baterija", "—");
-        vWifi = info(c, right, "Wi-Fi", "—");
+        vBattery = info(c, right, c.getString(R.string.diag_battery), "—");
+        vWifi = info(c, right, c.getString(R.string.wifi), "—");
         vPc = info(c, right, "PC Bridge", "—");
-        vLux = info(c, right, "Svetlo", "—");
-        vWeather = info(c, right, "Vreme", "—");
-        section(c, right, "ZVUK: SVOJ RADIO STREAM (http://…)");
+        vLux = info(c, right, c.getString(R.string.diag_light), "—");
+        vWeather = info(c, right, c.getString(R.string.weather), "—");
+        section(c, right, c.getString(R.string.sec_custom_stream));
         radioUrl = input(c, right, c.getSharedPreferences("bento", Context.MODE_PRIVATE).getString("radio_custom", ""),
-                "http://primer.rs:8000/stream.mp3", new Saver() {
+                c.getString(R.string.custom_stream_hint), new Saver() {
                     @Override
                     public void save(String v) {
                         TabAudio.get(getContext()).setCustomStream(v);
                     }
                 });
-        section(c, right, "ZVUK: MUZIKA NA TABLETU (folder)");
+        section(c, right, c.getString(R.string.sec_music_dir));
         musicDir = input(c, right, TabAudio.get(c).musicDir().getAbsolutePath(), "/sdcard/Music/Bento", new Saver() {
             @Override
             public void save(String v) {
@@ -183,7 +185,7 @@ public class SettingsScreen extends LinearLayout {
         e.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN | EditorInfo.IME_ACTION_DONE);
         e.setBackground(null);
         r.addView(e, Ui.lpw(0, Ui.s(42), 1f));
-        TextView s = Ui.text(c, "Sačuvaj", 13, p.accent, Ui.BOLD);
+        TextView s = Ui.text(c, c.getString(R.string.save), 13, p.accent, Ui.BOLD);
         s.setGravity(Gravity.CENTER);
         s.setPadding(Ui.s(12), 0, Ui.s(12), 0);
         s.setBackground(Ui.pill(Ui.alpha(p.accent, 0x1A), Ui.alpha(p.accent, 0x45), 0, 10));
@@ -216,7 +218,7 @@ public class SettingsScreen extends LinearLayout {
         final boolean liquid = !"rustic".equals(th) && !"tokyo".equals(th); // izgled važi za Bento i Liquid; Mocha i Tokyo su uvek tamne
         // Bento Glass (Alabaster svetlo / Graphite tamno) → Liquid Glass → Mocha → Tokyo Night → …
         final String nextTheme = "bento".equals(th) ? "liquid" : ("liquid".equals(th) ? "rustic" : ("rustic".equals(th) ? "tokyo" : "bento"));
-        TextView theme = chip(c, "Tema: " + ("bento".equals(th) ? "Bento Glass" : ("liquid".equals(th) ? "Liquid Glass"
+        TextView theme = chip(c, c.getString(R.string.theme_label, "bento".equals(th) ? "Bento Glass" : ("liquid".equals(th) ? "Liquid Glass"
                 : ("tokyo".equals(th) ? "Tokyo Night" : "Mocha"))));
         theme.setOnClickListener(new OnClickListener() {
             @Override
@@ -229,8 +231,8 @@ public class SettingsScreen extends LinearLayout {
         String a = prefs.appearance();
         final String next = "auto".equals(a) ? "light" : ("light".equals(a) ? "dark" : "auto");
         boolean b = "bento".equals(th);
-        TextView look = chip(c, "Izgled: " + ("light".equals(a) ? (b ? "Alabaster" : "Svetli")
-                : ("dark".equals(a) ? (b ? "Graphite" : "Tamni") : "Auto")));
+        TextView look = chip(c, c.getString(R.string.look_label, "light".equals(a) ? (b ? "Alabaster" : c.getString(R.string.look_light))
+                : ("dark".equals(a) ? (b ? "Graphite" : c.getString(R.string.look_dark)) : c.getString(R.string.auto))));
         look.setEnabled(liquid);
         look.setAlpha(liquid ? 1f : 0.45f);
         look.setOnClickListener(new OnClickListener() {
@@ -249,7 +251,7 @@ public class SettingsScreen extends LinearLayout {
         LinearLayout r2 = Ui.row(c);
         String f = prefs.font();
         final String nf = "inter".equals(f) ? "manrope" : ("manrope".equals(f) ? "jetbrains" : "inter");
-        TextView font = chip(c, "Font: " + Ui.fontLabel(f));
+        TextView font = chip(c, c.getString(R.string.font_label, Ui.fontLabel(f)));
         font.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -258,7 +260,21 @@ public class SettingsScreen extends LinearLayout {
             }
         });
         r2.addView(font, Ui.lpw(0, Ui.s(40), 1f));
-        parent.addView(r2, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(16)));
+
+        // Language / Jezik: English ↔ Srpski; applied at once (UI rebuilt)
+        final String nextLang = Lang.serbian() ? Lang.EN : Lang.SR;
+        TextView lang = chip(c, c.getString(R.string.language_label,
+                c.getString(Lang.serbian() ? R.string.lang_serbian : R.string.lang_english)));
+        lang.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ((MainActivity) getContext()).onLanguageChanged(nextLang);
+            }
+        });
+        parent.addView(r2, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(8)));
+        LinearLayout r3 = Ui.row(c); // own full-width row (bilingual label; the font chip keeps its full width)
+        r3.addView(lang, Ui.lpw(0, Ui.s(40), 1f));
+        parent.addView(r3, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, Ui.s(16)));
     }
 
     private TextView chip(Context c, String text) {
@@ -273,11 +289,11 @@ public class SettingsScreen extends LinearLayout {
         parent.addView(Ui.divider(c, p.cardStroke), Ui.lp(Ui.MATCH, Ui.stroke()));
         LinearLayout r = Ui.row(c);
         LinearLayout t = Ui.col(c);
-        t.addView(Ui.text(c, "Čuvar ekrana", 17, p.text, Ui.MEDIUM));
-        t.addView(Ui.text(c, "Sat posle 90 s bez dodira; dodir ga gasi", 13, p.textDim, Ui.REGULAR),
+        t.addView(Ui.text(c, c.getString(R.string.screensaver), 17, p.text, Ui.MEDIUM));
+        t.addView(Ui.text(c, c.getString(R.string.screensaver_sub), 13, p.textDim, Ui.REGULAR),
                 Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(4), 0, 0));
         r.addView(t, Ui.lpw(0, Ui.WRAP, 1f));
-        TextView show = chip(c, "Pokaži");
+        TextView show = chip(c, c.getString(R.string.show));
         show.setPadding(Ui.s(16), 0, Ui.s(16), 0);
         show.setOnClickListener(new OnClickListener() {
             @Override
@@ -288,7 +304,7 @@ public class SettingsScreen extends LinearLayout {
         r.addView(show, Ui.lp(Ui.WRAP, Ui.s(38)));
         String ss = prefs.screensaver();
         final String nss = "night".equals(ss) ? "always" : ("always".equals(ss) ? "off" : "night");
-        TextView mode = Ui.text(c, "always".equals(ss) ? "Uvek" : ("off".equals(ss) ? "Isključen" : "Noću"), 14, p.accent, Ui.BOLD);
+        TextView mode = Ui.text(c, c.getString("always".equals(ss) ? R.string.ss_always : ("off".equals(ss) ? R.string.ss_off : R.string.ss_night)), 14, p.accent, Ui.BOLD);
         mode.setGravity(Gravity.CENTER);
         mode.setPadding(Ui.s(16), 0, Ui.s(16), 0);
         mode.setBackground(Ui.pill(Ui.alpha(p.accent, 0x1A), Ui.alpha(p.accent, 0x45), Ui.alpha(p.accent, 0x60), 14));
@@ -317,24 +333,26 @@ public class SettingsScreen extends LinearLayout {
         box.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout r = Ui.row(c);
         LinearLayout t = Ui.col(c);
-        t.addView(Ui.text(c, "Budilnik", 17, p.text, Ui.MEDIUM));
+        t.addView(Ui.text(c, c.getString(R.string.alarm), 17, p.text, Ui.MEDIUM));
         final TextView sub = Ui.text(c, "", 13, p.textDim, Ui.REGULAR);
         t.addView(sub, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(Ui.SP_XS), 0, 0));
         r.addView(t, Ui.lpw(0, Ui.WRAP, 1f));
         final TextView time = Ui.text(c, AlarmClock.label(c), 20, p.text, Ui.MEDIUM);
-        final TextView sound = chip(c, ""), station = chip(c, ""), days = chip(c, ""), test = chip(c, "▶ Probaj");
+        final TextView sound = chip(c, ""), station = chip(c, ""), days = chip(c, ""), test = chip(c, c.getString(R.string.alarm_test));
         final Runnable refresh = new Runnable() {
             @Override
             public void run() {
                 int src = AlarmClock.source(c);
                 java.util.List<TabAudio.Station> st = ta.stations();
                 boolean tone = AlarmClock.isTone(src), radio = src >= 0 && src < st.size();
-                sound.setText("Zvuk: " + (tone ? io.github.bentohub.audio.AlarmTone.NAMES[AlarmClock.toneIdx(src)] : (radio ? "Radio" : "Kiša")));
-                station.setText(radio ? "Stanica: " + st.get(src).name : "");
+                sound.setText(c.getString(R.string.alarm_sound_label, tone ? io.github.bentohub.audio.AlarmTone.name(AlarmClock.toneIdx(src))
+                        : c.getString(radio ? R.string.radio : R.string.amb_rain)));
+                station.setText(radio ? c.getString(R.string.alarm_station_label, st.get(src).name) : "");
                 station.setVisibility(radio ? VISIBLE : GONE);
-                days.setText(AlarmClock.weekdays(c) ? "Pon–pet" : "Svaki dan");
+                days.setText(AlarmClock.weekdays(c) ? R.string.alarm_weekdays : R.string.alarm_every_day);
                 test.setVisibility(tone ? VISIBLE : GONE); // proba samo za ugrađene tonove
-                sub.setText(AlarmClock.on(c) ? "Zvoni u " + AlarmClock.label(c) + (radio ? " · bez interneta: ton" : "") : "Isključen");
+                sub.setText(AlarmClock.on(c) ? c.getString(radio ? R.string.alarm_rings_at_radio : R.string.alarm_rings_at, AlarmClock.label(c))
+                        : c.getString(R.string.off));
                 time.setText(AlarmClock.label(c));
                 AlarmClock.schedule(c);
             }
@@ -407,7 +425,7 @@ public class SettingsScreen extends LinearLayout {
             public void onClick(View v) {
                 int src = AlarmClock.source(c);
                 if (AlarmClock.isTone(src) && !ta.previewTone(AlarmClock.toneIdx(src)))
-                    android.widget.Toast.makeText(c, "Jačina zvuka je na nuli — pojačaj klizačem dole desno", android.widget.Toast.LENGTH_LONG).show();
+                    android.widget.Toast.makeText(c, R.string.volume_zero_hint, android.widget.Toast.LENGTH_LONG).show();
             }
         });
         LinearLayout r2 = Ui.row(c);
@@ -425,7 +443,8 @@ public class SettingsScreen extends LinearLayout {
     }
 
     private void addToggle(Context c, LinearLayout parent, Prefs prefs, final Listener l, final String key,
-                           String title, String sub) {
+                           int titleRes, int subRes) {
+        String title = c.getString(titleRes), sub = c.getString(subRes);
         parent.addView(Ui.divider(c, p.cardStroke), Ui.lp(Ui.MATCH, Ui.stroke()));
         LinearLayout r = Ui.row(c);
         LinearLayout t = Ui.col(c);
@@ -450,7 +469,8 @@ public class SettingsScreen extends LinearLayout {
 
     /** Ručica prekidača: bela u svetlim temama (kao iOS), inače boja teksta. */
     private int knob() {
-        return p.liquid && !p.darkUi ? 0xFFFFFFFF : p.text;
+        if (p.liquid && p.darkUi) return p.onAccent; // bijela traka u Liquid Dark traži tamnu ručicu
+        return p.liquid ? 0xFFFFFFFF : p.text;
     }
 
     /** Naslov kategorije (mala slova u verzalu, prigušeno). */
@@ -472,21 +492,24 @@ public class SettingsScreen extends LinearLayout {
 
     public void refresh(BatteryMonitor b, ConnectivityMonitor m) {
         PcBridge.Status ps = PcBridge.status();
+        Context c = getContext();
         vPc.setText(ps.online() ? "Online · " + ps.pcName + (ps.memMb > 0 ? " · " + Math.round(ps.memMb) + " MB" : "")
-                : (ps.state == PcBridge.SEARCHING ? "traži…" : "Offline" + (ps.host != null ? " · " + ps.host : "")));
+                : (ps.state == PcBridge.SEARCHING ? c.getString(R.string.searching) : "Offline" + (ps.host != null ? " · " + ps.host : "")));
         vPc.setTextColor(ps.online() ? p.accent : p.text);
         Runtime rt = Runtime.getRuntime();
         long used = (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024);
         vHeap.setText(used + " MB / " + rt.maxMemory() / (1024 * 1024) + " MB");
         if (b != null && !Float.isNaN(b.tempC)) {
-            vBattery.setText(b.level + "% · " + (Math.round(b.tempC * 10) / 10f) + " °C" + (b.charging ? " · puni se" : ""));
+            vBattery.setText(b.level + "% · " + (Math.round(b.tempC * 10) / 10f) + " °C" + (b.charging ? " · " + c.getString(R.string.charging) : ""));
             vBattery.setTextColor(b.hot() ? p.warn : p.text);
         }
-        if (m != null) vWifi.setText(m.wifi ? (m.ssid != null ? m.ssid : "povezan") + " · " + (m.wifiLevel + 1) + "/4" : "nije povezan");
-        vLux.setText(night.hasLightSensor() ? (night.lux() >= 0 ? Math.round(night.lux()) + " lx" : "čeka senzor") + " · " + NightController.label(night.mode())
-                : "nema senzora");
+        if (m != null) vWifi.setText(m.wifi ? (m.ssid != null ? m.ssid : c.getString(R.string.connected)) + " · " + (m.wifiLevel + 1) + "/4"
+                : c.getString(R.string.not_connected));
+        vLux.setText(night.hasLightSensor() ? (night.lux() >= 0 ? Math.round(night.lux()) + " lx" : c.getString(R.string.waiting_sensor))
+                + " · " + NightController.label(night.mode()) : c.getString(R.string.no_sensor));
         Forecast f = WeatherStore.current();
-        vWeather.setText(f == null ? "—" : f.src + " · pre " + Math.max(0, f.ageMin()) + " min");
+        vWeather.setText(f == null ? "—" : ("direktno".equals(f.src) ? c.getString(R.string.direct) : f.src) + " · "
+                + c.getString(R.string.age_min, Math.max(0, f.ageMin())));
         nightMode.setText(NightController.label(night.mode()));
     }
 }

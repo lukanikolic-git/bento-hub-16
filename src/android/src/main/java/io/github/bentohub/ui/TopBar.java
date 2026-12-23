@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import io.github.bentohub.R;
 import io.github.bentohub.util.Compat;
 import io.github.bentohub.sync.PcBridge;
 import io.github.bentohub.sys.BatteryMonitor;
@@ -25,22 +26,22 @@ public class TopBar extends LinearLayout {
         void onSettings();
     }
 
-    /** Nazivi kao na iPadOS-u (veliko samo prvo slovo) + ikonica i boja po tabu, kao Apple aplikacije. */
-    private static final String[] TABS_LQ = {"Hub", "Zadaci", "Beleške", "Audio", "Fokus"};
+    /** Tab names (sentence case, as on iPadOS) from string resources + an icon per tab. */
+    private static final int[] TAB_NAMES = {R.string.tab_hub, R.string.tab_tasks, R.string.tab_notes, R.string.tab_audio,
+            R.string.tab_focus};
     private static final int[] TAB_ICONS = {IconView.HUB, IconView.CHECK, IconView.NOTE, IconView.MUSIC, IconView.FOCUS};
-    // plava (Hub), narandžasta (Podsetnici), žuta (Beleške), roze (Muzika), indigo (Fokus)
-    private static final int[] TAB_LIGHT = {0xFF007AFF, 0xFFE07800, 0xFFB78A00, 0xFFE8264D, 0xFF5856D6};
-    private static final int[] TAB_DARK = {0xFF0A84FF, 0xFFFF9F0A, 0xFFFFD60A, 0xFFFF375F, 0xFF7D7AFF};
-    private final IconView[] tabIcons = new IconView[TABS_LQ.length];
+    private final String[] tabsLq = new String[TAB_NAMES.length];
+    private final IconView[] tabIcons = new IconView[TAB_NAMES.length];
 
     private final Palette p;
-    private final TextView[] tabs = new TextView[TABS_LQ.length];
+    private final TextView[] tabs = new TextView[TAB_NAMES.length];
     private final Badge wifi, bt, temp, pc;
     private final IconView gear;
 
     public TopBar(Context c, Palette pal, final Listener l) {
         super(c);
         p = pal;
+        for (int i = 0; i < tabsLq.length; i++) tabsLq[i] = c.getString(TAB_NAMES[i]);
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
         if (!p.bento) {
@@ -66,7 +67,7 @@ public class TopBar extends LinearLayout {
         group = new TabGroup(c);
         if (!p.bento) group.setBackground(Ui.round(p.chip, 0, 22)); // Bento: bez pilule
         group.setPadding(Ui.s(4), Ui.s(4), Ui.s(4), Ui.s(4));
-        for (int i = 0; i < TABS_LQ.length; i++) {
+        for (int i = 0; i < tabsLq.length; i++) {
             final int idx = i;
             OnClickListener click = new OnClickListener() {
                 @Override
@@ -83,7 +84,7 @@ public class TopBar extends LinearLayout {
             IconView ic = new IconView(c, TAB_ICONS[i], tabColor(i));
             tv.addView(ic, Ui.lp(Ui.s(18), Ui.s(18)));
             // Tokyo Night: radni prostori kao u i3bar/waybar („1:hub")
-            TextView t = Ui.text(c, p.tiling ? (i + 1) + ":" + TABS_LQ[i].toLowerCase(java.util.Locale.ROOT) : TABS_LQ[i],
+            TextView t = Ui.text(c, p.tiling ? (i + 1) + ":" + tabsLq[i].toLowerCase(java.util.Locale.ROOT) : tabsLq[i],
                     14, p.lq.inkInactive, Ui.MEDIUM);
             tv.addView(t, Ui.lpm(Ui.WRAP, Ui.WRAP, p.tiling ? 0 : Ui.s(8), 0, 0, 0));
             if (p.tiling) ic.setVisibility(GONE); // i3bar: samo „1:hub", bez ikonica (oslobađa mesto za zupčanik)
@@ -97,7 +98,7 @@ public class TopBar extends LinearLayout {
 
         Ui.flex(this);
 
-        wifi = new Badge(c, IconView.WIFI, "Wi-Fi");
+        wifi = new Badge(c, IconView.WIFI, c.getString(R.string.wifi));
         wifi.label.setVisibility(GONE); // v0.9: Wi-Fi samo ikonica (nivo signala je u ikonici) // uspravno samo ikonica, da stane zupčanik
         bt = new Badge(c, IconView.BT, "BT");
         temp = new Badge(c, IconView.BATTERY, "--%");
@@ -161,7 +162,7 @@ public class TopBar extends LinearLayout {
                 tabIcons[i].setColor(a ? col : Ui.alpha(col, 0xB8));
             }
             if (Ui.portrait && p.tiling) // uspravno: neaktivni radni prostor = samo broj (kao i3bar)
-                tabs[i].setText(a ? (i + 1) + ":" + TABS_LQ[i].toLowerCase(java.util.Locale.ROOT) : String.valueOf(i + 1));
+                tabs[i].setText(a ? (i + 1) + ":" + tabsLq[i].toLowerCase(java.util.Locale.ROOT) : String.valueOf(i + 1));
             else if (Ui.portrait) tabs[i].setVisibility(a ? VISIBLE : GONE);
         }
         group.moveTo(screen >= 0 && screen < tabs.length ? screen : -1, screen >= 0 && screen < tabs.length ? tabColor(screen) : 0);
@@ -192,7 +193,7 @@ public class TopBar extends LinearLayout {
 
     public void setConnectivity(ConnectivityMonitor m) {
         wifi.icon.setLevel(m.wifi ? Math.max(1, m.wifiLevel) : -1);
-        wifi.set("Wi-Fi", m.wifi ? p.text : p.textFaint, false);
+        wifi.set(wifi.shownText, m.wifi ? p.text : p.textFaint, false);
     }
 
     /** Samo kad uređaj ima Bluetooth: "BT: SPOJEN" / "BT" / "BT off" (badge null = bez promene). */
@@ -208,9 +209,9 @@ public class TopBar extends LinearLayout {
         if (group.anim != null) group.anim.cancel();
     }
 
+    /** One accent for every tab in every theme (the per-tab colour palette was removed). */
     private int tabColor(int i) {
-        if (p.lq.mode == Palette.MODE_AMBER || p.bento) return p.accent;
-        return (p.lq.mode == Palette.MODE_DARK ? TAB_DARK : TAB_LIGHT)[i];
+        return p.accent;
     }
 
     /** Linearno mešanje dve ARGB boje (bez alokacija). */
@@ -257,7 +258,7 @@ public class TopBar extends LinearLayout {
             target = idx;
             if (idx >= 0 && !p.bento) {
                 // svetlo: bela kap sa daškom boje taba; tamno: obojeno staklo (boja taba ~25 %)
-                pill.setColor(p.lq.mode == Palette.MODE_DARK ? (color & 0x00FFFFFF) | 0x47000000
+                pill.setColor(p.lq.mode == Palette.MODE_DARK ? (color & 0x00FFFFFF) | 0x5C000000
                         : (p.lq.mode == Palette.MODE_AMBER ? p.lq.pill : mix(0xFFFFFFFF, color | 0xFF000000, 0.10f)));
             }
             if (idx < 0 || getWidth() == 0) {

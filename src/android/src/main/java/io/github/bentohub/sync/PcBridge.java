@@ -19,6 +19,8 @@ import java.io.InputStream;
 import java.net.URLEncoder;
 import java.util.UUID;
 
+import io.github.bentohub.R;
+import io.github.bentohub.util.Lang;
 import io.github.bentohub.weather.WeatherStore;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -69,6 +71,8 @@ public final class PcBridge {
         public final boolean mailConfigured, mailOk;
         public final int unread;
         public final String mailTop, mailStatus;
+        /** Stable mail status code from BentoBridge ("not_configured", "connecting", "ok", "auth_failed", "error"). */
+        public final String mailCode, mailErrorType;
         public final boolean vaultOk, noteExists;
         public final String noteFile, preview, taskTop, nextTime, nextText;
         public final int tasksOpen, tasksTotal, quickCount;
@@ -102,6 +106,8 @@ public final class PcBridge {
             String top = mailOk ? m.optString("top", null) : null;
             mailTop = top == null || "null".equals(top) ? null : top;
             mailStatus = m != null ? m.optString("status", "") : "";
+            mailCode = m != null ? m.optString("code", "") : "";
+            mailErrorType = m != null ? m.optString("error_type", "") : "";
 
             JSONObject v = j.optJSONObject("vault");
             vaultOk = v != null && v.optBoolean("ok", false);
@@ -113,8 +119,9 @@ public final class PcBridge {
             tasksTotal = vaultOk ? v.optInt("tasks_total", 0) : 0;
             tasksOpen = vaultOk ? tasksTotal - v.optInt("tasks_done", 0) : 0;
             JSONObject nx = vaultOk ? v.optJSONObject("next") : null;
-            nextTime = nx != null ? nx.optString("time", null) : null;
-            nextText = nx != null ? nx.optString("text", "") : null;
+            nextTime = nx != null ? nextLabel(nx) : null;
+            String nt = nx != null ? nx.optString("text", "") : null;
+            nextText = nt != null && nt.length() == 0 && nx.has("date") ? Lang.s(R.string.event_untitled) : nt;
             quickCount = vaultOk ? v.optInt("quick_count", 0) : 0;
 
             JSONArray dl = j.optJSONArray("deadlines");
@@ -134,10 +141,38 @@ public final class PcBridge {
         }
     }
 
+    /**
+     * "Next" time label in the app language. Calendar events carry "date" (YYYY-MM-DD), "clock" (HH:MM) and
+     * "all_day"; vault items and older bridges only send a ready "time" label.
+     */
+    static String nextLabel(JSONObject nx) {
+        String time = nx.optString("time", null);
+        String date = nx.optString("date", "");
+        if (date.length() < 10) return time;
+        try {
+            java.util.Calendar now = io.github.bentohub.ui.TimeFmt.now(), d = (java.util.Calendar) now.clone();
+            d.set(Integer.parseInt(date.substring(0, 4)), Integer.parseInt(date.substring(5, 7)) - 1,
+                    Integer.parseInt(date.substring(8, 10)), 12, 0, 0);
+            now.set(java.util.Calendar.HOUR_OF_DAY, 12);
+            now.set(java.util.Calendar.MINUTE, 0);
+            now.set(java.util.Calendar.SECOND, 0);
+            int days = Math.round((d.getTimeInMillis() - now.getTimeInMillis()) / 86400000f);
+            String day = days <= 0 ? "" : (days == 1 ? Lang.s(R.string.due_tomorrow)
+                    : Lang.a(R.array.days_short)[d.get(java.util.Calendar.DAY_OF_WEEK) - 1]);
+            if (nx.optBoolean("all_day", false)) return day.length() > 0 ? day : Lang.s(R.string.due_today);
+            String clock = nx.optString("clock", "");
+            return day.length() > 0 ? day + " " + clock : clock;
+        } catch (RuntimeException e) {
+            return time;
+        }
+    }
+
     /** Današnja dnevna beleška (za BELEŠKE tab). */
     public static final class Note {
         public final boolean ok, exists;
         public final String file, text, error;
+        /** Stable error code from BentoBridge (e.g. "vault_not_found"); empty for older bridges. */
+        public final String errorCode;
         public final String[] quick;
         public final int pending;
 
@@ -146,7 +181,8 @@ public final class PcBridge {
             exists = ok && j.optBoolean("exists", false);
             file = ok ? j.optString("file", "") : "";
             text = ok ? j.optString("text", "") : "";
-            error = j != null ? j.optString("error", null) : "PC nije povezan";
+            error = j != null ? j.optString("error", null) : Lang.s(R.string.pc_not_connected);
+            errorCode = j != null ? j.optString("code", "") : "";
             JSONArray q = ok ? j.optJSONArray("quick_today") : null;
             quick = new String[q != null ? q.length() : 0];
             for (int i = 0; i < quick.length; i++) quick[i] = q.optString(i);
@@ -234,6 +270,7 @@ public final class PcBridge {
     }
 
     private PcBridge(Context c) {
+        Lang.ensure(c); // status texts may be built before the activity (BridgeConfigReceiver)
         app = c;
         sp = c.getSharedPreferences("bento", Context.MODE_PRIVATE);
         host = sp.getString(P_HOST, null);
@@ -486,10 +523,23 @@ public final class PcBridge {
 
     public static String label() {
         switch (last.state) {
-            case ONLINE: return "PC: Online";
-            case SEARCHING: return "PC: traži…";
-            default: return "PC: Offline";
+            case ONLINE: return Lang.s(R.string.pc_badge_online);
+            case SEARCHING: return Lang.s(R.string.pc_badge_searching);
+            default: return Lang.s(R.string.pc_badge_offline);
         }
+    }
+
+    /**
+     * Mail status as a sentence in the app language. BentoBridge sends a stable code ("code"); older bridges
+     * only send the human-readable "status" text, which is shown as is.
+     */
+    public static String mailStatusText(String code, String legacy, String errorType) {
+        if ("not_configured".equals(code)) return Lang.s(R.string.mail_not_configured);
+        if ("connecting".equals(code)) return Lang.s(R.string.connecting);
+        if ("auth_failed".equals(code)) return Lang.s(R.string.mail_auth_failed);
+        if ("error".equals(code)) return Lang.f(R.string.mail_error, errorType != null && errorType.length() > 0 ? errorType : "?");
+        if ("ok".equals(code)) return "OK";
+        return legacy != null ? legacy : "";
     }
 
     public void setListener(Listener l) {

@@ -2,8 +2,8 @@
 <!-- Jedan univerzalni APK: Android 4.1 (API 16) i noviji, svi ekrani; Bluetooth se otkriva u toku rada. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.bentohub"
-    android:versionCode="26"
-    android:versionName="0.9.3">
+    android:versionCode="27"
+    android:versionName="0.9.4">
 
     <!-- target 24: najniži koji Android 15/16 dozvoljavaju za instalaciju (Android 14 traži 23). -->
     <uses-sdk android:minSdkVersion="16" android:targetSdkVersion="24" />

@@ -126,7 +126,7 @@ class Vault:
     def today(self):
         """Dnevna beleška + zadaci + sledeća stavka sa vremenom."""
         if not self.ok():
-            return {"ok": False, "error": "vault nije pronađen"}
+            return {"ok": False, "code": "vault_not_found", "error": "vault not found"}
         p = self.daily_path()
         raw = self._read(p)
         text = self._strip_frontmatter(raw) if raw is not None else ""
@@ -223,7 +223,7 @@ class Vault:
 
     def tasks(self, limit=60):
         if not self.ok():
-            return {"ok": False, "error": "vault nije pronađen", "tasks": []}
+            return {"ok": False, "code": "vault_not_found", "error": "vault not found", "tasks": []}
         items = []
         for p in self._task_files():
             rel = os.path.relpath(p, self.root).replace("\\", "/")
@@ -264,14 +264,14 @@ class Vault:
         """Menja tačno jedan red '- [ ]' <-> '- [x]'; ništa drugo u fajlu se ne dira."""
         uuid, tid, rel, done = op.get("uuid", ""), op.get("id", ""), op.get("file", ""), bool(op.get("done", True))
         if not uuid or uuid in self._applied():
-            return True, "već primenjeno"
+            return True, "already applied"
         p = os.path.realpath(os.path.join(self.root, rel))
         if not p.startswith(os.path.realpath(self.root) + os.sep) or not p.lower().endswith(".md"):
-            return False, "neispravna putanja"
+            return False, "invalid path"
         with self.lock:
             raw = self._read(p, limit=2_000_000)
             if raw is None:
-                return False, "fajl ne postoji"
+                return False, "file does not exist"
             lines = raw.splitlines(True)
             hit = None
             for i, line in enumerate(lines):
@@ -286,7 +286,7 @@ class Vault:
                         hit = i
                         break
             if hit is None:
-                return False, "zadatak nije pronađen (izmenjen na PC-u)"
+                return False, "task not found (changed on the PC)"
             line = lines[hit]
             new = re.sub(r"\[( |x|X)\]", "[x]" if done else "[ ]", line, count=1)
             lines[hit] = new
@@ -299,9 +299,9 @@ class Vault:
         """'- [f] 25m — zadatak (HH:MM)' ispod '## Fokus' u današnjoj belešci, inače u inbox/."""
         uuid = op.get("uuid", "")
         if not uuid or uuid in self._applied():
-            return True, "već primenjeno"
+            return True, "already applied"
         if not self.ok():
-            return False, "vault nije pronađen"
+            return False, "vault not found"
         task = " ".join(str(op.get("task") or "Fokus").split())[:120]
         line = "- [f] %dm — %s (%s)\n" % (int(op.get("minutes", 25)), task, op.get("at") or dt.datetime.now().strftime("%H:%M"))
         with self.lock:
@@ -320,7 +320,7 @@ class Vault:
                         self._write_atomic(p, "".join(lines))
                         self._mark_applied(uuid)
                         log.info("fokus upisan u dnevnu belešku")
-                        return True, "dnevna beleška"
+                        return True, "daily note"
             ip = self.inbox_path()
             os.makedirs(os.path.dirname(ip), exist_ok=True)
             new = not os.path.exists(ip)
@@ -439,14 +439,14 @@ class Plan:
         """Pravi današnju dnevnu belešku iz šablona; postojeću nikad ne menja."""
         uuid = op.get("uuid", "")
         if uuid and uuid in self.v._applied():
-            return True, "već primenjeno"
+            return True, "already applied"
         if not self.v.ok():
-            return False, "vault nije pronađen"
+            return False, "vault not found"
         p = self.v.daily_path()
         if os.path.exists(p):
             if uuid:
                 self.v._mark_applied(uuid)
-            return True, "već postoji"
+            return True, "already exists"
         text, src = self._template()
         today = dt.date.today()
         now = dt.datetime.now()
@@ -464,11 +464,11 @@ class Plan:
                 with open(p, "x", encoding="utf-8", newline="") as f:
                     f.write(text)
             except FileExistsError:
-                return True, "već postoji"
+                return True, "already exists"
             if uuid:
                 self.v._mark_applied(uuid)
         log.info("dnevna beleška napravljena (%s)", src)
-        return True, "napravljena"
+        return True, "created"
 
     def _template(self):
         root = self.v.root

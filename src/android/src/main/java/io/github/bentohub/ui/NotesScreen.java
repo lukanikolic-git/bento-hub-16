@@ -14,6 +14,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import io.github.bentohub.R;
 import io.github.bentohub.sync.PcBridge;
 import io.github.bentohub.views.IconView;
 
@@ -40,11 +41,11 @@ public class NotesScreen extends LinearLayout {
         Ui.padCard(left);
         LinearLayout h = Ui.row(c);
         h.addView(new IconView(c, IconView.NOTE, p.accent), Ui.lpm(Ui.s(24), Ui.s(24), 0, 0, Ui.s(12), 0));
-        h.addView(Ui.text(c, "Dnevna beleška", 20, p.text, Ui.MEDIUM));
+        h.addView(Ui.text(c, c.getString(R.string.daily_note), 20, p.text, Ui.MEDIUM));
         Ui.flex(h);
         file = Ui.text(c, "", 13, p.textFaint, Ui.MEDIUM);
         h.addView(file, Ui.lpm(Ui.WRAP, Ui.WRAP, Ui.s(Ui.SP_M), 0, Ui.s(Ui.SP_S), 0)); // ne lepi se uz naslov
-        create = Ui.text(c, "+ Napravi današnju", 14, p.onAccent, Ui.BOLD);
+        create = Ui.text(c, c.getString(R.string.create_today), 14, p.onAccent, Ui.BOLD);
         create.setGravity(Gravity.CENTER);
         create.setPadding(Ui.s(16), 0, Ui.s(16), 0);
         if (p.bento) { // mirna radnja kao tekst
@@ -57,7 +58,7 @@ public class NotesScreen extends LinearLayout {
             public void onClick(View v) {
                 // Outbox (UUID): radi i kad je PC trenutno nedostupan; bridge postojeću belešku nikad ne menja
                 PcBridge.get(getContext()).enqueue("/api/daily/create", new org.json.JSONObject(), true);
-                create.setText("Pravim…");
+                create.setText(R.string.creating);
                 create.setEnabled(false);
             }
         });
@@ -77,9 +78,9 @@ public class NotesScreen extends LinearLayout {
         right.setBackground(Ui.cardDense(p));
         Ui.padCard(right);
         LinearLayout qh = Ui.row(c);
-        qh.addView(Ui.text(c, "Brza beleška", 20, p.text, Ui.MEDIUM));
+        qh.addView(Ui.text(c, c.getString(R.string.quick_note), 20, p.text, Ui.MEDIUM));
         Ui.flex(qh);
-        TextView save = Ui.text(c, "Sačuvaj", 15, p.onAccent, Ui.BOLD);
+        TextView save = Ui.text(c, c.getString(R.string.save), 15, p.onAccent, Ui.BOLD);
         save.setGravity(Gravity.CENTER);
         save.setPadding(Ui.s(16), 0, Ui.s(16), 0);
         save.setBackground(Ui.pill(p.accent2, Ui.alpha(p.accent2, 0xB0), 0, 14));
@@ -97,7 +98,7 @@ public class NotesScreen extends LinearLayout {
         input.setTypeface(Ui.REGULAR);
         input.setTextColor(p.text);
         input.setHintTextColor(p.textFaint);
-        input.setHint("Ideja, zadatak (- [ ] 14:00 …) ili podsetnik");
+        input.setHint(R.string.quick_note_hint);
         input.setGravity(Gravity.TOP | Gravity.LEFT);
         input.setMinLines(3);
         input.setMaxLines(4);
@@ -123,7 +124,7 @@ public class NotesScreen extends LinearLayout {
         right.addView(input, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(16), 0, 0));
         status = Ui.text(c, "", 13, p.textFaint, Ui.MEDIUM);
         right.addView(status, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(12), 0, 0));
-        right.addView(Ui.text(c, "DANAS SA TABLETA", 11, p.textFaint, Ui.BOLD),
+        right.addView(Ui.text(c, c.getString(R.string.today_from_tablet_caps), 11, p.textFaint, Ui.BOLD),
                 Ui.lpm(Ui.WRAP, Ui.WRAP, 0, Ui.s(24), 0, Ui.s(8)));
         quickList = Ui.para(c, "", 15, p.textDim, 8);
         right.addView(quickList, Ui.lp(Ui.MATCH, Ui.WRAP));
@@ -131,7 +132,7 @@ public class NotesScreen extends LinearLayout {
         rlp.leftMargin = Ui.gutter();
         addView(right, rlp);
 
-        body.setText("Učitavam…");
+        body.setText(R.string.loading);
     }
 
     private void save() {
@@ -140,7 +141,7 @@ public class NotesScreen extends LinearLayout {
         bridge.addQuickNote(t);
         input.setText("");
         hideKeyboard();
-        status.setText(PcBridge.status().online() ? "Šaljem u Obsidian inbox…" : "PC nije dostupan · sačuvano na tabletu");
+        status.setText(PcBridge.status().online() ? R.string.sending_to_inbox : R.string.pc_away_saved_on_tablet);
         status.setTextColor(p.textDim);
     }
 
@@ -153,17 +154,18 @@ public class NotesScreen extends LinearLayout {
     public void setNote(PcBridge.Note n) {
         if (n.ok) {
             file.setText(n.file);
-            body.setText(n.exists ? render(n.text) : "Za danas još nema dnevne beleške (" + n.file + ").\n\n"
-                    + "Brze beleške sa desne strane idu u inbox/ i pojavljuju se ovde u zadacima.");
+            body.setText(n.exists ? render(n.text) : getContext().getString(R.string.no_daily_note_file, n.file));
             body.setTextColor(n.exists ? p.text : p.textDim);
             create.setVisibility(n.exists ? GONE : VISIBLE);
-            create.setText("+ Napravi današnju");
+            create.setText(R.string.create_today);
             create.setEnabled(true);
         } else {
             file.setText("");
             create.setVisibility(GONE);
-            body.setText(PcBridge.status().online() ? "Vault nije pronađen na PC-u (" + n.error + ")."
-                    : "PC nije povezan. Dnevna beleška stiže sa računara.");
+            Context c = getContext();
+            body.setText(!PcBridge.status().online() ? c.getString(R.string.notes_pc_offline)
+                    : ("vault_not_found".equals(n.errorCode) || n.error == null ? c.getString(R.string.notes_vault_missing)
+                    : c.getString(R.string.notes_vault_missing_detail, n.error)));
             body.setTextColor(p.textDim);
         }
         StringBuilder q = new StringBuilder();
@@ -171,12 +173,12 @@ public class NotesScreen extends LinearLayout {
             if (q.length() > 0) q.append('\n');
             q.append("· ").append(n.quick[i]);
         }
-        quickList.setText(q.length() > 0 ? q.toString() : "Još ništa danas.");
+        quickList.setText(q.length() > 0 ? q.toString() : getContext().getString(R.string.nothing_yet_today));
         if (n.pending > 0) {
-            status.setText(n.pending + " čeka slanje na PC");
+            status.setText(getResources().getQuantityString(R.plurals.pending_to_pc, n.pending, n.pending));
             status.setTextColor(p.warn);
         } else if (n.ok) {
-            status.setText("Povezano sa Obsidian-om"); // stanje, ne radnja (ranije „Sačuvano" pre ičeg sačuvanog)
+            status.setText(R.string.connected_to_obsidian); // stanje, ne radnja (ranije „Sačuvano" pre ičeg sačuvanog)
             status.setTextColor(p.textDim);
         }
     }

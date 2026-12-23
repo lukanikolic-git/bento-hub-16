@@ -8,9 +8,11 @@ import android.widget.TextView;
 
 import java.util.Calendar;
 
+import io.github.bentohub.R;
 import io.github.bentohub.data.DailyNote;
 import io.github.bentohub.data.FocusTimer;
 import io.github.bentohub.sync.PcBridge;
+import io.github.bentohub.util.Lang;
 import io.github.bentohub.views.IconView;
 import io.github.bentohub.views.TightText;
 import io.github.bentohub.views.WeatherChartView;
@@ -72,7 +74,7 @@ public class HubScreen extends LinearLayout {
             next.setPadding(Ui.s(16), 0, Ui.s(16), 0);
         } else next.setPadding(Ui.s(4), 0, 0, 0);
         next.addView(new IconView(c, IconView.CAL, p.accent), Ui.lpm(Ui.s(20), Ui.s(20), 0, 0, Ui.s(8), 0));
-        next.addView(Ui.text(c, "Sledeće:", 15, p.text, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(8), 0));
+        next.addView(Ui.text(c, c.getString(R.string.next_colon), 15, p.text, Ui.BOLD), Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, Ui.s(8), 0));
         nextText = Ui.text(c, "", 15, p.textDim, Ui.REGULAR);
         next.addView(nextText, Ui.lpw(0, Ui.WRAP, 1f));
         next.setOnClickListener(open(actions));
@@ -119,7 +121,7 @@ public class HubScreen extends LinearLayout {
         LinearLayout note = card(c);
         LinearLayout nh = Ui.row(c);
         nh.addView(new IconView(c, IconView.NOTE, p.accent), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(8), 0));
-        nh.addView(Ui.text(c, "Dnevna beleška", 20, p.text, Ui.MEDIUM));
+        nh.addView(Ui.text(c, c.getString(R.string.daily_note), 20, p.text, Ui.MEDIUM));
         Ui.flex(nh);
         noteFile = Ui.text(c, "", 13, p.textFaint, Ui.MEDIUM);
         nh.addView(noteFile);
@@ -130,7 +132,8 @@ public class HubScreen extends LinearLayout {
         note.addView(noteBody, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, Ui.s(8), 0, 0));
         Ui.flexV(note);
         LinearLayout nb = Ui.row(c);
-        TextView quick = p.bento ? link(c, "+  Brza beleška") : button(c, "+  Brza beleška", true);
+        String qn = c.getString(R.string.quick_note_add);
+        TextView quick = p.bento ? link(c, qn) : button(c, qn, true);
         quick.setOnClickListener(open(actions));
         nb.addView(quick, Ui.lp(Ui.WRAP, Ui.s(44)));
         Ui.flex(nb);
@@ -144,7 +147,7 @@ public class HubScreen extends LinearLayout {
         LinearLayout mail = card(c);
         LinearLayout mh = Ui.row(c);
         mh.addView(new IconView(c, IconView.MAIL, p.accent), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(8), 0));
-        mh.addView(Ui.text(c, "Danas", 20, p.text, Ui.MEDIUM)); // mejl, zadaci i FOKUS = „Danas"
+        mh.addView(Ui.text(c, c.getString(R.string.today), 20, p.text, Ui.MEDIUM)); // mejl, zadaci i FOKUS = „Danas"
         mail.addView(mh, Ui.lp(Ui.MATCH, Ui.WRAP));
         int gmailFrom = mail.getChildCount();
         TextView[] mr = infoRow(c, mail, IconView.MAIL, "Gmail", Ui.s(12));
@@ -152,7 +155,7 @@ public class HubScreen extends LinearLayout {
         for (int i = 0; i < gmailViews.length; i++) gmailViews[i] = mail.getChildAt(gmailFrom + i);
         mailVal = mr[0];
         mailSub = mr[1];
-        TextView[] tr = infoRow(c, mail, IconView.CHECK, "Zadaci danas", Ui.s(8));
+        TextView[] tr = infoRow(c, mail, IconView.CHECK, c.getString(R.string.tasks_today), Ui.s(8));
         taskVal = tr[0];
         taskSub = tr[1];
         Ui.flexV(mail);
@@ -165,7 +168,7 @@ public class HubScreen extends LinearLayout {
             focus.setPadding(Ui.s(16), 0, Ui.s(16), 0);
         }
         focus.addView(new IconView(c, IconView.FOCUS, p.accent), Ui.lpm(Ui.s(22), Ui.s(22), 0, 0, Ui.s(8), 0));
-        focusLabel = Ui.text(c, "FOKUS", 15, p.text, Ui.BOLD);
+        focusLabel = Ui.text(c, c.getString(R.string.focus_caps), 15, p.text, Ui.BOLD);
         focus.addView(focusLabel);
         Ui.flex(focus);
         focusValue = Ui.text(c, "", 20, p.accent, Ui.BOLD);
@@ -282,9 +285,9 @@ public class HubScreen extends LinearLayout {
     private static String age(long epochSec) {
         if (epochSec <= 0) return "";
         long min = (System.currentTimeMillis() / 1000 - epochSec) / 60;
-        if (min < 1) return "UPRAVO";
-        if (min < 60) return "PRE " + min + " MIN";
-        return "PRE " + (min / 60) + " H";
+        if (min < 1) return Lang.s(R.string.age_now_caps);
+        if (min < 60) return Lang.f(R.string.age_min_caps, min);
+        return Lang.f(R.string.age_h_caps, min / 60);
     }
 
     /** Podaci sa PC-a (h može biti null). online=false -> prikaz iz keša sa oznakom. */
@@ -293,36 +296,37 @@ public class HubScreen extends LinearLayout {
         // Obsidian
         if (h != null && h.vaultOk) {
             noteFile.setText(h.noteFile);
-            noteState.setText(online ? "Obsidian vault · povezan" : "Obsidian vault · keš");
-            noteBody.setText(h.noteExists ? cleanPreview(h.preview) : "Za danas još nema dnevne beleške.");
-            noteCount.setText(h.quickCount > 0 ? h.quickCount + " brzih danas" : "");
+            noteState.setText(Lang.s(online ? R.string.vault_connected : R.string.vault_cached));
+            noteBody.setText(h.noteExists ? cleanPreview(h.preview) : Lang.s(R.string.no_daily_note_yet));
+            noteCount.setText(h.quickCount > 0 ? Lang.q(R.plurals.quick_today, h.quickCount) : "");
             if (h.nextTime != null) {
                 nextText.setText(h.nextTime + "  " + h.nextText);
                 nextText.setTextColor(p.text);
             } else {
-                nextText.setText(h.tasksOpen > 0 ? "nema zakazanog vremena danas" : "danas je slobodno");
+                nextText.setText(Lang.s(h.tasksOpen > 0 ? R.string.next_none_timed : R.string.next_free_today));
                 nextText.setTextColor(p.textDim);
             }
             taskVal.setText(h.tasksTotal == 0 ? "0" : h.tasksOpen + " / " + h.tasksTotal);
-            taskSub.setText(h.taskTop != null ? h.taskTop : (h.tasksTotal > 0 ? "sve urađeno" : "nema zadataka u belešci"));
+            taskSub.setText(h.taskTop != null ? h.taskTop : Lang.s(h.tasksTotal > 0 ? R.string.all_done : R.string.no_tasks_in_note));
         } else {
-            noteState.setText(online ? "Obsidian vault · nije pronađen" : "Obsidian vault · čeka PC");
-            noteBody.setText("Dnevna beleška stiže sa PC-a (BentoBridge). Brze beleške se čuvaju lokalno dok PC nije dostupan.");
+            noteState.setText(Lang.s(online ? R.string.vault_not_found_state : R.string.vault_waiting_state));
+            noteBody.setText(Lang.s(R.string.daily_note_from_pc));
             noteCount.setText("");
-            nextText.setText(online ? "vault nije pronađen" : "čeka PC");
+            nextText.setText(Lang.s(online ? R.string.vault_not_found : R.string.waiting_pc));
             nextText.setTextColor(p.textDim);
             taskVal.setText("—");
-            taskSub.setText("iz Obsidian beleške");
+            taskSub.setText(Lang.s(R.string.from_obsidian_note));
         }
         // Gmail (nije u kešu)
         if (h != null && h.mailOk && online) {
-            mailVal.setText(h.unread == 0 ? "nema novih" : h.unread + (h.unread == 1 ? " nov" : " novih"));
+            mailVal.setText(h.unread == 0 ? Lang.s(R.string.mail_none_new) : Lang.q(R.plurals.mail_new, h.unread));
             mailVal.setTextColor(h.unread > 0 ? p.accent : p.textDim);
-            mailSub.setText(h.mailTop != null ? h.mailTop : "inbox je čist");
+            mailSub.setText(h.mailTop != null ? h.mailTop : Lang.s(R.string.inbox_clear));
         } else {
             mailVal.setText("—");
             mailVal.setTextColor(p.textDim);
-            mailSub.setText(online ? (h != null && h.mailStatus != null && h.mailStatus.length() > 0 ? h.mailStatus : "povezujem…") : "čeka PC");
+            String ms = h != null ? PcBridge.mailStatusText(h.mailCode, h.mailStatus, h.mailErrorType) : "";
+            mailSub.setText(online ? (ms.length() > 0 ? ms : Lang.s(R.string.connecting)) : Lang.s(R.string.waiting_pc));
         }
         boolean showGmail = !(h != null && online && !h.mailConfigured); // nepovezan Gmail = red se ne prikazuje
         for (View v : gmailViews) v.setVisibility(showGmail ? VISIBLE : GONE);
@@ -337,8 +341,8 @@ public class HubScreen extends LinearLayout {
             temp.setText(WeatherInfo.deg(f.temp));
             String range = Float.isNaN(f.tmax) ? "" : " · " + WeatherInfo.deg(f.tmax) + " / " + WeatherInfo.deg(f.tmin);
             cond.setText(WeatherInfo.describe(f.code) + range);
-            feels.setText("Osećaj " + WeatherInfo.deg(f.feels) + " · " + (f.humidity >= 0 ? f.humidity + "%" : "—") + " · "
-                    + "↓ " + f.sunset); // samo zalazak (bitan uveče); kraće = bez odsecanja
+            feels.setText(Lang.f(R.string.feels_like, WeatherInfo.deg(f.feels)) + " · " + (f.humidity >= 0 ? f.humidity + "%" : "—")
+                    + " · " + "↓ " + f.sunset); // samo zalazak (bitan uveče); kraće = bez odsecanja
             advice.setText(WeatherAdvice.of(f));
             wIcon.setType(WeatherInfo.icon(f.code, f.isDay));
             chart.setData(f);
@@ -346,8 +350,8 @@ public class HubScreen extends LinearLayout {
             temp.setColor(p.textFaint);
             temp.setText("—");
             boolean loc = WeatherStore.hasLocation() || WeatherStore.place() != null;
-            cond.setText(!loc ? "Lokacija nije podešena" : (online ? "Preuzimam…" : "Čeka PC ili internet"));
-            feels.setText(loc ? "Osećaj —" : "Mesto se podešava u BentoBridge-u na PC-u");
+            cond.setText(Lang.s(!loc ? R.string.location_not_set : (online ? R.string.downloading : R.string.waiting_pc_or_internet)));
+            feels.setText(loc ? Lang.f(R.string.feels_like, "—") : Lang.s(R.string.set_place_in_bridge));
             advice.setText("");
             chart.setData(null);
         }
@@ -357,7 +361,7 @@ public class HubScreen extends LinearLayout {
     private static String weatherChip(Forecast f) {
         if (f == null || f.updated <= 0) return "";
         String a = age(f.updated);
-        return "direktno".equals(f.src) ? "DIREKTNO · " + a : a;
+        return "direktno".equals(f.src) ? Lang.s(R.string.direct_caps) + " · " + a : a;
     }
 
     private static String cleanPreview(String t) {
@@ -373,15 +377,15 @@ public class HubScreen extends LinearLayout {
             b.append(s);
             if (b.length() > 240) break;
         }
-        return b.length() == 0 ? "Beleška je prazna." : b.toString();
+        return b.length() == 0 ? Lang.s(R.string.note_empty) : b.toString();
     }
 
     public void updateFocus() {
         if (FocusTimer.isRunning()) {
-            focusLabel.setText("FOKUS · u toku");
+            focusLabel.setText(Lang.s(R.string.focus_running_caps));
             focusValue.setText(TimeFmt.mmss(FocusTimer.remaining()));
         } else {
-            focusLabel.setText("FOKUS · start");
+            focusLabel.setText(Lang.s(R.string.focus_start_caps));
             focusValue.setText(TimeFmt.mmss(FocusTimer.remaining() > 0 ? FocusTimer.remaining() : FocusTimer.duration()));
         }
     }

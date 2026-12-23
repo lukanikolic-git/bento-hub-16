@@ -13,7 +13,7 @@ import time
 log = logging.getLogger("bento")
 PERIOD = 30 * 60  # + gzip i uslovni GET (304 = bez preuzimanja), da kalendar ne troši internet
 WINDOW_DAYS = 7
-DAYS_SR = ["pon", "uto", "sre", "čet", "pet", "sub", "ned"]
+DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 WD = {"MO": 0, "TU": 1, "WE": 2, "TH": 3, "FR": 4, "SA": 5, "SU": 6}
 
 
@@ -96,7 +96,7 @@ class Calendar(threading.Thread):
         self.url = (cfg.get("calendar_ics") or "").strip()
         self.lock = threading.Lock()
         self.events = []
-        self.status = "nije podešen" if not self.url else "čeka"
+        self.status = "not_configured" if not self.url else "waiting"  # stable codes: not_configured|waiting|ok|error
         self.etag = None
         self.modified = None
 
@@ -169,7 +169,7 @@ class Calendar(threading.Thread):
             log.info("kalendar: %d događaja u narednih %d dana", len(found), WINDOW_DAYS)
         except Exception as e:  # noqa: BLE001
             with self.lock:
-                self.status = "greška"
+                self.status = "error"
             log.warning("kalendar nije preuzet: %s", e)
 
     @staticmethod
@@ -203,7 +203,7 @@ class Calendar(threading.Thread):
             overrides.setdefault(ev.get("uid"), set()).add(ev["recur"])
         if ev.get("cancelled"):
             return
-        title = ev.get("title") or "Događaj"
+        title = ev.get("title") or ""  # untitled: the app shows its own word for "Event"
         if "rule" in ev and "recur" not in ev:
             masters.append({"start": ev["start"], "rule": ev["rule"], "ex": ev["ex"], "uid": ev.get("uid"),
                             "allday": ev["allday"], "title": title})
@@ -211,7 +211,7 @@ class Calendar(threading.Thread):
             found.append((ev["start"], ev["allday"], title))
 
     def next_event(self):
-        """Sledeći događaj u obliku koji tablet već prikazuje: {"time": "sutra 09:00", "text": ..., "at": ts}."""
+        """Sledeći događaj u obliku koji tablet već prikazuje: {"time": "tomorrow 09:00", "text": ..., "at": ts, "date", "clock", "all_day"}."""
         now = dt.datetime.now()
         with self.lock:
             evs = list(self.events)
@@ -220,18 +220,20 @@ class Calendar(threading.Thread):
         e = timed[0] if timed else (allday[0] if allday else None)
         if e is None:
             return None
-        return {"time": self.label(e[0], e[1], now), "text": e[2], "at": int(time.mktime(e[0].timetuple()))}
+        # "time" is a ready English label (older apps); "date"/"clock"/"all_day" let the app build it in its language
+        return {"time": self.label(e[0], e[1], now), "text": e[2], "at": int(time.mktime(e[0].timetuple())),
+                "date": e[0].date().isoformat(), "clock": "" if e[1] else e[0].strftime("%H:%M"), "all_day": e[1]}
 
     def today(self):
         now = dt.datetime.now()
         with self.lock:
-            return [{"time": "ceo dan" if a else s.strftime("%H:%M"), "text": t}
+            return [{"time": "all day" if a else s.strftime("%H:%M"), "all_day": a, "text": t}
                     for s, a, t in self.events if s.date() == now.date() and (a or s >= now - dt.timedelta(hours=1))][:5]
 
     @staticmethod
     def label(start, allday, now):
         days = (start.date() - now.date()).days
-        day = "" if days == 0 else ("sutra" if days == 1 else DAYS_SR[start.weekday()])
+        day = "" if days == 0 else ("tomorrow" if days == 1 else DAYS_EN[start.weekday()])
         if allday:
-            return day or "danas"
+            return day or "today"
         return (day + " " if day else "") + start.strftime("%H:%M")
