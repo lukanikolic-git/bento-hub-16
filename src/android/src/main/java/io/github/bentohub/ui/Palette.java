@@ -141,37 +141,41 @@ public final class Palette {
         }
     }
 
-    /** Liquid Light: tamno mastilo na kristalno belom staklu iznad živog plavog fluida. */
+    /**
+     * Liquid Light (v0.9.x): iOS svetli režim bez obojenog fluida. Pozadina iOS grouped #F2F2F7, kartice belo
+     * staklo sa svetlosivom linijom 1 px, mastilo #000 / #48484E / #6C6C70, aktivne kontrole neutralno crne;
+     * jedine boje su semantičke (zelena #34C759, crvena #FF3B30). Bez plave.
+     */
     public static Palette liquidLight() {
-        // Apple sistemske boje (svetlo): label #000 ~85 %, secondary #3C3C43 ~60 %, plava #007AFF, zelena #34C759,
-        // crvena #FF3B30; staklo je bistrije (manje „mleka"), rub je beli dvostruki odsjaj (bez plavog tona).
         Lq q = new Lq(MODE_LIGHT,
-                new int[]{0x7AFFFFFF, 0x4EFFFFFF, 0x46FFFFFF, 0x60FFFFFF},
-                new int[]{0xA2FFFFFF, 0x8AFFFFFF, 0x84FFFFFF, 0x96FFFFFF},
-                new int[]{0x96FFFFFF, 0x6CFFFFFF, 0x62FFFFFF, 0x80FFFFFF},
-                new int[]{0xFFFFFFFF, 0x66FFFFFF, 0x2EFFFFFF, 0xB3FFFFFF},
-                new int[]{0x66FFFFFF, 0x00FFFFFF},
-                0x1C000000, 0xFFFFFFFF, 0x1A000000, 0xFF1C1C1E, 0xFF3C3C43,
-                0x33787880, 0xFF007AFF, 0xFFFFFFFF, 0xFF007AFF, 0x2E007AFF, 0x22001030);
-        return new Palette(false, 0xFF1C1C1E, 0xFF4A4A50, 0xFF6C6C72, 0xFF007AFF, 0xFF34C759, 0xFFFFFFFF,
-                0x7AFFFFFF, 0x66FFFFFF, 0x1F767680, 0x14747480, 0xFFFF3B30, 0xFF34C759,
+                new int[]{0xFFFFFFFF, 0xFCFFFFFF, 0xFAFFFFFF, 0xFCFFFFFF},
+                new int[]{0xFFFFFFFF, 0xFFFDFDFD, 0xFFFBFBFB, 0xFFFAFAFA},
+                new int[]{0xFAFFFFFF, 0xF2FFFFFF, 0xEEFFFFFF, 0xF4FFFFFF},
+                new int[]{0x2B000000, 0x1C000000, 0x1C000000, 0x2B000000},
+                new int[]{0x99FFFFFF, 0x00FFFFFF},
+                0x14000000, 0xFFFFFFFF, 0x1F000000, 0xFF000000, 0xFF6C6C70,
+                0x29000000, 0xFF1C1C1E, 0xFFFFFFFF, 0xFF3A3A3C, 0x143A3A3C, 0x0A000000);
+        return new Palette(false, 0xFF000000, 0xFF48484E, 0xFF6C6C70, 0xFF1C1C1E, 0xFF3A3A3C, 0xFFFFFFFF,
+                0xFFFFFFFF, 0x1F000000, 0x0D000000, 0x12000000, 0xFFFF3B30, 0xFF34C759,
                 q);
     }
 
-    /** Liquid Dark: belo mastilo na dimljenom škriljac-staklu iznad dubokog kobalt fluida. */
+    /**
+     * Liquid Dark (v0.9.x): pravi iOS tamni režim na čisto crnoj pozadini (bez fluida i orbova). Kartice su iOS
+     * uzdignute površine #1C1C1E / #2C2C2E sa bledim belim rubom 1 px; mastilo #FFF / #A5A5AA (#EBEBF5 ~65 %) /
+     * #8E8E93; aktivne kontrole bele/sive; jedine boje su semantičke (zelena #30D158, crvena #FF453A). Bez plave.
+     */
     public static Palette liquidDark(boolean nightCtx) {
-        // Apple sistemske boje (tamno): label #FFF, secondary #EBEBF5 ~60 %, plava #0A84FF, zelena #30D158,
-        // crvena #FF453A; staklo je neutralno dimljeno sivo (ne plavo), rub beli.
         Lq q = new Lq(MODE_DARK,
-                new int[]{0x6E3A3A3E, 0x5A1C1C1E, 0x521C1C1E, 0x6A141416},
-                new int[]{0x823A3A3E, 0x701C1C1E, 0x6A1C1C1E, 0x7E141416},
-                new int[]{0x7A48484C, 0x6622222A, 0x5E202026, 0x76161618},
-                new int[]{0xB3FFFFFF, 0x2EFFFFFF, 0x14FFFFFF, 0x5CFFFFFF},
-                new int[]{0x2EFFFFFF, 0x00FFFFFF},
-                0x33000000, 0xF2FFFFFF, 0x33000000, 0xFF1C1C1E, 0xEBFFFFFF,
-                0x3D767680, 0xF2FFFFFF, 0xFF1C1C1E, 0xFF64D2FF, 0x2E64D2FF, 0x66000000);
-        return new Palette(nightCtx, 0xFFFFFFFF, 0xFFAEAEB2, 0xFF8E8E93, 0xFF0A84FF, 0xFF30D158, 0xFFFFFFFF,
-                0x5A1C1C1E, 0x2EFFFFFF, 0x2E767680, 0x24767680, 0xFFFF453A, 0xFF30D158,
+                new int[]{0xFF232325, 0xFF1C1C1E, 0xFF1C1C1E, 0xFF1A1A1C},
+                new int[]{0xFF2C2C2E, 0xFF262628, 0xFF242426, 0xFF222224},
+                new int[]{0xFF323234, 0xFF2C2C2E, 0xFF2A2A2C, 0xFF262628},
+                new int[]{0x38FFFFFF, 0x1AFFFFFF, 0x0FFFFFFF, 0x17FFFFFF},
+                new int[]{0x1AFFFFFF, 0x00FFFFFF},
+                0x59000000, 0x47FFFFFF, 0x33000000, 0xFFFFFFFF, 0xFF98989D,
+                0x29FFFFFF, 0xFFFFFFFF, 0xFF000000, 0xFFE5E5E5, 0x1FE5E5E5, 0x00000000);
+        return new Palette(nightCtx, 0xFFFFFFFF, 0xFFA5A5AA, 0xFF8E8E93, 0xFFFFFFFF, 0xFFD4D4D4, 0xFF000000,
+                0xFF1C1C1E, 0x1FFFFFFF, 0x14FFFFFF, 0x1FFFFFFF, 0xFFFF453A, 0xFF30D158,
                 q);
     }
 
@@ -247,27 +251,19 @@ public final class Palette {
             out[2] = 0xFF2A1A08; out[3] = 0xFF1A1006; out[4] = 0xFF140D06; out[5] = 0xFF201407; out[6] = 0xFF0E0905;
             return;
         }
-        if (lq.mode == MODE_LIGHT) {
-            // Tahoe svetla pozadina: nebo-plava sa belim, cijan i lavanda talasima
-            out[0] = 0xFFDCEBFA; out[1] = 0xFF8DB7EE;
-            out[2] = 0xFF4F9DFF; out[3] = 0xFF8FDDF5; out[4] = 0xFFBBAEF7; out[5] = 0xFF6ACFE0; out[6] = 0xFF3D7FEB;
-            if (time == 0) { out[4] = 0xFFF5B8A8; out[6] = 0xFFE9A0B8; }
-            else if (time == 2) { out[4] = 0xFFC4A8F0; out[6] = 0xFFF0A08C; }
-            if (weather >= 2) { out[0] = 0xFF9FB8CF; out[1] = 0xFF4A7593; out[3] = 0xFF6FA8B4; out[5] = 0xFF5F8FA8; }
-            else if (weather == 1) { out[0] = 0xFFADC8E6; out[3] = 0xFF8FC4DE; }
+        if (lq.mode == MODE_LIGHT) { // iOS grouped #F2F2F7, jedva primetan neutralni sivi prelaz, bez boje
+            out[0] = 0xFFF2F2F7; out[1] = 0xFFEBEBF0;
+            out[2] = 0xFFFAFAFC; out[3] = 0xFFF2F2F7; out[4] = 0xFFEFEFF4; out[5] = 0xFFF2F2F7; out[6] = 0xFFF5F5F9;
             return;
         }
-        // Tahoe tamna pozadina: duboka teget-ljubičasta sa plavim talasima
-        out[0] = 0xFF070B1C; out[1] = 0xFF161B46;
-        out[2] = 0xFF2A4FD6; out[3] = 0xFF1E7FBF; out[4] = 0xFF5B3FA8; out[5] = 0xFF1D3C8F; out[6] = 0xFF0F5A8A;
-        if (time == 0) out[4] = 0xFF6B2E4F;
-        else if (time == 2) { out[4] = 0xFF5A3A6E; out[6] = 0xFF6B4A2A; }
-        if (weather == 3) { out[0] = 0xFF081226; out[2] = 0xFF1A3560; out[3] = 0xFF1F3A4F; }
+        // Liquid Dark: čisto crno (OLED/iOS), samo jedno jedva primetno neutralno sivo podizanje gore levo
+        out[0] = 0xFF000000; out[1] = 0xFF000000;
+        out[2] = 0xFF0A0A0A; out[3] = 0xFF000000; out[4] = 0xFF000000; out[5] = 0xFF000000; out[6] = 0xFF000000;
     }
 
     /** out[0]=sjaj svetla (gore levo), out[1]=vinjeta (ivice); ne zavisi od vremena (staro drvo jeste). */
     public void background(int[] out) {
-        out[0] = lq.mode == MODE_LIGHT ? 0x34FFFFFF : (lq.mode == MODE_DARK ? 0x14B8DCFF
+        out[0] = lq.mode == MODE_LIGHT ? 0x34FFFFFF : (lq.mode == MODE_DARK ? 0x06FFFFFF
                 : (lq.mode == MODE_BENTO_LIGHT ? 0x26FFF6E6 : (lq.mode == MODE_BENTO_DARK ? 0x0EFFE2B0 : (lq.mode == MODE_MOCHA ? 0x12FFC890 : (lq.mode == MODE_TOKYO ? 0x00000000 : 0x0CF59E0B)))));
         out[1] = lq.vignette;
     }
