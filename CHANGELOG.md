@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.4] - 2026-12-23
+
+### Added
+- English and Serbian interface, switchable in Settings.
+- Two builds of the same app: `bento-hub-16-en.apk` and `bento-hub-16-sr.apk`, which differ only in the default language.
+
+### Changed
+- Liquid Glass is now a true black dark theme and a neutral grey light theme, without blue tints.
+
 ### Added
 - Bridge location setting: `location` (`name`, `lat`, `lon`) in `config.json` and the
   `bento_config.py set-location "<city>"` command.

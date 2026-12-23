@@ -8,7 +8,8 @@ alarm clock and remote control for music on your PC. A small Windows companion, 
 data from Obsidian, Gmail and Google Calendar and executes media commands over the local network. The app
 runs on Android 4.1 (API 16) and newer, with no Google Play Services and a footprint of about 17 MB of RAM.
 
-The app interface is in Serbian.
+The app interface is available in English and Serbian (`bento-hub-16-en.apk` / `bento-hub-16-sr.apk`; the language can
+also be switched in Settings).
 
 ## Features
 
@@ -45,11 +46,11 @@ ambient sounds, focus timer and alarm.
 
 ### Tablet
 
-1. Download `bento-hub-16.apk` from the [latest release](../../releases/latest).
+1. Download `bento-hub-16-en.apk` from the [latest release](../../releases/latest).
 2. Enable USB debugging on the tablet and connect it to the PC.
 3. Install the app:
    ```
-   adb install -r bento-hub-16.apk
+   adb install -r bento-hub-16-en.apk
    ```
    On Windows you can run `scripts\windows\install-app.bat` instead.
 
@@ -91,7 +92,7 @@ sudo apt install aapt dalvik-exchange apksigner zipalign android-sdk-platform-23
 scripts/build-apk.sh
 ```
 
-The output is `build/bento-hub-16.apk`. Every build runs `scripts/tools/api16-audit.py`, which fails the build
+The outputs are `build/bento-hub-16-en.apk` and `build/bento-hub-16-sr.apk`. Every build runs `scripts/tools/api16-audit.py`, which fails the build
 on any call above API 16. You need your own signing keystore; the build never creates one. Details in
 [docs/development.md](docs/development.md).
 

@@ -217,7 +217,7 @@ The HTTP API is listed in [architecture.md](architecture.md#http-api-overview).
 
 | Node | Installed | How |
 |---|---|---|
-| Android tablet | `bento-hub-16.apk` | `adb install -r` or `install-app.bat` |
+| Android tablet | `bento-hub-16-en.apk` / `-sr.apk` | `adb install -r` or `install-app.bat` |
 | Windows PC | BentoBridge in `%LOCALAPPDATA%\BentoBridge` with a Python virtual environment and a hidden autostart entry | `install-bridge.bat` |
 | Build machine (Linux) | aapt, javac, dalvik-exchange, zipalign, apksigner, `android.jar` (API 23 as boot class path) | `scripts/build-apk.sh` |
 | GitHub | Source, documentation, releases | Releases carry the APK and checksums |
@@ -237,7 +237,7 @@ using the real size of the root view, so any resolution and density is supported
 | Theme | Character |
 |---|---|
 | Bento Glass (default) | Light "Alabaster" (warm stone, ink text, sage accent `#2D6A4F`) and dark "Graphite" (smoked graphite, brass accent `#D4A359`); glass only for primary areas |
-| Liquid Glass | Light and dark appearances with a fluid backdrop and refracted glass |
+| Liquid Glass | True black dark appearance and neutral grey light appearance with layered glass surfaces |
 | Mocha | Dark coffee and cocoa, cream text, copper accent `#D08A5C` |
 | Tokyo Night | Tiling-window style: sharp corners, 8-unit gaps, 2-unit focus border in `#7AA2F7`, workspace bar, animated backdrop at about 10 fps |
 | Night Amber | Bedroom mode: dim amber on black, used automatically at night |

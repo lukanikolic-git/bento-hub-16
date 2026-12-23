@@ -219,7 +219,7 @@ HTTP API je opisan u [architecture.md](architecture.md#http-api-overview).
 
 | Čvor | Instalirano | Kako |
 |---|---|---|
-| Android tablet | `bento-hub-16.apk` | `adb install -r` ili `install-app.bat` |
+| Android tablet | `bento-hub-16-en.apk` / `-sr.apk` | `adb install -r` ili `install-app.bat` |
 | Windows računar | BentoBridge u `%LOCALAPPDATA%\BentoBridge` sa Python virtuelnim okruženjem i skrivenim autostartom | `install-bridge.bat` |
 | Build računar (Linux) | aapt, javac, dalvik-exchange, zipalign, apksigner, `android.jar` (API 23 kao boot class path) | `scripts/build-apk.sh` |
 | GitHub | Izvorni kod, dokumentacija, izdanja | Izdanja sadrže APK i kontrolne sume |
@@ -239,7 +239,7 @@ prema stvarnoj veličini korenskog prikaza, pa je podržana svaka rezolucija i g
 | Tema | Karakter |
 |---|---|
 | Bento Glass (podrazumevana) | Svetla „Alabaster" (topli kamen, tekst boje mastila, akcenat žalfija `#2D6A4F`) i tamna „Graphite" (dimljeni grafit, akcenat mesing `#D4A359`); staklo samo za glavne zone |
-| Liquid Glass | Svetli i tamni izgled sa fluidnom pozadinom i „prelomljenim" staklom |
+| Liquid Glass | Prava crna tamna i neutralno siva svetla varijanta sa slojevitim staklenim površinama |
 | Mocha | Tamna kafa i kakao, krem tekst, bakarni akcenat `#D08A5C` |
 | Tokyo Night | Stil prozorskog menadžera: oštri uglovi, razmak 8, fokus okvir 2 u `#7AA2F7`, traka radnih prostora, animirana pozadina oko 10 fps |
 | Night Amber | Režim za spavaću sobu: prigušen ćilibar na crnom, automatski noću |

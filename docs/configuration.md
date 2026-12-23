@@ -71,7 +71,7 @@ All app settings are on the **Settings** screen and are stored on the tablet.
 
 | Group | Options |
 |---|---|
-| Appearance and display | Theme (Bento Glass, Liquid Glass, Mocha, Tokyo Night), appearance (auto, light, dark), font (Inter, Manrope, JetBrains Mono), night mode (auto by light sensor, auto by sunset, on, off), screensaver (at night, always, off), pixel shift, keep screen on |
+| Appearance and display | Language (English, Serbian), theme (Bento Glass, Liquid Glass, Mocha, Tokyo Night), appearance (auto, light, dark), font (Inter, Manrope, JetBrains Mono), night mode (auto by light sensor, auto by sunset, on, off), screensaver (at night, always, off), pixel shift, keep screen on |
 | Sound and alarm | Alarm time, days, source (built-in tone, radio station, rain), test playback |
 | System | Kiosk (home screen) mode, return to Hub after inactivity, device diagnostics |
 

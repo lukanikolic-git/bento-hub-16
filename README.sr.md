@@ -9,7 +9,7 @@ za Windows, **BentoBridge**, donosi podatke iz Obsidiana, Gmail-a i Google Kalen
 medije preko lokalne mreže. Aplikacija radi na Androidu 4.1 (API 16) i novijim, bez Google Play servisa, i
 troši oko 17 MB RAM-a.
 
-Interfejs aplikacije je na srpskom.
+Interfejs aplikacije postoji na engleskom i srpskom (`bento-hub-16-en.apk` / `bento-hub-16-sr.apk`; jezik se menja i u Podešavanjima).
 
 ## Funkcije
 
@@ -48,11 +48,11 @@ ambijentalne zvuke, FOKUS tajmer i budilnik.
 
 ### Tablet
 
-1. Preuzmi `bento-hub-16.apk` sa [poslednjeg izdanja](../../releases/latest).
+1. Preuzmi `bento-hub-16-sr.apk` sa [poslednjeg izdanja](../../releases/latest).
 2. Uključi USB debugging na tabletu i poveži ga sa računarom.
 3. Instaliraj aplikaciju:
    ```
-   adb install -r bento-hub-16.apk
+   adb install -r bento-hub-16-sr.apk
    ```
    Na Windows-u umesto toga možeš da pokreneš `scripts\windows\install-app.bat`.
 
@@ -95,7 +95,7 @@ sudo apt install aapt dalvik-exchange apksigner zipalign android-sdk-platform-23
 scripts/build-apk.sh
 ```
 
-Rezultat je `build/bento-hub-16.apk`. Svaki build pokreće `scripts/tools/api16-audit.py`, koji obara build na
+Rezultat su `build/bento-hub-16-en.apk` i `build/bento-hub-16-sr.apk`. Svaki build pokreće `scripts/tools/api16-audit.py`, koji obara build na
 svaki poziv iznad API 16. Potreban je sopstveni ključ za potpisivanje; build ga nikad ne pravi sam. Detalji su
 u [docs/development.md](docs/development.md).
 

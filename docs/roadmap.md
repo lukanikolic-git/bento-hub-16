@@ -32,7 +32,7 @@ installation works from the documentation alone and the repository is ready for 
 ## v1.0.0 – Release
 
 - [ ] `versionName` 1.0.0.
-- [ ] Signed `bento-hub-16.apk`, BentoBridge ZIP and SHA-256 checksums attached to a GitHub Release.
+- [ ] Signed `bento-hub-16-en.apk` and `bento-hub-16-sr.apk`, BentoBridge ZIP and SHA-256 checksums attached to a GitHub Release.
 - [ ] Annotated tag `v1.0.0` with release notes taken from the changelog.
 - [ ] Repository description and topics on GitHub.
 

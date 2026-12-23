@@ -13,13 +13,13 @@ This guide covers the tablet app, ADB over Wi-Fi and the BentoBridge companion o
 
 ## 2. Install the app
 
-1. Download `bento-hub-16.apk` from the project's GitHub Releases page.
+1. Download `bento-hub-16-en.apk` from the project's GitHub Releases page.
 2. Install [Android platform tools](https://developer.android.com/tools/releases/platform-tools) and make sure
    `adb` is on your `PATH`.
 3. Connect the tablet over USB and accept the debugging prompt on the tablet.
 4. Install or upgrade:
    ```
-   adb install -r bento-hub-16.apk
+   adb install -r bento-hub-16-en.apk
    ```
    `-r` keeps app data when upgrading. On Windows, `scripts\windows\install-app.bat` does the same and looks
    for the APK next to the script or in the `build` folder.
