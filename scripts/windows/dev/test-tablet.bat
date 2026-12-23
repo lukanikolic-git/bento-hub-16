@@ -11,7 +11,7 @@ if /i not "%~1"=="run" (
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 set "HERE=%~dp0"
-set "APKNAME=bento-hub-16.apk"
+set "APKNAME=bento-hub-16-sr.apk"
 call :paths test-tablet
 set "LOG=%OUT%\run_log.txt"
 set "PKG=io.github.bentohub"

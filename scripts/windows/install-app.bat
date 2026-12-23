@@ -1,9 +1,12 @@
 @echo off
 rem Bento Hub 16 - installs or updates the app on the tablet (adb install -r keeps the app data).
-rem Looks for bento-hub-16.apk next to this script, in ..\builds\ and in the repository build\ folder.
+rem Usage: install-app.bat en or sr  (default: sr)
+rem Looks for bento-hub-16-LANG.apk next to this script, in ..\builds\ and in the repository build\ folder.
 rem The tablet can be connected over USB or Wi-Fi (run connect-tablet-wifi.bat first).
 setlocal EnableExtensions EnableDelayedExpansion
-set "APKNAME=bento-hub-16.apk"
+set "LANGCODE=sr"
+if /i "%~1"=="en" set "LANGCODE=en"
+set "APKNAME=bento-hub-16-%LANGCODE%.apk"
 set "APK="
 for %%G in ("%~dp0" "%~dp0..\builds\" "%~dp0..\..\build\") do if not defined APK if exist "%%~G%APKNAME%" set "APK=%%~G%APKNAME%"
 if not defined APK (

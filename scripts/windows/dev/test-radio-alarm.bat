@@ -10,7 +10,7 @@ if /i not "%~1"=="run" (
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 set "HERE=%~dp0"
-set "APKNAME=bento-hub-16.apk"
+set "APKNAME=bento-hub-16-sr.apk"
 curl -s -m 3 -X POST http://127.0.0.1:47017/api/admin/quit >nul 2>&1
 ping -n 4 127.0.0.1 >nul
 call :paths test-radio-alarm
